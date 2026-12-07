@@ -99,11 +99,13 @@ const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak)
                 </th>
                 <td aria-hidden="true">
                   <svg viewBox="0 0 100 1" preserveAspectRatio="none" class="h-3 w-full">
-                    <rect
-                      width={lebar(l.perStatus[s], puncakStatus)}
-                      height="1"
-                      class="fill-primary-500"
-                    />
+                    {l.perStatus[s] > 0 && (
+                      <rect
+                        width={lebar(l.perStatus[s], puncakStatus)}
+                        height="1"
+                        class="fill-primary-500"
+                      />
+                    )}
                   </svg>
                 </td>
                 <td class="angka w-16">{l.perStatus[s]}</td>
@@ -111,12 +113,6 @@ const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak)
             ))}
           </tbody>
         </table>
-        {/* Transfer was removed; older transferred tickets still show up here. */}
-        {l.dipindah > 0 && (
-          <p class="bantu border-t border-line px-5 py-3">
-            {t.dipindah}: {l.dipindah}
-          </p>
-        )}
       </Kartu>
 
       <Kartu judul={t.perJam}>
@@ -149,9 +145,9 @@ const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak)
             <thead>
               <tr>
                 <th>{t.loket}</th>
-                <th class="angka">{t.selesai}</th>
-                <th class="angka">{t.dilewati}</th>
-                <th class="angka">{t.rataLayanan}</th>
+                <th class="angka w-32">{t.selesai}</th>
+                <th class="angka w-32">{t.dilewati}</th>
+                <th class="angka w-48">{t.rataLayanan}</th>
               </tr>
             </thead>
             <tbody>

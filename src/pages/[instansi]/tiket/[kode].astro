@@ -95,7 +95,7 @@ const diambil = new Intl.DateTimeFormat('id-ID', {
       <div
         id="kiosk"
         class="space-y-4"
-        data-beranda={`/${instansi.slug}/?kiosk=1&kertas=${kertas}`}
+        data-beranda={`/${instansi.slug}/${status.layananSlug}?kiosk=1&kertas=${kertas}`}
         data-teks={t.kembali}
       >
         <div class="grid grid-cols-2 gap-4">
@@ -104,7 +104,7 @@ const diambil = new Intl.DateTimeFormat('id-ID', {
             {t.cetak}
           </button>
           <a
-            href={`/${instansi.slug}/?kiosk=1&kertas=${kertas}`}
+            href={`/${instansi.slug}/${status.layananSlug}?kiosk=1&kertas=${kertas}`}
             class="tombol tombol-sekunder tombol-besar"
           >
             {t.selesai}

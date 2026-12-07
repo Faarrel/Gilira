@@ -15,6 +15,19 @@ const waktu = new Intl.DateTimeFormat('id-ID', {
   dateStyle: 'medium',
   timeStyle: 'medium',
 });
+// Detail as short "key: value" pairs instead of raw JSON.
+const ringkas = (v: unknown): string => {
+  if (Array.isArray(v)) {
+    return v.some((x) => x && typeof x === 'object') ? ta.baris(v.length) : v.join(', ') || '–';
+  }
+  if (v && typeof v === 'object') return '…';
+  const s = String(v);
+  return s.length > 60 ? `${s.slice(0, 60)}…` : s;
+};
+const pasangan = (detail: unknown) =>
+  detail && typeof detail === 'object'
+    ? Object.entries(detail).map(([k, v]) => [k, ringkas(v)] as const)
+    : [];
 ---
 
 <Admin judul={ta.judul} instansi={instansi}>
@@ -34,10 +47,17 @@ const waktu = new Intl.DateTimeFormat('id-ID', {
           {log.map((l) => (
             <tr>
               <td class="whitespace-nowrap tabular-nums">{waktu.format(l.dibuatPada)}</td>
-              <td>{l.pengguna ?? '–'}</td>
-              <td class="font-medium">{ta.nama[l.aksi] ?? l.aksi}</td>
-              <td class="font-mono text-xs break-all text-ink-muted">
-                {l.detail ? JSON.stringify(l.detail) : ''}
+              <td class="whitespace-nowrap">{l.pengguna ?? '–'}</td>
+              <td class="font-medium whitespace-nowrap">{ta.nama[l.aksi] ?? l.aksi}</td>
+              <td>
+                <dl class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                  {pasangan(l.detail).map(([k, v]) => (
+                    <div class="max-w-full break-words">
+                      <dt class="inline text-ink-faint">{k}:</dt>
+                      <dd class="inline text-ink-muted">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
               </td>
             </tr>
           ))}

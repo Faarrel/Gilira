@@ -41,10 +41,7 @@ const jamBiasa = Array.from({ length: 7 }, () => ({ buka: '08:00', tutup: '16:00
 const instansiDasar = {
   aksi: 'instansi.simpan',
   nama: 'Klinik Baru',
-  logoUrl: '',
   zonaWaktu: 'Asia/Makassar',
-  waktuLayananMenit: '4',
-  maksPanggilUlang: '2',
   jam: jamBiasa,
 };
 
@@ -78,16 +75,12 @@ describe('skema form', () => {
     expect(pesanSalah(loket.error!)).toBe('Data yang dikirim tidak valid. (nama)');
   });
 
-  it('menolak jam buka setelah jam tutup, zona waktu asing, dan URL selain https', () => {
+  it('menolak jam buka setelah jam tutup dan zona waktu asing', () => {
     const jam = jamBiasa.map((j, i) => (i === 2 ? { buka: '17:00', tutup: '09:00' } : j));
     const salah = (ubah: object) =>
       pesanSalah(skemaAdmin.safeParse({ ...instansiDasar, ...ubah }).error!);
     expect(salah({ jam })).toBe('Jam buka harus lebih awal dari jam tutup.');
     expect(salah({ zonaWaktu: 'Mars/Olympus' })).toBe('Zona waktu tidak dikenal.');
-    expect(salah({ logoUrl: 'javascript:alert(1)' })).toBe('Alamat harus diawali https:// atau /.');
-    expect(salah({ logoUrl: '//jahat.example/logo.png' })).toBe(
-      'Alamat harus diawali https:// atau /.',
-    );
     // A day off may keep any hours.
     jam[2] = { ...jam[2]!, libur: 'on' } as never;
     expect(skemaAdmin.safeParse({ ...instansiDasar, jam }).success).toBe(true);
@@ -126,6 +119,32 @@ describe('layanan dan loket', () => {
       kuotaHarian: 50,
     });
     expect(repo.daftarLayananAktif(db, 1).map((l) => l.id)).not.toContain(1);
+  });
+
+  it('alamat layanan: dari nama, tetap saat diganti nama, unik, dan tidak memakai kata halaman lain', async () => {
+    const { id } = await jalankan({
+      aksi: 'layanan.simpan',
+      nama: 'Poli Gigi & Mulut',
+      awalan: 'G',
+    });
+    expect(repo.cariLayanan(db, 1, id)!.slug).toBe('poli-gigi-mulut');
+    await jalankan({ aksi: 'layanan.simpan', id, nama: 'Poli Gigi', awalan: 'G' });
+    expect(repo.cariLayanan(db, 1, id)!.slug).toBe('poli-gigi-mulut');
+    await jalankan({ aksi: 'layanan.simpan', id, nama: 'Poli Gigi', awalan: 'G', slug: 'gigi' });
+    expect(repo.cariLayananSlug(db, 1, 'gigi')!.id).toBe(id);
+    await ditolak(
+      jalankan({ aksi: 'layanan.simpan', nama: 'Gigi', awalan: 'H', slug: 'gigi' }),
+      'Alamat itu sudah dipakai layanan lain.',
+    );
+    const salah = (slug: string) =>
+      pesanSalah(
+        skemaAdmin.safeParse({ aksi: 'layanan.simpan', nama: 'X', awalan: 'X', slug }).error!,
+      );
+    expect(salah('admin')).toBe('Alamat itu dipakai halaman lain. Pilih alamat lain.');
+    expect(salah('ada/spasi')).toBe('Alamat hanya boleh huruf kecil, angka, dan tanda hubung (-).');
+    // A name that is itself a page word gets the prefix in front.
+    const masuk = await jalankan({ aksi: 'layanan.simpan', nama: 'Masuk', awalan: 'M' });
+    expect(repo.cariLayanan(db, 1, masuk.id)!.slug).toBe('m-masuk');
   });
 
   it('mengatur layanan yang dilayani loket', async () => {
@@ -319,20 +338,10 @@ describe('monitor', () => {
     expect(keadaanMonitor(db, tv.token)).toBeNull();
   });
 
-  it('pengaturan tampilan langsung terbaca oleh keadaan monitor', async () => {
-    await jalankan({
-      aksi: 'tampilan.simpan',
-      teksBerjalan: 'Halo',
-      media: 'https://contoh.id/a.jpg\n\n/media/b.mp4\n',
-    });
+  it('teks berjalan langsung terbaca oleh keadaan monitor', async () => {
+    await jalankan({ aksi: 'tampilan.simpan', teksBerjalan: 'Halo' });
     const token = repo.semuaPerangkatMonitor(db, 1)[0]!.token;
-    expect(keadaanMonitor(db, token)).toMatchObject({
-      teksBerjalan: 'Halo',
-      media: [
-        { jenis: 'gambar', url: 'https://contoh.id/a.jpg' },
-        { jenis: 'video', url: '/media/b.mp4' },
-      ],
-    });
+    expect(keadaanMonitor(db, token)).toMatchObject({ teksBerjalan: 'Halo' });
   });
 
   it('kartu loket: loket pilihan yang aktif, paling banyak 4', async () => {
@@ -376,17 +385,9 @@ describe('monitor', () => {
 describe('pengaturan instansi', () => {
   it('menyimpan pengaturan dan jam operasional yang langsung dipakai', async () => {
     const jam = jamBiasa.map((j, i) => (i === 1 ? { buka: '07:00', tutup: '09:00' } : j));
-    await jalankan({ ...instansiDasar, jam, wajibNoHp: 'on' });
+    await jalankan({ ...instansiDasar, jam });
     const inst = repo.cariInstansi(db, 'contoh')!;
-    expect(inst).toMatchObject({
-      nama: 'Klinik Baru',
-      logoUrl: null,
-      zonaWaktu: 'Asia/Makassar',
-      waktuLayananDefaultDetik: 240,
-      maksPanggilUlang: 2,
-      wajibNoHp: true,
-      prioritasAktif: false,
-    });
+    expect(inst).toMatchObject({ nama: 'Klinik Baru', zonaWaktu: 'Asia/Makassar' });
     // Monday 08:30 in Makassar (UTC+8) is inside 07:00-09:00; 09:30 is not.
     expect(sedangBuka(db, inst, new Date('2026-12-07T08:30:00+08:00'))).toBe(true);
     expect(sedangBuka(db, inst, new Date('2026-12-07T09:30:00+08:00'))).toBe(false);

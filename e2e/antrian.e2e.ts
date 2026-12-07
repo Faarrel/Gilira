@@ -20,9 +20,9 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   const pengunjung = await halamanBaru(browser);
   await pengunjung.goto('/');
   await expect(pengunjung).toHaveURL(/\/contoh\/$/);
-  // A service card opens that service's own page; its form takes numbers for it only.
-  await pengunjung.getByRole('link', { name: /Pendaftaran/ }).click();
-  await expect(pengunjung).toHaveURL(/\/contoh\/layanan\/1$/);
+  // Each layanan has its own short address (from its QR); the old numeric one leads there.
+  await pengunjung.goto('/contoh/layanan/1');
+  await expect(pengunjung).toHaveURL(/\/contoh\/pendaftaran$/);
   await expect(pengunjung.getByRole('heading', { name: 'Pendaftaran' })).toBeVisible();
   await pengunjung.getByRole('button', { name: 'Ambil nomor antrian' }).click();
   await expect(pengunjung).toHaveURL(/\/contoh\/tiket\/[a-z2-9]{10}$/);
@@ -91,11 +91,15 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(monitor.locator('#nama')).toHaveText('Klinik E2E', REALTIME);
   await expect(monitor.locator('#kode')).toHaveText('A001'); // still the same page
 
-  // Manual close stops new numbers at once, whatever the opening hours say.
+  // Manual close stops new numbers at once, whatever the opening hours say, and an open
+  // registration page follows by itself.
+  await pengunjung.goto('/contoh/pendaftaran');
+  await expect(pengunjung.getByRole('button', { name: 'Ambil nomor antrian' })).toBeVisible();
   await admin.goto('/contoh/admin');
   await admin.getByLabel('Tutup sekarang').check();
   await admin.getByRole('button', { name: 'Simpan' }).first().click();
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
-  await pengunjung.goto('/contoh/');
-  await expect(pengunjung.getByText('Pendaftaran sedang ditutup oleh petugas.')).toBeVisible();
+  await expect(pengunjung.getByText('Pendaftaran sedang ditutup oleh petugas.')).toBeVisible(
+    REALTIME,
+  );
 });

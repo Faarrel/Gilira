@@ -9,12 +9,27 @@ import { cariInstansi } from '../../../lib/db/repo.ts';
 import { ipKlien, json } from '../../../lib/http.ts';
 import { teks } from '../../../lib/teks.ts';
 
-const perIp = buatPembatas(10);
+// Anti-spam per IP (there is no identity check on visitors): a short burst limit and an
+// hourly cap. A kiosk or guest Wi-Fi shared by many visitors is listed in IP_KIOSK and exempt.
+const perMenit = buatPembatas(3, 60_000);
+const perJam = buatPembatas(10, 3_600_000);
+const ipBebas = new Set(
+  (process.env.IP_KIOSK ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+);
 
 /** Take a ticket. */
 export const POST: APIRoute = async (context) => {
-  if (!perIp(ipKlien(context))) {
-    return json({ pesan: teks.ambil.terlaluSering }, 429, { 'Retry-After': '60' });
+  const ip = ipKlien(context);
+  if (!ipBebas.has(ip)) {
+    if (!perMenit(ip)) {
+      return json({ pesan: teks.ambil.terlaluSering }, 429, { 'Retry-After': '60' });
+    }
+    if (!perJam(ip)) {
+      return json({ pesan: teks.ambil.batasJam }, 429, { 'Retry-After': '3600' });
+    }
   }
 
   const isi = await context.request.json().catch(() => null);

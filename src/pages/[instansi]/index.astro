@@ -1,104 +1,26 @@
 ---
+// No list of layanan: visitors open a layanan's own page from its QR code or link.
 import Ikon from '../../components/Ikon.astro';
 import Publik from '../../components/Publik.astro';
-import { sedangBuka } from '../../lib/antrian/ambil.ts';
-import { formatEstimasi } from '../../lib/antrian/format.ts';
-import { ringkasanLayanan } from '../../lib/antrian/info.ts';
 import { db } from '../../lib/db/app.ts';
-import { cariInstansi } from '../../lib/db/repo.ts';
+import { cariInstansi, cariLayanan } from '../../lib/db/repo.ts';
 import { teks } from '../../lib/teks.ts';
 
 const instansi = cariInstansi(db, Astro.params.instansi!);
 if (!instansi) return new Response('404', { status: 404 });
+// QR codes printed before layanan had their own address used ?layanan=ID.
+const lama = Number(Astro.url.searchParams.get('layanan'));
+const l = lama ? cariLayanan(db, instansi.id, lama) : undefined;
+if (l && !l.dihapusPada) return Astro.redirect(`/${instansi.slug}/${l.slug}`, 301);
 const t = teks.daftar;
-// Touch kiosk: ?kiosk=1, with ?kertas=58 for 58 mm thermal paper (80 mm otherwise).
-const kiosk = Astro.url.searchParams.get('kiosk') === '1';
-const kertas = Astro.url.searchParams.get('kertas') === '58' ? '58' : '80';
-const akhiranKiosk = kiosk ? `?kiosk=1&kertas=${kertas}` : '';
-// Printed per-layanan QR codes from before used ?layanan=ID: send them to that layanan's page.
-const dipilih = Number(Astro.url.searchParams.get('layanan'));
-if (dipilih) return Astro.redirect(`/${instansi.slug}/layanan/${dipilih}${akhiranKiosk}`);
-const layanan = ringkasanLayanan(db, instansi);
-const buka = sedangBuka(db, instansi, new Date());
 ---
 
-<Publik judul={instansi.nama} instansi={instansi} kiosk={kiosk}>
-  <h1
-    id="judul"
-    class="mb-1 text-xl font-semibold"
-    data-kiosk={kiosk ? '1' : undefined}
-    data-slug={instansi.slug}
-    data-buka={String(buka)}
-  >
-    {t.pilihLayanan}
-  </h1>
-  <p class="mb-5 text-ink-muted">{t.petunjuk}</p>
-
-  {!buka && (
-    <p class="umpan umpan-peringatan mb-4">
-      <Ikon nama="jam" />
-      {instansi.modePendaftaran === 'tutup' ? t.ditutup : t.tutup}
-    </p>
-  )}
-  {layanan.length === 0 && <p class="umpan umpan-info">{t.kosong}</p>}
-
-  <ul class="space-y-3">
-    {layanan.map((l) => {
-      // Closed: the card stays visible for the counts but is not a link.
-      const Kartu = buka ? 'a' : 'div';
-      return (
-        <li>
-          <Kartu
-            href={buka ? `/${instansi.slug}/layanan/${l.id}${akhiranKiosk}` : undefined}
-            aria-disabled={buka ? undefined : 'true'}
-            class:list={[
-              'kartu flex w-full items-center gap-4 p-5',
-              buka
-                ? 'transition-colors hover:border-primary-600 hover:bg-primary-50'
-                : 'opacity-60',
-            ]}
-          >
-            <span
-              aria-hidden="true"
-              class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-xl font-bold text-primary-700"
-            >
-              {l.awalan}
-            </span>
-            <span class="min-w-0 grow">
-              <span class="block text-lg font-semibold">{l.nama}</span>
-              <span class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-ink-muted">
-                <span class="flex items-center gap-1.5">
-                  <Ikon nama="antrian" />
-                  {t.menunggu(l.menunggu)}
-                </span>
-                <span class="flex items-center gap-1.5">
-                  <Ikon nama="jam" />
-                  {t.estimasi}: {formatEstimasi(l.estimasiDetik)}
-                </span>
-              </span>
-            </span>
-            {buka && <Ikon nama="kanan" class="size-6 shrink-0 text-primary-600" />}
-          </Kartu>
-        </li>
-      );
-    })}
-  </ul>
+<Publik judul={instansi.nama} instansi={instansi}>
+  <section class="kartu flex flex-col items-center gap-3 p-8 text-center">
+    <span class="flex size-14 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+      <Ikon nama="qr" class="size-7" />
+    </span>
+    <h1 class="text-xl font-semibold">{t.pindaiJudul}</h1>
+    <p class="text-ink-muted">{t.pindai}</p>
+  </section>
 </Publik>
-
-<script>
-  import { pantauPendaftaran } from '../../lib/pantau-pendaftaran.ts';
-
-  pantauPendaftaran(document.getElementById('judul'));
-
-  // A kiosk stays on this page all day: reload after a minute without input so the
-  // waiting counts and opening hours stay current.
-  if (document.querySelector('#judul[data-kiosk]')) {
-    let jeda = setTimeout(() => location.reload(), 60_000);
-    for (const jenis of ['pointerdown', 'keydown']) {
-      addEventListener(jenis, () => {
-        clearTimeout(jeda);
-        jeda = setTimeout(() => location.reload(), 60_000);
-      });
-    }
-  }
-</script>

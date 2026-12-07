@@ -29,6 +29,7 @@
     "astro": "^7.4.14",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
+    "pdf-lib": "^1.17.1",
     "svelte": "^5.60.2",
     "tailwindcss": "^4.3.5",
     "uqr": "^0.1.3",

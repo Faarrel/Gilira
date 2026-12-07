@@ -4,21 +4,6 @@ import type { Instansi } from '../db/skema.ts';
 import { waktuLokal } from '../waktu.ts';
 import { estimasiDetik } from './estimasi.ts';
 
-/** Open layanan with today's waiting count and the wait a new ticket would face. */
-export function ringkasanLayanan(q: Kueri, inst: Instansi, kini = new Date()) {
-  const { tanggal } = waktuLokal(kini, inst.zonaWaktu);
-  return repo.daftarLayananAktif(q, inst.id).map((l) => {
-    const menunggu = repo.hitungMenunggu(q, l.id, tanggal);
-    return {
-      id: l.id,
-      nama: l.nama,
-      awalan: l.awalan,
-      menunggu,
-      estimasiDetik: estimasiDetik(q, l.id, menunggu, inst.waktuLayananDefaultDetik),
-    };
-  });
-}
-
 /**
  * One open layanan for its registration page, with what this visitor needs before taking a
  * number: queue, remaining quota, and the ticket they already hold here. Null if not open.
@@ -65,6 +50,7 @@ export function statusTiket(q: Kueri, kodePublik: string, idPengunjung?: string)
     kode: t.kodePublik,
     kodeTampil: t.kodeTampil,
     layanan: r.layanan.nama,
+    layananSlug: r.layanan.slug,
     status: t.status,
     prioritas: t.prioritas === 1,
     diDepan,

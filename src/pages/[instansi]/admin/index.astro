@@ -68,6 +68,7 @@ const tp = t.pendaftaran;
           <tr>
             <th>{t.layanan.kolomAwalan}</th>
             <th>{t.nama}</th>
+            <th>{t.layanan.kolomAlamat}</th>
             <th class="angka">{t.layanan.kolomKuota}</th>
             <th class="angka">{t.layanan.kolomUrutan}</th>
             <th>{t.status}</th>
@@ -81,6 +82,11 @@ const tp = t.pendaftaran;
             <tr>
               <td class="font-semibold">{l.awalan}</td>
               <td>{l.nama}</td>
+              <td>
+                <a href={`/${instansi.slug}/${l.slug}`} class="text-primary-700 underline">
+                  /{instansi.slug}/{l.slug}
+                </a>
+              </td>
               <td class="angka">{l.kuotaHarian ?? t.tanpaBatas}</td>
               <td class="angka">{l.urutanTampil}</td>
               <td>
@@ -179,6 +185,15 @@ const tp = t.pendaftaran;
           pattern="[A-Za-z]{1,2}"
           value={l?.awalan}
           class="kolom uppercase"
+        />
+      </Isian>
+      <Isian label={t.layanan.alamat} bantu={t.layanan.bantuAlamat(`/${instansi.slug}/`)}>
+        <input
+          name="slug"
+          maxlength="50"
+          pattern="[a-z0-9]+(-[a-z0-9]+)*"
+          value={l?.slug}
+          class="kolom"
         />
       </Isian>
       <Isian label={t.layanan.kuota} bantu={t.layanan.bantuKuota}>

@@ -60,7 +60,6 @@ export function hitungLaporan(baris: BarisLaporan[], zona: string) {
   return {
     total: baris.length,
     perStatus,
-    dipindah: baris.filter((b) => b.dipindah).length,
     rataTungguDetik: rata(baris.map(detikTunggu).filter(ada)),
     rataLayananDetik: rata(baris.map(detikLayanan).filter(ada)),
     tidakHadir: hadir ? perStatus.dilewati / hadir : null,
@@ -90,66 +89,4 @@ export function formatDurasi(detik: number | null) {
   const s = Math.round(detik);
   const m = Math.floor(s / 60);
   return m ? `${m} mnt ${s % 60} dtk` : `${s} dtk`;
-}
-
-// --- CSV
-
-const KOLOM = [
-  'tanggal',
-  'kode',
-  'layanan',
-  'status',
-  'prioritas',
-  'loket',
-  'diambil',
-  'dipanggil_pertama',
-  'mulai_dilayani',
-  'selesai',
-  'tunggu_detik',
-  'layanan_detik',
-  'jumlah_dipanggil',
-  'dipindah',
-];
-
-/** RFC 4180 field. A leading = + - @ is defused so spreadsheets do not run it as a formula. */
-function sel(v: string | number | null) {
-  if (v === null) return '';
-  let s = String(v);
-  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-}
-
-/** One row per ticket, no personal data. Times of day are in the instansi time zone. */
-export function csvLaporan(baris: BarisLaporan[], zona: string) {
-  const jam = new Intl.DateTimeFormat('en-GB', {
-    timeZone: zona,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  });
-  const waktu = (d: Date | number | null) => (d === null ? null : jam.format(d));
-  const bulat = (x: number | null) => (x === null ? null : Math.round(x));
-  const isi = baris.map((b) =>
-    [
-      b.tanggal,
-      b.kodeTampil,
-      b.layanan,
-      b.status,
-      b.prioritas,
-      b.loket,
-      waktu(b.dibuatPada),
-      waktu(b.dipanggilPertama),
-      waktu(b.mulaiDilayaniPada),
-      waktu(b.selesaiPada),
-      bulat(detikTunggu(b)),
-      bulat(detikLayanan(b)),
-      b.jumlahDipanggil,
-      b.dipindah ? 1 : 0,
-    ]
-      .map(sel)
-      .join(','),
-  );
-  // BOM so Excel reads the file as UTF-8.
-  return '﻿' + [KOLOM.join(','), ...isi].join('\r\n') + '\r\n';
 }

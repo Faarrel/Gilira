@@ -4,6 +4,7 @@ import { Ditolak } from '../antrian/galat.ts';
 import { hashPassword } from '../auth/password.ts';
 import { skemaUsername } from '../auth/validasi.ts';
 import type { Db, Kueri } from '../db/index.ts';
+import { buatSlug, SLUG_SAH, SLUG_TERPAKAI } from '../antrian/format.ts';
 import { MAKS_LOKET_MONITOR } from '../antrian/monitor.ts';
 import * as repo from '../db/repo.ts';
 import { MODE_PENDAFTARAN, PERAN } from '../db/skema.ts';
@@ -21,11 +22,6 @@ const daftarId = z.array(id).max(200).default([]);
 const nama = z.string().trim().min(1).max(100);
 const bulat = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
 const jam = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, t.jam);
-const url = z
-  .string()
-  .trim()
-  .max(500)
-  .regex(/^(https:\/\/|\/(?!\/))\S+$/, t.url);
 const password = z.string().min(8, t.password).max(200);
 const zonaSah = (zona: string) => {
   try {
@@ -35,7 +31,6 @@ const zonaSah = (zona: string) => {
     return false;
   }
 };
-const VIDEO = /\.(mp4|webm|ogv|mov)(\?|$)/i;
 
 export const skemaAdmin = z.discriminatedUnion('aksi', [
   z.object({
@@ -47,6 +42,18 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
       .trim()
       .toUpperCase()
       .regex(/^[A-Z]{1,2}$/, t.awalan),
+    // Empty: made from the name.
+    slug: z.preprocess(
+      kosong,
+      z
+        .string()
+        .trim()
+        .toLowerCase()
+        .max(50)
+        .regex(SLUG_SAH, t.slug)
+        .refine((s) => !SLUG_TERPAKAI.includes(s), t.slugTerpakai)
+        .optional(),
+    ),
     kuotaHarian: z.preprocess(kosong, bulat(1, 100_000).optional()),
     urutanTampil: z.preprocess(kosong, bulat(0, 999).default(0)),
     aktif: centang,
@@ -87,12 +94,7 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
   z.object({
     aksi: z.literal('instansi.simpan'),
     nama,
-    logoUrl: z.preprocess(kosong, url.optional()),
     zonaWaktu: z.string().refine(zonaSah, t.zona),
-    wajibNoHp: centang,
-    prioritasAktif: centang,
-    waktuLayananMenit: bulat(1, 240),
-    maksPanggilUlang: bulat(1, 20),
     jam: z
       .array(z.object({ buka: jam, tutup: jam, libur: centang }))
       .length(7)
@@ -102,16 +104,6 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
   z.object({
     aksi: z.literal('tampilan.simpan'),
     teksBerjalan: z.string().trim().max(500),
-    // One URL per line.
-    media: z
-      .string()
-      .transform((s) =>
-        s
-          .split(/\r?\n/)
-          .map((b) => b.trim())
-          .filter(Boolean),
-      )
-      .pipe(z.array(url).max(20)),
   }),
 ]);
 export type AksiAdmin = z.output<typeof skemaAdmin>;
@@ -200,9 +192,18 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
     case 'layanan.simpan': {
       const lain = repo.cariAwalan(q, instansiId, a.awalan);
       if (lain && lain.id !== a.id) throw new Ditolak(t.awalanDipakai);
+      // No address given: a renamed layanan keeps its old one (printed QR codes point there);
+      // a new one gets it from its name.
+      const lama = a.id ? repo.cariLayanan(q, instansiId, a.id)?.slug : undefined;
+      let slug = a.slug ?? (lama || buatSlug(a.nama));
+      if (!slug || SLUG_TERPAKAI.includes(slug))
+        slug = `${a.awalan.toLowerCase()}-${slug}`.replace(/-$/, '');
+      const pemilik = repo.cariLayananSlug(q, instansiId, slug);
+      if (pemilik && pemilik.id !== a.id) throw new Ditolak(t.slugDipakai);
       const data = {
         nama: a.nama,
         awalan: a.awalan,
+        slug,
         kuotaHarian: a.kuotaHarian ?? null,
         urutanTampil: a.urutanTampil,
         aktif: a.aktif,
@@ -261,12 +262,7 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
     case 'instansi.simpan': {
       repo.ubahInstansi(q, instansiId, {
         nama: a.nama,
-        logoUrl: a.logoUrl ?? null,
         zonaWaktu: a.zonaWaktu,
-        wajibNoHp: a.wajibNoHp,
-        prioritasAktif: a.prioritasAktif,
-        waktuLayananDefaultDetik: a.waktuLayananMenit * 60,
-        maksPanggilUlang: a.maksPanggilUlang,
       });
       repo.gantiJam(
         q,
@@ -282,7 +278,6 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
     case 'tampilan.simpan': {
       repo.simpanPengaturanMonitor(q, instansiId, {
         teksBerjalan: a.teksBerjalan,
-        mediaSamping: a.media.map((u) => ({ jenis: VIDEO.test(u) ? 'video' : 'gambar', url: u })),
       });
       return { pesan: p, id: instansiId };
     }

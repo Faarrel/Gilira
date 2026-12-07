@@ -37,8 +37,8 @@ export function seed(db: Db): boolean {
       const daftarLayanan = tx
         .insert(layanan)
         .values([
-          { instansiId, nama: 'Pendaftaran', awalan: 'A', urutanTampil: 1 },
-          { instansiId, nama: 'Farmasi', awalan: 'B', urutanTampil: 2 },
+          { instansiId, nama: 'Pendaftaran', awalan: 'A', slug: 'pendaftaran', urutanTampil: 1 },
+          { instansiId, nama: 'Farmasi', awalan: 'B', slug: 'farmasi', urutanTampil: 2 },
         ])
         .returning()
         .all();

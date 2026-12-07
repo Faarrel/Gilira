@@ -214,21 +214,43 @@
 - Halaman daftar dan halaman layanan tersambung ke `GET /api/stream?jenis=daftar&instansi=…`, yang hanya mengirim `{ buka }`. Saat nilainya berubah (admin membuka atau menutup pendaftaran), halaman dimuat ulang, jadi form tidak tampil lagi saat pendaftaran ditutup.
   - Batasan: pergantian buka/tutup menurut jam operasional baru terlihat pada event berikutnya di instansi itu, misalnya tiket baru atau panggilan, bukan tepat pada menitnya. Server tetap menolak pengambilan tiket di luar jam.
 
+- Alamat ramah: setiap layanan punya alamat pendek `/[instansi]/[slug]`, misalnya `/contoh/bpjs` (kolom `layanan.slug`, migrasi 0005).
+  - Alamat dibuat dari nama saat layanan dibuat dan bisa diubah admin. Mengganti nama layanan tidak mengubah alamatnya, supaya QR yang sudah dicetak tetap berlaku.
+  - Kata yang dipakai halaman lain (`tiket`, `monitor`, `masuk`, `operator`, `admin`, `layanan`) tidak boleh dipakai. Migrasi mengisi alamat layanan lama dari namanya, lalu menambahkan id bila ada yang bentrok.
+  - Alamat lama `/[instansi]/layanan/[id]` dan `/[instansi]/?layanan=ID` diarahkan (301) ke alamat baru.
+  - Halaman daftar semua layanan dihapus atas permintaan pengguna. `/[instansi]/` kini hanya berisi ajakan memindai QR. Kiosk jadi per layanan (`/[instansi]/[slug]?kiosk=1`), dan setelah mencetak tiket kembali ke halaman layanannya.
+  - Menu admin "QR pendaftaran" menjadi "Alamat & QR": QR tiap layanan untuk dicetak, ditambah alamat masuk, operator, dan admin untuk petugas.
+- Dihapus dari antarmuka atas permintaan pengguna, dengan kolom database tetap disimpan:
+  - Media samping monitor.
+  - Pilihan "pengunjung prioritas". Logika urutan prioritas tetap ada dan teruji, tetapi tidak bisa diaktifkan.
+  - Kartu "Aturan antrian": lama layanan bawaan, batas panggil ulang, dan wajib nomor HP. Nilainya tetap bawaan (300 detik dan 3). Migrasi 0005 mematikan `prioritas_aktif` dan `wajib_no_hp` supaya tidak ada pengaturan tersembunyi yang masih menyala.
+- Logo diunggah, bukan diisi alamatnya. Browser memperkecil gambar (sisi terpanjang 512 px) dan mengubahnya ke WebP sebelum dikirim, jadi server tidak butuh pustaka gambar.
+  - Batasnya 2 MB untuk gambar yang dipilih dan untuk file yang diterima. Server hanya menerima WebP (diperiksa dari header file).
+  - File disimpan di `data/unggahan/` (di samping database) dengan nama acak, dan disajikan lewat `/unggahan/[berkas]` dengan cache permanen. Logo lama dihapus saat diganti.
+  - Browser yang tidak bisa membuat WebP (Safari lama) mendapat pesan untuk memakai browser lain.
+- Laporan diunduh sebagai PDF, bukan CSV. Isinya header berwarna, lima kotak ringkasan, tabel per status, per jam, dan per loket, dengan nomor halaman.
+  - Huruf yang tidak tersedia di font standar PDF (di luar Latin) diganti `?`, jadi pembuatan PDF tidak pernah gagal.
+- Pengambilan nomor dibatasi per IP: 3 per menit dan 10 per jam (sebelumnya 10 per menit). Pengunjung tidak diverifikasi, jadi ini satu-satunya rem untuk spam.
+  - Kiosk dan Wi-Fi tamu memakai satu IP untuk banyak orang. IP seperti itu dibebaskan lewat `IP_KIOSK`.
+  - Batasnya disimpan di memori, jadi hilang saat server dimulai ulang. Ini cukup karena aplikasi berjalan sebagai satu proses.
+- Tabel admin dirapikan: baris terakhir tanpa garis, ujung kiri dan kanan sejajar dengan judul kartu, batang bernilai 0 tidak digambar, dan lebar kolom angka diatur. Detail log audit tampil sebagai pasangan "kunci: nilai", bukan JSON mentah.
+
 ## Dependency
 
-| Paket                                                                                      | Alasan                                                   |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| `astro`, `@astrojs/node`                                                                   | Framework dan server Node standalone sesuai spesifikasi. |
-| `@astrojs/svelte`, `svelte`                                                                | Island untuk halaman operator dan admin.                 |
-| `tailwindcss`, `@tailwindcss/vite`                                                         | Styling sesuai spesifikasi.                              |
-| `better-sqlite3`, `drizzle-orm`                                                            | Database SQLite dan query bertipe.                       |
-| `drizzle-kit`                                                                              | Membuat file migrasi dari skema.                         |
-| `typescript`, `@types/node`, `@types/better-sqlite3`                                       | Tipe dan type check.                                     |
-| `@astrojs/check`, `svelte-check`                                                           | Type check untuk file `.astro` dan `.svelte`.            |
-| `zod`                                                                                      | Validasi semua masukan di server.                        |
-| `@node-rs/argon2`                                                                          | Hash password staf.                                      |
-| `uqr`                                                                                      | Membuat QR sebagai SVG di server, tanpa dependency lain. |
-| `vitest`                                                                                   | Tes unit dan integrasi.                                  |
-| `@playwright/test`                                                                         | Tes end-to-end lintas halaman di browser sungguhan.      |
-| `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-astro`, `eslint-plugin-svelte` | Lint untuk TS, Astro, dan Svelte.                        |
-| `prettier`, `prettier-plugin-astro`, `prettier-plugin-svelte`                              | Format kode.                                             |
+| Paket                                                                                      | Alasan                                                                   |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `astro`, `@astrojs/node`                                                                   | Framework dan server Node standalone sesuai spesifikasi.                 |
+| `@astrojs/svelte`, `svelte`                                                                | Island untuk halaman operator dan admin.                                 |
+| `tailwindcss`, `@tailwindcss/vite`                                                         | Styling sesuai spesifikasi.                                              |
+| `better-sqlite3`, `drizzle-orm`                                                            | Database SQLite dan query bertipe.                                       |
+| `drizzle-kit`                                                                              | Membuat file migrasi dari skema.                                         |
+| `typescript`, `@types/node`, `@types/better-sqlite3`                                       | Tipe dan type check.                                                     |
+| `@astrojs/check`, `svelte-check`                                                           | Type check untuk file `.astro` dan `.svelte`.                            |
+| `zod`                                                                                      | Validasi semua masukan di server.                                        |
+| `@node-rs/argon2`                                                                          | Hash password staf.                                                      |
+| `uqr`                                                                                      | Membuat QR sebagai SVG di server, tanpa dependency lain.                 |
+| `pdf-lib`                                                                                  | Membuat file PDF laporan di server tanpa browser atau dependency native. |
+| `vitest`                                                                                   | Tes unit dan integrasi.                                                  |
+| `@playwright/test`                                                                         | Tes end-to-end lintas halaman di browser sungguhan.                      |
+| `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-astro`, `eslint-plugin-svelte` | Lint untuk TS, Astro, dan Svelte.                                        |
+| `prettier`, `prettier-plugin-astro`, `prettier-plugin-svelte`                              | Format kode.                                                             |

@@ -36,7 +36,6 @@ export function keadaanMonitor(q: Kueri, token: string, event?: EventBus, kini =
     },
     teksBerjalan: atur?.teksBerjalan ?? '',
     tema: atur?.tema ?? 'gelap',
-    media: atur?.mediaSamping ?? [],
     /** The latest call: the big card when no announcement is running. */
     terakhir: repo.panggilanTerakhir(q, inst.id, tanggal, loketIds, 1)[0] ?? null,
     /** The shown lokets, each with the ticket it is handling now. */

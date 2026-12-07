@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ambilTiket, batalTiket, skemaAmbil, type AmbilMasukan } from '../src/lib/antrian/ambil.ts';
 import { formatEstimasi, kodeTampil } from '../src/lib/antrian/format.ts';
 import { Ditolak } from '../src/lib/antrian/galat.ts';
-import { infoLayanan, ringkasanLayanan, statusTiket } from '../src/lib/antrian/info.ts';
+import { infoLayanan, statusTiket } from '../src/lib/antrian/info.ts';
 import { bukaDb, migrasi, type Db } from '../src/lib/db/index.ts';
 import * as repo from '../src/lib/db/repo.ts';
 import { seed } from '../src/lib/db/seed.ts';
@@ -225,7 +225,7 @@ describe('status tiket dan estimasi', () => {
 
     db.update(s.loket).set({ aktif: false }).where(eq(s.loket.id, 2)).run();
     expect(statusTiket(db, c.kodePublik)!.estimasiDetik).toBe(120);
-    expect(ringkasanLayanan(db, inst, senin('09:00'))[0]).toMatchObject({
+    expect(infoLayanan(db, inst, 1, undefined, senin('09:00'))).toMatchObject({
       menunggu: 3,
       estimasiDetik: 180,
     });

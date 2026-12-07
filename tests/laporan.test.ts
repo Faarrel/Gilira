@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { bacaFilter, csvLaporan, formatDurasi, hitungLaporan } from '../src/lib/antrian/laporan.ts';
+import { PDFDocument } from 'pdf-lib';
+import { pdfLaporan } from '../src/lib/antrian/laporan-pdf.ts';
+import { bacaFilter, formatDurasi, hitungLaporan } from '../src/lib/antrian/laporan.ts';
 import { bukaDb, migrasi, type Db } from '../src/lib/db/index.ts';
 import * as repo from '../src/lib/db/repo.ts';
 import { seed } from '../src/lib/db/seed.ts';
@@ -190,7 +192,7 @@ describe('angka laporan sama dengan hitungan manual', () => {
     });
   });
 
-  it('tiket yang dipindah dihitung terpisah', () => {
+  it('tiket lama yang dipindah tetap terhitung selesai', () => {
     const asal = tiket({
       tanggal: '2026-12-09',
       layananId: 1,
@@ -207,33 +209,28 @@ describe('angka laporan sama dengan hitungan manual', () => {
     });
     repo.gantiStatus(db, asal.id, ['selesai'], 'selesai', { transferKeId: baru.id });
     const l = data('2026-12-09', '2026-12-09');
-    expect(l.dipindah).toBe(1);
     expect(l.perStatus.selesai).toBe(1);
   });
 });
 
-describe('CSV', () => {
-  it('satu baris per tiket, jam lokal, tanpa data pribadi', () => {
-    const csv = csvLaporan(repo.tiketLaporan(db, 1, H1, H1, null), 'Asia/Jakarta');
-    expect(csv.startsWith('﻿')).toBe(true);
-    const baris = csv.slice(1).trimEnd().split('\r\n');
-    expect(baris).toHaveLength(7);
-    expect(baris[0]).toBe(
-      'tanggal,kode,layanan,status,prioritas,loket,diambil,dipanggil_pertama,mulai_dilayani,selesai,tunggu_detik,layanan_detik,jumlah_dipanggil,dipindah',
-    );
-    expect(baris[1]).toBe(
-      '2026-12-07,A001,Pendaftaran,selesai,0,Loket 1,08:00:00,08:10:00,08:12:00,08:20:00,600,480,2,0',
-    );
-    expect(baris[4]).toBe('2026-12-07,A003,Pendaftaran,dibatalkan,0,,09:45:00,,,,,,0,0');
-    expect(csv).not.toContain('Siti');
-    expect(csv).not.toContain('0812');
+describe('PDF', () => {
+  const info = {
+    instansi: 'Klinik Ş 😀',
+    periode: '7 Desember 2026',
+    layanan: 'Semua layanan',
+    dibuat: '7 Desember 2026 10.00',
+  };
+  it('membuat PDF yang bisa dibaca, juga dengan huruf di luar WinAnsi', async () => {
+    const l = hitungLaporan(repo.tiketLaporan(db, 1, H1, H1, null), 'Asia/Jakarta');
+    const isi = await pdfLaporan(l, info);
+    expect(new TextDecoder().decode(isi.subarray(0, 5))).toBe('%PDF-');
+    const doc = await PDFDocument.load(isi);
+    expect(doc.getPageCount()).toBe(1);
+    expect(doc.getTitle()).toContain('Klinik');
   });
-
-  it('mengutip koma dan tanda kutip, dan menjinakkan rumus', () => {
-    repo.ubahLayanan(db, 1, 2, { nama: '=HYPERLINK("x"), Farmasi' });
-    const csv = csvLaporan(repo.tiketLaporan(db, 1, H1, H1, 2), 'Asia/Jakarta');
-    expect(csv).toContain(`"'=HYPERLINK(""x""), Farmasi"`);
-    repo.ubahLayanan(db, 1, 2, { nama: 'Farmasi' });
+  it('laporan kosong tetap satu halaman', async () => {
+    const isi = await pdfLaporan(hitungLaporan([], 'Asia/Jakarta'), info);
+    expect((await PDFDocument.load(isi)).getPageCount()).toBe(1);
   });
 });
 

@@ -85,13 +85,6 @@ const namaLoket = (ids: number[]) =>
           class="kolom"
         >{atur?.teksBerjalan}</textarea>
       </Isian>
-      <Isian label={tm.media} bantu={tm.bantuMedia} lebar>
-        <textarea
-          name="media"
-          rows="4"
-          class="kolom font-mono text-xs"
-        >{atur?.mediaSamping.map((m) => m.url).join('\n')}</textarea>
-      </Isian>
       <p data-pesan role="alert" class="galat sm:col-span-2"></p>
       <div>
         <button class="tombol tombol-utama">{t.simpan}</button>

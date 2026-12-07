@@ -93,6 +93,16 @@ export const cariLayanan = (q: Kueri, instansiId: number, layananId: number) =>
     .where(and(eq(layanan.instansiId, instansiId), eq(layanan.id, layananId)))
     .get();
 
+/** A layanan by its address; deleted ones keep their row but lose the address. */
+export const cariLayananSlug = (q: Kueri, instansiId: number, slug: string) =>
+  q
+    .select()
+    .from(layanan)
+    .where(
+      and(eq(layanan.instansiId, instansiId), eq(layanan.slug, slug), isNull(layanan.dihapusPada)),
+    )
+    .get();
+
 export const daftarLayananAktif = (q: Kueri, instansiId: number) =>
   q
     .select()
@@ -163,7 +173,7 @@ export const cariTiketPublik = (q: Kueri, kodePublik: string) =>
     .select({
       tiket,
       instansi: { slug: instansi.slug, defaultDetik: instansi.waktuLayananDefaultDetik },
-      layanan: { nama: layanan.nama },
+      layanan: { nama: layanan.nama, slug: layanan.slug },
       loket: { nama: loket.nama },
     })
     .from(tiket)
@@ -572,7 +582,6 @@ export const tiketLaporan = (
       mulaiDilayaniPada: tiket.mulaiDilayaniPada,
       selesaiPada: tiket.selesaiPada,
       jumlahDipanggil: tiket.jumlahDipanggil,
-      dipindah: sql<boolean>`${tiket.transferKeId} is not null`.mapWith(Boolean),
     })
     .from(tiket)
     .innerJoin(layanan, eq(tiket.layananId, layanan.id))

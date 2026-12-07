@@ -364,15 +364,26 @@
     text-align: left;
     white-space: nowrap;
   }
-  .tabel td {
+  .tabel td,
+  .tabel tbody th {
     border-bottom: 1px solid var(--border);
     padding: 0.625rem 0.75rem;
     vertical-align: middle;
   }
+  .tabel tbody th {
+    color: inherit;
+    font-size: inherit;
+  }
+  .tabel :is(th, td):first-child {
+    padding-left: 1.25rem;
+  }
+  .tabel :is(th, td):last-child {
+    padding-right: 1.25rem;
+  }
   .tabel tbody tr:nth-child(even) {
     background: var(--bg);
   }
-  .tabel tbody tr:last-child td {
+  .tabel tbody tr:last-child > * {
     border-bottom: 0;
   }
   .tabel .angka {

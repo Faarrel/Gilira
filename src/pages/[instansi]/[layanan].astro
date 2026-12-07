@@ -1,0 +1,207 @@
+---
+// Registration for one layanan, at /[instansi]/[layanan slug]: this page takes numbers for
+// this layanan only. Visitors arrive from its QR code or link; there is no list of layanan.
+import Ikon from '../../components/Ikon.astro';
+import Publik from '../../components/Publik.astro';
+import { sedangBuka } from '../../lib/antrian/ambil.ts';
+import { formatEstimasi } from '../../lib/antrian/format.ts';
+import { infoLayanan } from '../../lib/antrian/info.ts';
+import { idPengunjung } from '../../lib/antrian/pengunjung.ts';
+import { db } from '../../lib/db/app.ts';
+import { cariInstansi, cariLayananSlug } from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
+
+const instansi = cariInstansi(db, Astro.params.instansi!);
+if (!instansi) return new Response('404', { status: 404 });
+const t = teks.daftar;
+const dicari = cariLayananSlug(db, instansi.id, Astro.params.layanan!);
+const l = dicari && infoLayanan(db, instansi, dicari.id, idPengunjung(Astro.cookies));
+if (!l) Astro.response.status = 404;
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const kiosk = Astro.url.searchParams.get('kiosk') === '1';
+const kertas = Astro.url.searchParams.get('kertas') === '58' ? '58' : '80';
+const akhiranKiosk = kiosk ? `?kiosk=1&kertas=${kertas}` : '';
+const buka = sedangBuka(db, instansi, new Date());
+// A kiosk asks only for what is required, to keep the line moving.
+const tanyaNama = !kiosk;
+const tanyaHp = !kiosk || instansi.wajibNoHp;
+const adaIsian = tanyaNama || tanyaHp;
+const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
+---
+
+<Publik judul={l?.nama ?? instansi.nama} instansi={instansi} kiosk={kiosk}>
+  <div
+    id="halaman"
+    hidden
+    data-kiosk={kiosk ? '' : undefined}
+    data-slug={instansi.slug}
+    data-buka={String(buka)}
+  ></div>
+
+  {!l ? (
+    <p class="umpan umpan-peringatan">
+      <Ikon nama="peringatan" />
+      {t.tidakAda}
+    </p>
+  ) : (
+    <div class="space-y-4">
+      <section class="kartu overflow-hidden">
+        <div class="flex items-center gap-4 p-5">
+          <span
+            aria-hidden="true"
+            class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-2xl font-bold text-on-primary"
+          >
+            {l.awalan}
+          </span>
+          <div class="min-w-0">
+            <p class="text-xs text-ink-muted">{t.layanan}</p>
+            <h1 class="text-xl font-semibold">{l.nama}</h1>
+            <p class="text-ink-muted">{t.awalan(l.awalan)}</p>
+          </div>
+        </div>
+        <dl class="grid grid-cols-3 divide-x divide-line border-t border-line text-center">
+          <div class="p-3">
+            <dt class="text-xs text-ink-muted">{t.labelMenunggu}</dt>
+            <dd class="text-xl font-bold tabular-nums">{l.menunggu}</dd>
+          </div>
+          <div class="p-3">
+            <dt class="text-xs text-ink-muted">{t.estimasi}</dt>
+            <dd class="font-semibold">{formatEstimasi(l.estimasiDetik)}</dd>
+          </div>
+          <div class="p-3">
+            <dt class="text-xs text-ink-muted">{t.sedangDipanggil}</dt>
+            <dd class="text-xl font-bold tabular-nums">
+              {l.sedangDipanggil ?? teks.tiket.tidakAda}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {l.tiketSaya ? (
+        <div class="kartu space-y-4 p-5">
+          <p class="umpan umpan-info">
+            <Ikon nama="info" />
+            {t.sudahPunya(l.tiketSaya.kodeTampil)}
+          </p>
+          <a
+            href={`/${instansi.slug}/tiket/${l.tiketSaya.kode}${akhiranKiosk}`}
+            class="tombol tombol-utama tombol-besar w-full"
+          >
+            {t.lihatTiket}
+          </a>
+        </div>
+      ) : !buka ? (
+        <p class="umpan umpan-peringatan">
+          <Ikon nama="jam" />
+          {instansi.modePendaftaran === 'tutup' ? t.ditutup : t.tutup}
+        </p>
+      ) : l.sisaKuota === 0 ? (
+        <p class="umpan umpan-peringatan">
+          <Ikon nama="peringatan" />
+          {teks.ambil.kuotaHabis}
+        </p>
+      ) : null}
+
+      {bisaAmbil && (
+        <form
+          id="ambil"
+          class="kartu space-y-4 p-5"
+          data-slug={instansi.slug}
+          data-layanan={l.id}
+          data-gagal={t.gagal}
+          data-lihat={t.lihatTiket}
+          data-kiosk={akhiranKiosk || undefined}
+        >
+          {adaIsian ? (
+            <h2 class="text-base font-semibold">{t.dataAnda}</h2>
+          ) : (
+            <p class="text-ink-muted">{t.siap}</p>
+          )}
+          {tanyaNama && (
+            <label class="block">
+              <span class="label">{t.nama}</span>
+              <input name="nama" autocomplete="name" maxlength="100" class="kolom" />
+            </label>
+          )}
+          {tanyaHp && (
+            <label class="block">
+              <span class="label">{instansi.wajibNoHp ? t.noHpWajib : t.noHp}</span>
+              <input
+                name="noHp"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                required={instansi.wajibNoHp}
+                class="kolom"
+              />
+              <span class="bantu block">{t.bantuHp}</span>
+            </label>
+          )}
+          {l.sisaKuota !== null && <p class="bantu">{t.sisaKuota(l.sisaKuota)}</p>}
+          <p id="pesan" role="alert" class="galat"></p>
+          <button class="tombol tombol-utama tombol-besar w-full">
+            <Ikon nama="antrian" />
+            {t.tombol}
+          </button>
+        </form>
+      )}
+    </div>
+  )}
+</Publik>
+
+<script>
+  import { pantauPendaftaran } from '../../lib/pantau-pendaftaran.ts';
+
+  pantauPendaftaran(document.getElementById('halaman'));
+
+  const form = document.querySelector<HTMLFormElement>('#ambil');
+  if (form) {
+    const pesan = form.querySelector<HTMLElement>('#pesan')!;
+    const tombol = form.querySelector('button')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      tombol.disabled = true;
+      pesan.replaceChildren();
+      const data = new FormData(form);
+      try {
+        const respons = await fetch('/api/tiket', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            instansi: form.dataset.slug,
+            layananId: form.dataset.layanan, // fixed by the page, not chosen in the form
+            nama: data.get('nama') ?? undefined,
+            noHp: data.get('noHp') ?? undefined,
+            kiosk: !!form.dataset.kiosk,
+          }),
+        });
+        const hasil = await respons.json();
+        if (respons.ok) return location.assign(hasil.url + (form.dataset.kiosk ?? ''));
+        pesan.append(hasil.pesan);
+        if (hasil.url) {
+          const tautan = document.createElement('a');
+          tautan.href = hasil.url;
+          tautan.textContent = form.dataset.lihat!;
+          tautan.className = 'ml-1 font-semibold underline';
+          pesan.append(' ', tautan);
+        }
+      } catch {
+        pesan.append(form.dataset.gagal!);
+      }
+      tombol.disabled = false;
+    });
+  }
+
+  // A kiosk stays on this page all day: reload after a minute without input so the waiting
+  // count and the open/closed state stay current.
+  if (document.querySelector('#halaman[data-kiosk]')) {
+    let jeda = setTimeout(() => location.reload(), 60_000);
+    for (const jenis of ['pointerdown', 'keydown']) {
+      addEventListener(jenis, () => {
+        clearTimeout(jeda);
+        jeda = setTimeout(() => location.reload(), 60_000);
+      });
+    }
+  }
+</script>

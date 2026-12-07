@@ -56,44 +56,36 @@ const t = teks.monitor;
       </p>
     </header>
 
-    <div id="isi" class="grid min-h-0 grid-cols-1 data-media:grid-cols-[72fr_28fr]">
-      <section id="panggung" class="flex min-h-0 flex-col gap-[2.5vh] px-[3vw] py-[3vh]">
-        {/* The call being announced now, from any loket. */}
-        <div
-          id="utama"
-          aria-live="assertive"
-          class="kartu relative flex min-h-0 flex-[3] flex-col items-center justify-center text-center transition-colors"
-        >
-          <p class="text-[3vh] font-medium tracking-wide text-ink-muted uppercase">
-            {t.sedangDipanggil}
-          </p>
-          <p
-            id="kode"
-            data-kode
-            class="text-[18vh] leading-none font-bold tracking-wide text-primary-700 tabular-nums"
-          ></p>
-          <p
-            id="loket"
-            class="mt-[2vh] rounded-full bg-primary-600 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight font-semibold text-on-primary"
-          ></p>
-          <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
-          <p
-            id="antre"
-            hidden
-            class="absolute top-[2vh] right-[2vh] rounded-full bg-primary-50 px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
-          ></p>
-        </div>
+    <section id="panggung" class="flex min-h-0 flex-col gap-[2.5vh] px-[3vw] py-[3vh]">
+      {/* The call being announced now, from any loket. */}
+      <div
+        id="utama"
+        aria-live="assertive"
+        class="kartu relative flex min-h-0 flex-[3] flex-col items-center justify-center text-center transition-colors"
+      >
+        <p class="text-[3vh] font-medium tracking-wide text-ink-muted uppercase">
+          {t.sedangDipanggil}
+        </p>
+        <p
+          id="kode"
+          data-kode
+          class="text-[18vh] leading-none font-bold tracking-wide text-primary-700 tabular-nums"
+        ></p>
+        <p
+          id="loket"
+          class="mt-[2vh] rounded-full bg-primary-600 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight font-semibold text-on-primary"
+        ></p>
+        <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
+        <p
+          id="antre"
+          hidden
+          class="absolute top-[2vh] right-[2vh] rounded-full bg-primary-50 px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
+        ></p>
+      </div>
 
-        {/* One card per loket: what each counter is handling right now. */}
-        <ul id="daftar-loket" class="grid min-h-0 flex-[2] auto-rows-fr gap-[2vh]"></ul>
-      </section>
-
-      <aside
-        id="media"
-        hidden
-        class="min-h-0 overflow-hidden border-l border-line bg-surface"
-      ></aside>
-    </div>
+      {/* One card per loket: what each counter is handling right now. */}
+      <ul id="daftar-loket" class="grid min-h-0 flex-[2] auto-rows-fr gap-[2vh]"></ul>
+    </section>
 
     <footer class="flex items-center gap-[1.5vw] border-t border-line bg-surface px-[3vw]">
       <span class="shrink-0 rounded-full bg-primary-600 px-[1.4vh] py-[0.4vh] text-[2vh] font-semibold text-on-primary">
@@ -148,43 +140,12 @@ const t = teks.monitor;
   const el = (id: string) => document.getElementById(id)!;
   const awal = JSON.parse(akar.dataset.awal!) as KeadaanMonitor;
   const namaStatus = JSON.parse(akar.dataset.status!) as Record<string, string>;
-  const MEDIA_MS = 15_000;
   // Each call stays on the big card at least this long, even with sound off.
   const TAMPIL_MIN_MS = 4000;
 
   let keadaan = awal;
   let sorot: number | null = null; // loket being announced
   let antre = 0; // calls received but not yet finished announcing
-
-  let mediaKunci = '';
-  let mediaTimer: ReturnType<typeof setInterval> | undefined;
-  function aturMedia(media: KeadaanMonitor['media']) {
-    const kunci = JSON.stringify(media);
-    if (kunci === mediaKunci) return;
-    mediaKunci = kunci;
-    clearInterval(mediaTimer);
-    const wadah = el('media');
-    // Without media the calls take the full width.
-    wadah.hidden = !media.length;
-    el('isi').toggleAttribute('data-media', media.length > 0);
-    let i = 0;
-    const tampilkan = () => {
-      const m = media[i++ % media.length]!;
-      const node =
-        m.jenis === 'video' ? document.createElement('video') : document.createElement('img');
-      node.src = m.url;
-      node.className = 'h-full w-full object-cover';
-      if (node instanceof HTMLVideoElement) {
-        Object.assign(node, { muted: true, autoplay: true, loop: true, playsInline: true });
-      } else {
-        node.alt = '';
-      }
-      wadah.replaceChildren(node);
-    };
-    wadah.replaceChildren();
-    if (media.length) tampilkan();
-    if (media.length > 1) mediaTimer = setInterval(tampilkan, MEDIA_MS);
-  }
 
   // Settings the admin can change while the TV is on: applied without a reload.
   function aturInstansi(i: KeadaanMonitor['instansi']) {
@@ -264,7 +225,6 @@ const t = teks.monitor;
     if (antre === 0) tampilBesar(k.terakhir);
     renderLoket();
     if (el('berjalan').textContent !== k.teksBerjalan) el('berjalan').textContent = k.teksBerjalan;
-    aturMedia(k.media);
   }
 
   // New call: the big card blinks softly for 3 s (a static border with reduced motion).

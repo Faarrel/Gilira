@@ -5,7 +5,7 @@ Sistem antrian berbasis web untuk klinik, bank, kantor pelayanan, bengkel, resto
 - **Daftar**: pengunjung mengambil nomor dari ponsel atau layar kiosk, tanpa login dan tanpa aplikasi.
 - **Monitor**: layar TV yang menampilkan dan membacakan nomor yang dipanggil.
 - **Operator**: halaman petugas loket untuk memanggil dan melayani antrian.
-- **Admin**: layanan, loket, pengguna, monitor, pengaturan, QR pendaftaran, laporan, dan log audit.
+- **Admin**: layanan, loket, pengguna, monitor, pengaturan, alamat & QR, laporan (unduh PDF), dan log audit.
 
 Gilira berjalan sebagai **satu proses Node.js** dengan database **SQLite**. Server yang cocok: VPS kecil atau mini PC di kantor.
 
@@ -75,6 +75,7 @@ Isian penting:
 | `TRUST_PROXY`                 | `1` hanya bila berada di belakang reverse proxy sendiri. Tanpa proxy, biarkan kosong.                                                                                                 |
 | `COOKIE_SECURE`               | Biarkan kosong bila memakai HTTPS. Isi `0` hanya untuk jaringan lokal tanpa HTTPS (`http://192.168.x.x:4321`). Tanpa itu, login akan gagal. Cookie sesi bisa disadap di jaringan itu. |
 | `ALAMAT_PUBLIK`               | Alamat yang dicetak di QR, misalnya `https://antrian.klinik.id`. Wajib bila memakai reverse proxy.                                                                                    |
+| `IP_KIOSK`                    | IP kiosk atau Wi-Fi tamu yang dipakai banyak pengunjung, dipisah koma. Pengambilan nomor dari IP lain dibatasi 3 per menit dan 10 per jam (anti-spam).                                |
 | `BACKUP_DIR`, `BACKUP_SIMPAN` | Folder backup dan jumlah backup yang disimpan (bawaan `./data/backup` dan 14).                                                                                                        |
 
 ### 4. Siapkan database dan admin pertama
@@ -142,22 +143,35 @@ Contoh compose memakai port `127.0.0.1:4321`, jadi hanya bisa dibuka lewat rever
 1. Masuk di `https://<domain>/<slug>/masuk` dengan akun admin.
 2. **Layanan & loket**: tambah layanan (awalan 1–2 huruf, misalnya A), tambah loket, lalu centang layanan yang dilayani tiap loket.
 3. **Pengguna**: buat akun operator untuk petugas loket, dan supervisor untuk yang hanya perlu melihat laporan.
-4. **Pengaturan**: jam operasional, zona waktu, warna, logo, dan wajib tidaknya nomor HP.
+4. **Pengaturan**: nama, logo (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional.
 5. **Monitor**: buat token untuk tiap TV. Buka alamatnya di browser TV, lalu tekan **Mulai** sekali untuk mengaktifkan suara dan layar penuh. Kalau token bocor, cabut lalu buat yang baru.
-6. **QR pendaftaran**: cetak lalu tempel di ruang tunggu.
-7. **Suara**: klip di `public/audio/id/` masih placeholder senyap. Rekam suara asli dengan panduan di [public/audio/id/README.md](public/audio/id/README.md). Selama klip asli belum ada, monitor memakai suara bahasa Indonesia bawaan browser, kalau tersedia.
+6. **Alamat & QR**: semua alamat ada di sini. Cetak QR tiap layanan lalu tempel di lokasinya. Pengunjung tidak punya halaman daftar semua layanan: mereka masuk lewat QR atau alamat layanan.
+
+### Daftar alamat
+
+| Alamat                    | Untuk                                                         |
+| ------------------------- | ------------------------------------------------------------- |
+| `/<slug>/<layanan>`       | Ambil nomor untuk satu layanan, misalnya `/klinik-sehat/bpjs` |
+| `/<slug>/tiket/<kode>`    | Status tiket pengunjung (dibuka otomatis setelah ambil nomor) |
+| `/<slug>/monitor/<token>` | Layar TV. Token rahasia, dibuat di menu Perangkat monitor     |
+| `/<slug>/masuk`           | Login petugas                                                 |
+| `/<slug>/operator`        | Halaman panggil untuk operator                                |
+| `/<slug>/admin`           | Halaman admin                                                 |
+
+Alamat layanan (`bpjs`) dibuat dari nama layanan dan bisa diubah di Layanan & loket. Mengganti nama layanan tidak mengubah alamatnya, jadi QR yang sudah dicetak tetap berlaku. 7. **Suara**: klip di `public/audio/id/` masih placeholder senyap. Rekam suara asli dengan panduan di [public/audio/id/README.md](public/audio/id/README.md). Selama klip asli belum ada, monitor memakai suara bahasa Indonesia bawaan browser, kalau tersedia.
 
 ### Kiosk layar sentuh
 
-Buka `https://<domain>/<slug>/?kiosk=1` di layar sentuh. Untuk printer thermal 58 mm, pakai `?kiosk=1&kertas=58`. Agar tiket langsung tercetak tanpa dialog, jalankan Chrome atau Chromium dalam mode kiosk dengan printer thermal sebagai printer bawaan:
+Satu kiosk melayani satu layanan. Buka `https://<domain>/<slug>/<layanan>?kiosk=1` di layar sentuh. Untuk printer thermal 58 mm, pakai `?kiosk=1&kertas=58`. Masukkan IP kiosk ke `IP_KIOSK` agar tidak terkena batas pengambilan nomor. Agar tiket langsung tercetak tanpa dialog, jalankan Chrome atau Chromium dalam mode kiosk dengan printer thermal sebagai printer bawaan:
 
 ```sh
-chromium --kiosk --kiosk-printing "https://antrian.contoh.id/klinik-sehat/?kiosk=1&kertas=80"
+chromium --kiosk --kiosk-printing "https://antrian.contoh.id/klinik-sehat/bpjs?kiosk=1&kertas=80"
 ```
 
 ## Backup dan pemulihan
 
 - Backup manual: `sudo -u gilira npm run backup`. Backup diambil saat aplikasi berjalan, diperiksa keutuhannya, lalu disimpan sebagai `data/backup/gilira-<tanggal>-<jam>.db` (waktu UTC). Hanya `BACKUP_SIMPAN` backup terbaru yang disimpan.
+- Logo yang diunggah ada di folder `data/unggahan/`, di luar file database. Ikut sertakan folder itu saat menyalin backup.
 - Backup ada di disk yang sama dengan database. **Salin juga ke tempat lain** secara berkala (rsync, penyimpanan awan, atau disk eksternal).
 - Pemulihan:
 

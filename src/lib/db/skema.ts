@@ -115,6 +115,8 @@ export const layanan = sqliteTable(
     instansiId: instansiId(),
     nama: text('nama').notNull(),
     awalan: text('awalan').notNull(),
+    /** Public address of its registration page: /[instansi]/[slug]. */
+    slug: text('slug').notNull().default(''),
     kuotaHarian: integer('kuota_harian'),
     aktif: bool('aktif').notNull().default(true),
     urutanTampil: integer('urutan_tampil').notNull().default(0),
@@ -122,6 +124,7 @@ export const layanan = sqliteTable(
   },
   (t) => [
     uniqueIndex('layanan_instansi_id_awalan_unique').on(t.instansiId, t.awalan).where(belumDihapus),
+    uniqueIndex('layanan_instansi_id_slug_unique').on(t.instansiId, t.slug).where(belumDihapus),
     check('awalan_valid', sql`length(awalan) between 1 and 2`),
   ],
 );

@@ -1,6 +1,21 @@
 // No server imports here: the ticket page script uses these in the browser too.
 
 /** A + 12 -> "A012". Past 999 the number keeps growing without padding. */
+/** Words used by other pages under /[instansi]/, so a layanan cannot take them. */
+export const SLUG_TERPAKAI = ['tiket', 'monitor', 'masuk', 'operator', 'admin', 'layanan'];
+export const SLUG_SAH = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** "Poli Gigi & Mulut" -> "poli-gigi-mulut": lowercase ASCII words joined by "-". */
+export const buatSlug = (nama: string) =>
+  nama
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50)
+    .replace(/-+$/, '');
+
 export const kodeTampil = (awalan: string, nomor: number) =>
   awalan + String(nomor).padStart(3, '0');
 
