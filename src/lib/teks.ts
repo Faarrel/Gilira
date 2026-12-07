@@ -105,7 +105,13 @@ export const teks = {
   },
   layarQr: {
     judul: 'QR pendaftaran',
-    ajakan: 'Pindai untuk ambil nomor antrian',
+    label: 'Ambil nomor antrian',
+    ajakan: 'Pindai QR ini untuk ambil nomor antrian',
+    langkah: [
+      'Buka kamera ponsel Anda',
+      'Arahkan kamera ke kode QR ini',
+      'Tekan "Ambil nomor antrian"',
+    ],
     berganti: (d: number) => `Kode berganti dalam ${d} detik`,
     ditutup: 'Pendaftaran sedang ditutup',
     kosong: 'Belum ada layanan untuk layar ini. Atur di menu Layar monitor.',
