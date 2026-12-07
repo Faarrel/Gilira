@@ -42,6 +42,21 @@
 - Warna instansi dipasang sebagai variabel CSS lewat `<style>` yang hash CSP-nya ditambahkan per request (`Astro.csp.insertStyleHash`). Nilainya divalidasi sebagai `#rrggbb`. Warna teks di atasnya dipilih otomatis (hitam atau putih) agar kontrasnya minimal 4,5:1.
 - Akses data memakai tipe `Kueri`, sehingga fungsi repository bisa dipanggil dengan koneksi biasa maupun di dalam transaksi.
 
+## Tahap 3
+
+- "Operator masih punya tiket aktif" diperiksa per loket: tiket hari ini berstatus `dipanggil` atau `dilayani` dengan `loket_id` loket itu. Tiket tidak menyimpan operator, dan satu loket dipakai satu operator. Tiket kemarin yang tertinggal tidak mengunci loket.
+- Panggil berikutnya mengambil dari semua layanan yang dilayani loket, dengan urutan prioritas lalu urutan dibuat.
+- Transisi yang sah ada di satu tabel, `src/lib/antrian/aturan.ts`. Server memakainya untuk menolak aksi, dan halaman operator memakainya untuk menonaktifkan tombol. `selesai` hanya dari `dilayani`, agar durasi layanan selalu tercatat untuk estimasi.
+- Peringatan panggil ulang muncul bila jumlah panggilan ulang (panggilan setelah yang pertama) melewati `maks_panggil_ulang`. Aksi tidak diblokir.
+- `loket_id` tetap tersimpan setelah tiket dilewati, ditahan, atau selesai, sebagai riwayat. Memanggil kembali tiket ditahan atau dilewati menggantinya dengan loket yang memanggil.
+- Panggil nomor tertentu untuk tiket ditahan atau dilewati dicatat sebagai panggilan `baru`. Hanya tombol "Panggil ulang" yang dicatat `ulang`.
+- Transfer: kolom baru `tiket.transfer_ke_id` (migrasi `0001_transfer`) menautkan tiket lama ke tiket baru. Halaman tiket lama lalu menautkan ke nomor baru. Transfer tidak terkena kuota dan jam operasional, karena itu keputusan staf.
+- Pilihan loket operator disimpan di `localStorage`, dan server memeriksanya di setiap request. Belum ada pembatasan operator mana boleh memakai loket mana.
+- Halaman operator memakai polling tiap 5 detik. Tahap 4 menggantinya dengan SSE.
+- Tes konkurensi menjalankan dua worker thread, masing-masing dengan koneksi SQLite sendiri ke file yang sama. Tes ini terbukti gagal bila transaksi dihapus atau diganti `deferred`. Di dalam aplikasi, semua request berbagi satu koneksi dalam satu proses, jadi transaksi menjadi pengaman kedua.
+- `Ditolak` memakai field biasa, bukan parameter property, karena Node (skrip dan worker) hanya membuang tipe dan tidak mengubah sintaks TypeScript lain.
+- Lint: aturan `no-undef` dimatikan untuk file Svelte. TypeScript sudah memeriksa nama yang tidak dikenal.
+
 ## Dependency
 
 | Paket                                                                                      | Alasan                                                   |

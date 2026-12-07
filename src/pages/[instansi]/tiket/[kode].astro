@@ -42,6 +42,15 @@ const t = teks.tiket;
       {v.loket}
     </p>
 
+    <a
+      id="transfer"
+      href={v.transfer?.url}
+      hidden={!v.transfer}
+      class="block rounded-xl border-4 border-(--warna) p-4 text-center text-xl font-bold underline"
+    >
+      {v.transfer?.teks}
+    </a>
+
     <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-lg" aria-live="polite">
       <dt>{t.status}</dt>
       <dd id="status" class="font-semibold">
@@ -101,6 +110,10 @@ const t = teks.tiket;
     el('loket').textContent = v.loket;
     el('loket').hidden = !v.loket;
     el('batal').hidden = !v.bisaBatal;
+    const transfer = el('transfer') as HTMLAnchorElement;
+    transfer.hidden = !v.transfer;
+    transfer.textContent = v.transfer?.teks ?? '';
+    if (v.transfer) transfer.href = v.transfer.url;
     for (const e of akar.querySelectorAll<HTMLElement>('[data-menunggu]')) e.hidden = !v.menunggu;
     if (v.dipanggil && statusLama !== 'dipanggil') navigator.vibrate?.([400, 150, 400]);
     statusLama = s.status;

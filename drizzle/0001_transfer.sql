@@ -1,0 +1,1 @@
+ALTER TABLE `tiket` ADD `transfer_ke_id` integer REFERENCES tiket(id);

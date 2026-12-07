@@ -21,6 +21,7 @@ import {
   logAudit,
   loket,
   loketLayanan,
+  panggilan,
   pengguna,
   sesi,
   STATUS_AKTIF,
@@ -161,18 +162,18 @@ export const cariTiketPublik = (q: Kueri, kodePublik: string) =>
     .where(eq(tiket.kodePublik, kodePublik))
     .get();
 
-/** Changes status only if the ticket is still in `dari`; returns the row or undefined. */
+/** Changes status only if the ticket is still in one of `dari`; returns the row or undefined. */
 export const gantiStatus = (
   q: Kueri,
   id: number,
-  dari: StatusTiket,
+  dari: readonly StatusTiket[],
   ke: StatusTiket,
   ubah: Partial<typeof tiket.$inferInsert> = {},
 ) =>
   q
     .update(tiket)
     .set({ ...ubah, status: ke })
-    .where(and(eq(tiket.id, id), eq(tiket.status, dari)))
+    .where(and(eq(tiket.id, id), inArray(tiket.status, dari)))
     .returning()
     .get();
 
@@ -229,3 +230,99 @@ export const durasiTerakhir = (q: Kueri, layananId: number, n: number) =>
     .limit(n)
     .all()
     .map((r) => r.detik);
+
+// --- operator
+
+export const cariLoket = (q: Kueri, instansiId: number, loketId: number) =>
+  q
+    .select()
+    .from(loket)
+    .where(and(eq(loket.instansiId, instansiId), eq(loket.id, loketId)))
+    .get();
+
+export const daftarLoketAktif = (q: Kueri, instansiId: number) =>
+  q
+    .select({ id: loket.id, nama: loket.nama })
+    .from(loket)
+    .where(and(eq(loket.instansiId, instansiId), eq(loket.aktif, true)))
+    .orderBy(asc(loket.nomorTampil), asc(loket.id))
+    .all();
+
+export const cariInstansiId = (q: Kueri, id: number) =>
+  q.select().from(instansi).where(eq(instansi.id, id)).get();
+
+export const cariTiket = (q: Kueri, instansiId: number, id: number) =>
+  q
+    .select()
+    .from(tiket)
+    .where(and(eq(tiket.instansiId, instansiId), eq(tiket.id, id)))
+    .get();
+
+/** Layanan served by a counter, in display order. */
+export const layananLoket = (q: Kueri, loketId: number) =>
+  q
+    .select({ id: layanan.id, nama: layanan.nama })
+    .from(loketLayanan)
+    .innerJoin(layanan, eq(loketLayanan.layananId, layanan.id))
+    .where(eq(loketLayanan.loketId, loketId))
+    .orderBy(asc(layanan.urutanTampil), asc(layanan.id))
+    .all();
+
+export const loketMelayani = (q: Kueri, loketId: number, layananId: number) =>
+  !!q
+    .select({ id: loketLayanan.id })
+    .from(loketLayanan)
+    .where(and(eq(loketLayanan.loketId, loketId), eq(loketLayanan.layananId, layananId)))
+    .get();
+
+/** Today's ticket currently called or being served at a counter. */
+export const tiketDiLoket = (q: Kueri, loketId: number, tanggal: string) =>
+  q
+    .select()
+    .from(tiket)
+    .where(
+      and(
+        eq(tiket.loketId, loketId),
+        eq(tiket.tanggalAntrian, tanggal),
+        inArray(tiket.status, ['dipanggil', 'dilayani']),
+      ),
+    )
+    .get();
+
+/** Today's tickets in the given statuses for every layanan the counter serves, queue order. */
+export const tiketUntukLoket = (
+  q: Kueri,
+  loketId: number,
+  tanggal: string,
+  status: readonly StatusTiket[],
+  batas = 500,
+) =>
+  q
+    .select({
+      id: tiket.id,
+      kodeTampil: tiket.kodeTampil,
+      layananId: tiket.layananId,
+      layanan: layanan.nama,
+      prioritas: tiket.prioritas,
+      status: tiket.status,
+    })
+    .from(tiket)
+    .innerJoin(layanan, eq(tiket.layananId, layanan.id))
+    .innerJoin(
+      loketLayanan,
+      and(eq(loketLayanan.layananId, tiket.layananId), eq(loketLayanan.loketId, loketId)),
+    )
+    .where(and(eq(tiket.tanggalAntrian, tanggal), inArray(tiket.status, status)))
+    .orderBy(desc(tiket.prioritas), asc(tiket.id))
+    .limit(batas)
+    .all();
+
+export const tambahPanggilan = (q: Kueri, data: typeof panggilan.$inferInsert) =>
+  q.insert(panggilan).values(data).run();
+
+export const kodeTiket = (q: Kueri, id: number) =>
+  q
+    .select({ kode: tiket.kodePublik, kodeTampil: tiket.kodeTampil })
+    .from(tiket)
+    .where(eq(tiket.id, id))
+    .get() ?? null;

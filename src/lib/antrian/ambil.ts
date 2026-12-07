@@ -95,7 +95,7 @@ export function ambilTiket(db: Db, inst: Instansi, m: AmbilMasukan, kini = new D
 export function batalTiket(db: Db, kodePublik: string, idPengunjung: string, kini = new Date()) {
   const r = repo.cariTiketPublik(db, kodePublik);
   if (!r || r.tiket.idPengunjung !== idPengunjung) throw new Ditolak(t.tiketTidakAda, 404);
-  const hasil = repo.gantiStatus(db, r.tiket.id, 'menunggu', 'dibatalkan', { diubahPada: kini });
+  const hasil = repo.gantiStatus(db, r.tiket.id, ['menunggu'], 'dibatalkan', { diubahPada: kini });
   if (!hasil) throw new Ditolak(t.tidakBisaBatal);
   return hasil;
 }

@@ -10,5 +10,10 @@ export default defineConfig(
   ts.configs.recommended,
   astro.configs.recommended,
   svelte.configs.recommended,
-  { files: ['**/*.svelte'], languageOptions: { parserOptions: { parser: ts.parser } } },
+  {
+    files: ['**/*.svelte'],
+    languageOptions: { parserOptions: { parser: ts.parser } },
+    // TypeScript already reports unknown names; this rule does not know browser globals.
+    rules: { 'no-undef': 'off' },
+  },
 );

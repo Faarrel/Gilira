@@ -7,8 +7,10 @@ interface Props {
   judul: string;
   /** Instansi main colour, exposed as --warna and --warna-teks. */
   warna?: string | null;
+  /** Wide layout for staff screens. */
+  lebar?: boolean;
 }
-const { judul } = Astro.props;
+const { judul, lebar = false } = Astro.props;
 const warna = warnaAman(Astro.props.warna);
 const css = `:root{--warna:${warna};--warna-teks:${warnaTeks(warna)}}`;
 // The CSS differs per instansi, so its CSP hash is added at request time.
@@ -24,7 +26,7 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('ba
     <style is:inline set:html={css} />
   </head>
   <body class="min-h-screen bg-white text-slate-900">
-    <main class="mx-auto max-w-md p-6">
+    <main class:list={['mx-auto p-6', lebar ? 'max-w-6xl' : 'max-w-md']}>
       <slot />
     </main>
   </body>

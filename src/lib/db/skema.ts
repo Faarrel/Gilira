@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
+import {
+  check,
+  index,
+  integer,
+  sqliteTable,
+  text,
+  unique,
+  type AnySQLiteColumn,
+} from 'drizzle-orm/sqlite-core';
 
 export const PERAN = ['admin', 'supervisor', 'operator'] as const;
 export const STATUS_TIKET = [
@@ -145,6 +153,8 @@ export const tiket = sqliteTable(
     mulaiDilayaniPada: waktu('mulai_dilayani_pada'),
     selesaiPada: waktu('selesai_pada'),
     catatan: text('catatan'),
+    // Set on a ticket moved to another layanan: the new ticket, so the visitor can follow it.
+    transferKeId: integer('transfer_ke_id').references((): AnySQLiteColumn => tiket.id),
   },
   (t) => [
     unique().on(t.layananId, t.tanggalAntrian, t.nomorUrut),
