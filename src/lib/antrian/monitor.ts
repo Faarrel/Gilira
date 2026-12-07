@@ -21,7 +21,12 @@ export function keadaanMonitor(q: Kueri, token: string, event?: EventBus, kini =
   const panggil = event?.nama === 'tiket.dipanggil' ? (event.data as DataPanggilan) : undefined;
 
   return {
-    instansi: { nama: inst.nama, logoUrl: inst.logoUrl, zonaWaktu: inst.zonaWaktu },
+    instansi: {
+      nama: inst.nama,
+      logoUrl: inst.logoUrl,
+      warnaUtama: inst.warnaUtama,
+      zonaWaktu: inst.zonaWaktu,
+    },
     teksBerjalan: atur?.teksBerjalan ?? '',
     tema: atur?.tema ?? 'gelap',
     media: atur?.mediaSamping ?? [],

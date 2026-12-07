@@ -63,4 +63,27 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(operator.getByText('Belum ada tiket yang dipanggil.')).toBeVisible();
   // The last call stays on the TV until the next one.
   await expect(monitor.locator('#kode')).toHaveText('A001');
+
+  // Admin settings reach the open TV without a reload or restart.
+  await operator.goto('/contoh/admin/monitor');
+  await operator.getByLabel('Teks berjalan').fill('Pengumuman dari admin');
+  await operator.getByRole('button', { name: 'Simpan' }).click();
+  await expect(operator.getByRole('status')).toHaveText('Perubahan disimpan.');
+  await expect(monitor.locator('#berjalan')).toHaveText('Pengumuman dari admin', REALTIME);
+
+  await operator.goto('/contoh/admin/pengaturan');
+  await operator.getByLabel('Nama', { exact: true }).fill('Klinik E2E');
+  await operator.getByLabel('Warna utama').fill('#b91c1c');
+  await operator.getByRole('button', { name: 'Simpan' }).click();
+  await expect(operator.getByRole('status')).toHaveText('Perubahan disimpan.');
+  await expect(monitor.locator('#nama')).toHaveText('Klinik E2E', REALTIME);
+  // Set through CSSOM, which the production CSP must allow.
+  await expect
+    .poll(() =>
+      monitor.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--warna'),
+      ),
+    )
+    .toBe('#b91c1c');
+  await expect(monitor.locator('#kode')).toHaveText('A001'); // still the same page
 });

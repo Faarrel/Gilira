@@ -1,0 +1,121 @@
+---
+import Admin from '../../../components/Admin.astro';
+import { g } from '../../../components/gaya-admin.ts';
+import { db } from '../../../lib/db/app.ts';
+import * as repo from '../../../lib/db/repo.ts';
+import { teks } from '../../../lib/teks.ts';
+
+const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const t = teks.admin;
+const tp = t.pengaturan;
+const jam = repo.semuaJam(db, instansi.id);
+// No row for a day means open all day.
+const hari = tp.hari.map(
+  (nama, i) =>
+    [
+      nama,
+      jam.find((j) => j.hari === i) ?? { buka: '00:00', tutup: '23:59', libur: false },
+    ] as const,
+);
+const zona = Intl.supportedValuesOf('timeZone');
+if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
+---
+
+<Admin judul={tp.judul} instansi={instansi}>
+  <form data-aksi="instansi.simpan" class:list={[g.kartu, g.form]}>
+    <label class={g.label}>
+      {t.nama}
+      <input name="nama" required maxlength="100" value={instansi.nama} class={g.kolom} />
+    </label>
+    <label class={g.label}>
+      {tp.logo}
+      <input name="logoUrl" maxlength="500" value={instansi.logoUrl} class={g.kolom} />
+    </label>
+    <label class={g.label}>
+      {tp.warna}
+      <input
+        name="warnaUtama"
+        type="color"
+        value={instansi.warnaUtama}
+        class:list={[g.kolom, 'p-1']}
+      />
+    </label>
+    <label class={g.label}>
+      {tp.zona}
+      <select name="zonaWaktu" class={g.kolom}>
+        {zona.map((z) => (
+          <option selected={z === instansi.zonaWaktu}>{z}</option>
+        ))}
+      </select>
+    </label>
+    <label class={g.label}>
+      {tp.estimasi}
+      <input
+        name="waktuLayananMenit"
+        type="number"
+        min="1"
+        max="240"
+        required
+        value={Math.max(1, Math.round(instansi.waktuLayananDefaultDetik / 60))}
+        class={g.kolom}
+      />
+    </label>
+    <label class={g.label}>
+      {tp.maksUlang}
+      <input
+        name="maksPanggilUlang"
+        type="number"
+        min="1"
+        max="20"
+        required
+        value={instansi.maksPanggilUlang}
+        class={g.kolom}
+      />
+    </label>
+    <label class={g.centang}>
+      <input name="wajibNoHp" type="checkbox" checked={instansi.wajibNoHp} class={g.kotak} />
+      {tp.wajibNoHp}
+    </label>
+    <label class={g.centang}>
+      <input
+        name="prioritasAktif"
+        type="checkbox"
+        checked={instansi.prioritasAktif}
+        class={g.kotak}
+      />
+      {tp.prioritas}
+    </label>
+
+    <fieldset class="sm:col-span-2">
+      <legend class="mb-2 font-semibold">{tp.jam}</legend>
+      <div class="grid grid-cols-[auto_1fr_1fr_auto] items-center gap-x-3 gap-y-2">
+        {hari.map(([nama, j], i) => (
+          <>
+            <span>{nama}</span>
+            <label>
+              <span class="sr-only">
+                {tp.buka} {nama}
+              </span>
+              <input name={`jam.${i}.buka`} type="time" value={j.buka} class={g.kolom} />
+            </label>
+            <label>
+              <span class="sr-only">
+                {tp.tutup} {nama}
+              </span>
+              <input name={`jam.${i}.tutup`} type="time" value={j.tutup} class={g.kolom} />
+            </label>
+            <label class={g.centang}>
+              <input name={`jam.${i}.libur`} type="checkbox" checked={j.libur} class={g.kotak} />
+              {tp.libur}
+            </label>
+          </>
+        ))}
+      </div>
+    </fieldset>
+
+    <p data-pesan role="alert" class={g.pesan}></p>
+    <div>
+      <button class={g.tombol}>{t.simpan}</button>
+    </div>
+  </form>
+</Admin>

@@ -1,0 +1,46 @@
+---
+import Admin from '../../../components/Admin.astro';
+import { db } from '../../../lib/db/app.ts';
+import * as repo from '../../../lib/db/repo.ts';
+import { teks } from '../../../lib/teks.ts';
+
+// shortcut: newest entries only, no paging or filter; add them when the log grows past this.
+const BATAS = 200;
+const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const ta = teks.admin.audit;
+const log = repo.logAuditTerbaru(db, instansi.id, BATAS);
+const waktu = new Intl.DateTimeFormat('id-ID', {
+  timeZone: instansi.zonaWaktu,
+  dateStyle: 'medium',
+  timeStyle: 'medium',
+});
+const sel = 'border-b border-slate-200 px-2 py-2 text-left align-top';
+---
+
+<Admin judul={ta.judul} instansi={instansi}>
+  <p class="mb-3 text-slate-700">{ta.batas(BATAS)}</p>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr>
+          <th class={sel}>{ta.waktu}</th>
+          <th class={sel}>{ta.pengguna}</th>
+          <th class={sel}>{ta.aksi}</th>
+          <th class={sel}>{ta.detail}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {log.map((l) => (
+          <tr>
+            <td class:list={[sel, 'whitespace-nowrap']}>{waktu.format(l.dibuatPada)}</td>
+            <td class={sel}>{l.pengguna ?? '–'}</td>
+            <td class={sel}>{ta.nama[l.aksi] ?? l.aksi}</td>
+            <td class:list={[sel, 'font-mono break-all']}>
+              {l.detail ? JSON.stringify(l.detail) : ''}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Admin>

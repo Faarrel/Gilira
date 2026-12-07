@@ -1,0 +1,117 @@
+---
+import Admin from '../../../components/Admin.astro';
+import { g } from '../../../components/gaya-admin.ts';
+import { db } from '../../../lib/db/app.ts';
+import * as repo from '../../../lib/db/repo.ts';
+import { PERAN } from '../../../lib/db/skema.ts';
+import { teks } from '../../../lib/teks.ts';
+
+const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const saya = Astro.locals.pengguna!.id;
+const t = teks.admin;
+const tp = t.pengguna;
+const pengguna = repo.semuaPengguna(db, instansi.id);
+---
+
+<Admin judul={tp.judul} instansi={instansi}>
+  <div class="space-y-3">
+    {pengguna.map((p) => (
+      <details class={g.kartu}>
+        <summary class={g.ringkas}>
+          <span>
+            {p.nama} {p.id === saya && tp.anda}
+            <span class="block text-sm font-normal text-slate-700">
+              {p.username} · {tp.namaPeran[p.peran]}
+            </span>
+          </span>
+          {!p.aktif && <span class={g.lencana}>{t.nonaktif}</span>}
+        </summary>
+        <form data-aksi="pengguna.ubah" class={g.form}>
+          <input type="hidden" name="id" value={p.id} />
+          <label class={g.label}>
+            {t.nama}
+            <input name="nama" required maxlength="100" value={p.nama} class={g.kolom} />
+          </label>
+          <label class={g.label}>
+            {tp.peran}
+            <select name="peran" class={g.kolom}>
+              {PERAN.map((r) => (
+                <option value={r} selected={r === p.peran}>
+                  {tp.namaPeran[r]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class={g.centang}>
+            <input name="aktif" type="checkbox" checked={p.aktif} class={g.kotak} />
+            {t.aktif}
+          </label>
+          <p data-pesan role="alert" class={g.pesan} />
+          <div>
+            <button class={g.tombol}>{t.simpan}</button>
+          </div>
+        </form>
+        <form
+          data-aksi="pengguna.reset"
+          data-konfirmasi={tp.konfirmasiReset}
+          class:list={[g.form, 'mt-6 border-t border-slate-200 pt-4']}
+        >
+          <input type="hidden" name="id" value={p.id} />
+          <label class={g.label}>
+            {tp.password}
+            <input
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              class={g.kolom}
+            />
+          </label>
+          <div class="flex items-end">
+            <button class={g.tombolBahaya}>{tp.reset}</button>
+          </div>
+          <p data-pesan role="alert" class={g.pesan} />
+        </form>
+      </details>
+    ))}
+    <details class={g.kartu}>
+      <summary class={g.ringkas}>+ {tp.baru}</summary>
+      <form data-aksi="pengguna.tambah" class={g.form}>
+        <label class={g.label}>
+          {t.nama}
+          <input name="nama" required maxlength="100" class={g.kolom} />
+        </label>
+        <label class={g.label}>
+          {tp.username}
+          <input name="username" required maxlength="100" autocomplete="off" class={g.kolom} />
+        </label>
+        <label class={g.label}>
+          {tp.peran}
+          <select name="peran" class={g.kolom}>
+            {PERAN.map((r) => (
+              <option value={r} selected={r === 'operator'}>
+                {tp.namaPeran[r]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label class={g.label}>
+          {tp.password}
+          <input
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="8"
+            class={g.kolom}
+          />
+        </label>
+        <p data-pesan role="alert" class={g.pesan}></p>
+        <div>
+          <button class={g.tombol}>{t.simpan}</button>
+        </div>
+      </form>
+    </details>
+  </div>
+</Admin>

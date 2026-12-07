@@ -91,6 +91,22 @@
 - CSP tidak perlu diubah, karena `script-src` buatan Astro sudah memuat `'self'`. Tes e2e memastikan service worker aktif di build produksi.
 - Batas manfaat service worker: setelah dimuat, klip sudah tersimpan di memori, dan panggilan baru tetap butuh sambungan ke server. Cache berguna saat monitor dimuat ulang di jaringan yang lambat atau tidak stabil: klip langsung tersedia tanpa diunduh ulang.
 
+## Tahap 6
+
+- Halaman admin dibuat sebagai form Astro biasa, bukan island Svelte. Satu skrip kecil (`src/lib/form-admin.ts`) mengubah isi setiap `<form data-aksi>` menjadi JSON, lalu mengirimnya ke `POST /api/admin`. Setelah berhasil, halaman dimuat ulang supaya daftar diambil lagi dari server. Form admin tidak butuh state di browser, jadi Svelte di sini hanya menambah kode. Svelte tetap dipakai di halaman operator.
+- Semua perubahan admin lewat satu endpoint dengan field `aksi`, sama seperti `/api/operator/aksi`. Skema Zod dan logikanya ada di `src/lib/admin/aksi.ts`, jadi bisa diuji tanpa server. Peran admin dicek di middleware.
+- Setiap aksi berjalan dalam transaksi `IMMEDIATE` dan dicatat di `log_audit` beserta isiannya, kecuali password. Password di-hash sebelum transaksi dimulai, karena transaksi better-sqlite3 harus sinkron.
+- Setelah setiap aksi, server mengirim `pengaturan.diubah`. Semua layar yang terbuka (monitor, operator, tiket) lalu menghitung ulang tampilannya. Monitor memperbarui nama, logo, warna (lewat CSSOM, yang tidak dibatasi CSP), zona waktu jam, teks berjalan, media, dan jumlah riwayat tanpa dimuat ulang. Halaman daftar dan tiket membaca database setiap kali diminta.
+- Tidak ada tombol hapus. Layanan, loket, dan pengguna dinonaktifkan. Token monitor dicabut (`aktif = false`), sehingga sambungan SSE-nya langsung ditutup. Riwayat tiket dan audit tetap utuh.
+- Admin tidak bisa menonaktifkan akunnya sendiri atau melepas peran adminnya sendiri, supaya tidak terkunci. Ganti password menghapus semua sesi pengguna itu. Pengguna yang dinonaktifkan langsung keluar, karena sesi selalu memeriksa `aktif`.
+- Username tidak bisa diubah setelah dibuat. Slug instansi juga tidak bisa diubah dari admin, karena tercetak di QR dan URL monitor.
+- Media samping diisi sebagai daftar URL, satu per baris. Jenisnya ditebak dari ekstensi (`.mp4`, `.webm`, `.ogv`, `.mov` berarti video). Belum ada unggah berkas. URL logo dan media harus diawali `https://` atau `/`.
+- Lama layanan bawaan diisi dalam menit di form, tetapi disimpan dalam detik (`waktu_layanan_default_detik`).
+- Jam operasional disimpan sebagai tujuh baris sekaligus. Hari tanpa baris berarti buka sepanjang hari. Form menampilkannya sebagai 00:00–23:59, jadi setelah disimpan menit terakhir hari itu ikut tertutup.
+- QR dibuat di server sebagai SVG. QR per layanan mengarah ke `/[instansi]/?layanan=ID`, dan halaman daftar langsung memilih layanan itu. Alamat di QR memakai `ALAMAT_PUBLIK` bila diisi. Kalau kosong, dipakai alamat yang sedang dibuka admin. Isi `ALAMAT_PUBLIK` bila aplikasi berada di belakang reverse proxy.
+- Log audit menampilkan paling banyak 200 entri terbaru, tanpa filter dan tanpa halaman berikutnya.
+- Kolom `tema` di `pengaturan_monitor` belum dipakai, karena monitor hanya punya satu tema gelap.
+
 ## Dependency
 
 | Paket                                                                                      | Alasan                                                   |
@@ -102,6 +118,10 @@
 | `drizzle-kit`                                                                              | Membuat file migrasi dari skema.                         |
 | `typescript`, `@types/node`, `@types/better-sqlite3`                                       | Tipe dan type check.                                     |
 | `@astrojs/check`, `svelte-check`                                                           | Type check untuk file `.astro` dan `.svelte`.            |
+| `zod`                                                                                      | Validasi semua masukan di server.                        |
+| `@node-rs/argon2`                                                                          | Hash password staf.                                      |
+| `uqr`                                                                                      | Membuat QR sebagai SVG di server, tanpa dependency lain. |
 | `vitest`                                                                                   | Tes unit dan integrasi.                                  |
+| `@playwright/test`                                                                         | Tes end-to-end lintas halaman di browser sungguhan.      |
 | `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-astro`, `eslint-plugin-svelte` | Lint untuk TS, Astro, dan Svelte.                        |
 | `prettier`, `prettier-plugin-astro`, `prettier-plugin-svelte`                              | Format kode.                                             |

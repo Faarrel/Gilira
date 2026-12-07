@@ -1,14 +1,158 @@
 ---
-// Access is enforced in src/middleware.ts.
-import Dasar from '../../../components/Dasar.astro';
-import Keluar from '../../../components/Keluar.astro';
+// Layanan and loket. Access is enforced in src/middleware.ts.
+import Admin from '../../../components/Admin.astro';
+import { g } from '../../../components/gaya-admin.ts';
+import { db } from '../../../lib/db/app.ts';
+import * as repo from '../../../lib/db/repo.ts';
 import { teks } from '../../../lib/teks.ts';
+
+const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const t = teks.admin;
+const layanan = repo.semuaLayanan(db, instansi.id);
+const loket = repo.semuaLoket(db, instansi.id);
+const relasi = repo.semuaRelasiLoket(db, instansi.id);
+const melayani = (loketId?: number) =>
+  new Set(relasi.filter((r) => r.loketId === loketId).map((r) => r.layananId));
+const namaLayanan = new Map(layanan.map((l) => [l.id, l.nama]));
 ---
 
-<Dasar judul={teks.admin.judul}>
-  <h1 class="mb-6 text-2xl font-bold">{teks.admin.judul}</h1>
-  <p class="mb-4">
-    {Astro.locals.pengguna!.nama}. {teks.segera}
-  </p>
-  <Keluar slug={Astro.params.instansi!} />
-</Dasar>
+<Admin judul={t.menu.layanan} instansi={instansi}>
+  <h2 class={g.judulBagian}>{t.layanan.judul}</h2>
+  <div class="space-y-3">
+    {[...layanan, undefined].map((l) => (
+      <details class={g.kartu}>
+        <summary class={g.ringkas}>
+          {l ? (
+            <>
+              <span class="font-mono">{l.awalan}</span> {l.nama}
+              {!l.aktif && <span class={g.lencana}>{t.nonaktif}</span>}
+            </>
+          ) : (
+            `+ ${t.layanan.baru}`
+          )}
+        </summary>
+        <form data-aksi="layanan.simpan" class={g.form}>
+          {l && <input type="hidden" name="id" value={l.id} />}
+          <label class={g.label}>
+            {t.nama}
+            <input name="nama" required maxlength="100" value={l?.nama} class={g.kolom} />
+          </label>
+          <label class={g.label}>
+            {t.layanan.awalan}
+            <input
+              name="awalan"
+              required
+              maxlength="2"
+              pattern="[A-Za-z]{1,2}"
+              value={l?.awalan}
+              class:list={[g.kolom, 'uppercase']}
+            />
+          </label>
+          <label class={g.label}>
+            {t.layanan.kuota}
+            <input
+              name="kuotaHarian"
+              type="number"
+              min="1"
+              value={l?.kuotaHarian}
+              class={g.kolom}
+            />
+          </label>
+          <label class={g.label}>
+            {t.layanan.urutan}
+            <input
+              name="urutanTampil"
+              type="number"
+              min="0"
+              value={l?.urutanTampil ?? layanan.length + 1}
+              class={g.kolom}
+            />
+          </label>
+          <label class={g.centang}>
+            <input name="aktif" type="checkbox" checked={l?.aktif ?? true} class={g.kotak} />
+            {t.aktif}
+          </label>
+          <p data-pesan role="alert" class={g.pesan} />
+          <div>
+            <button class={g.tombol}>{t.simpan}</button>
+          </div>
+        </form>
+      </details>
+    ))}
+  </div>
+
+  <h2 class={g.judulBagian}>{t.loket.judul}</h2>
+  <div class="space-y-3">
+    {[...loket, undefined].map((k) => {
+      const dilayani = melayani(k?.id);
+      return (
+        <details class={g.kartu}>
+          <summary class={g.ringkas}>
+            {k ? (
+              <span>
+                {k.nama}
+                {!k.aktif && <span class:list={[g.lencana, 'ml-2']}>{t.nonaktif}</span>}
+                <span class="block text-sm font-normal text-slate-700">
+                  {[...dilayani].map((id) => namaLayanan.get(id)).join(', ') ||
+                    t.loket.tanpaLayanan}
+                </span>
+              </span>
+            ) : (
+              `+ ${t.loket.baru}`
+            )}
+          </summary>
+          <form data-aksi="loket.simpan" class={g.form}>
+            {k && <input type="hidden" name="id" value={k.id} />}
+            <label class={g.label}>
+              {t.nama}
+              <input
+                name="nama"
+                required
+                maxlength="100"
+                value={k?.nama ?? `Loket ${loket.length + 1}`}
+                class={g.kolom}
+              />
+            </label>
+            <label class={g.label}>
+              {t.loket.nomor}
+              <input
+                name="nomorTampil"
+                type="number"
+                min="1"
+                max="999"
+                required
+                value={k?.nomorTampil ?? loket.length + 1}
+                class={g.kolom}
+              />
+            </label>
+            <fieldset class="sm:col-span-2">
+              <legend>{t.loket.melayani}</legend>
+              <div class="flex flex-wrap gap-x-6">
+                {layanan.map((l) => (
+                  <label class={g.centang}>
+                    <input
+                      name="layananIds[]"
+                      type="checkbox"
+                      value={l.id}
+                      checked={dilayani.has(l.id)}
+                      class={g.kotak}
+                    />
+                    {l.nama}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <label class={g.centang}>
+              <input name="aktif" type="checkbox" checked={k?.aktif ?? true} class={g.kotak} />
+              {t.aktif}
+            </label>
+            <p data-pesan role="alert" class={g.pesan} />
+            <div>
+              <button class={g.tombol}>{t.simpan}</button>
+            </div>
+          </form>
+        </details>
+      );
+    })}
+  </div>
+</Admin>

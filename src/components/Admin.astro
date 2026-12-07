@@ -1,0 +1,56 @@
+---
+import type { Instansi } from '../lib/db/skema.ts';
+import { teks } from '../lib/teks.ts';
+import Dasar from './Dasar.astro';
+import Keluar from './Keluar.astro';
+
+interface Props {
+  judul: string;
+  instansi: Instansi;
+}
+const { judul, instansi } = Astro.props;
+const t = teks.admin;
+const dasar = `/${instansi.slug}/admin`;
+const menu = [
+  [dasar, t.menu.layanan],
+  [`${dasar}/pengguna`, t.menu.pengguna],
+  [`${dasar}/monitor`, t.menu.monitor],
+  [`${dasar}/pengaturan`, t.menu.pengaturan],
+  [`${dasar}/qr`, t.menu.qr],
+  [`${dasar}/audit`, t.menu.audit],
+] as const;
+const kini = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<Dasar judul={`${judul} · ${t.judul}`} warna={instansi.warnaUtama} lebar>
+  <header class="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <p class="text-lg font-bold">
+      {instansi.nama} · {t.judul}
+    </p>
+    <div class="flex items-center gap-3">
+      <span>{Astro.locals.pengguna!.nama}</span>
+      <Keluar slug={instansi.slug} />
+    </div>
+  </header>
+  <nav class="mb-6 flex flex-wrap gap-2 border-b border-slate-300 pb-3 print:hidden">
+    {menu.map(([href, label]) => (
+      <a
+        href={href}
+        aria-current={kini === href ? 'page' : undefined}
+        class="flex min-h-11 items-center rounded px-3 hover:bg-slate-100 aria-[current=page]:bg-(--warna) aria-[current=page]:text-(--warna-teks)"
+      >
+        {label}
+      </a>
+    ))}
+  </nav>
+  <h1 class="mb-4 text-2xl font-bold print:hidden">{judul}</h1>
+  <p id="pesan-admin" role="status" class="mb-4"></p>
+  <div id="admin" data-gagal={t.gagal}>
+    <slot />
+  </div>
+</Dasar>
+
+<script>
+  import { pasangFormAdmin } from '../lib/form-admin.ts';
+  pasangFormAdmin(document.querySelector<HTMLElement>('#admin')!.dataset.gagal!);
+</script>

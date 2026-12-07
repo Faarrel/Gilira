@@ -13,6 +13,9 @@ const t = teks.daftar;
 const layanan = ringkasanLayanan(db, instansi);
 const buka = sedangBuka(db, instansi, new Date());
 const kolom = 'mt-1 block min-h-11 w-full rounded border border-slate-400 px-3';
+// ?layanan=ID comes from a per-layanan QR code.
+const dipilih = Number(Astro.url.searchParams.get('layanan'));
+const pilihan = layanan.some((l) => l.id === dipilih) ? dipilih : layanan[0]?.id;
 ---
 
 <Dasar judul={instansi.nama} warna={instansi.warnaUtama}>
@@ -29,14 +32,14 @@ const kolom = 'mt-1 block min-h-11 w-full rounded border border-slate-400 px-3';
     >
       <fieldset class="space-y-3">
         <legend class="mb-3 text-lg font-semibold">{t.pilihLayanan}</legend>
-        {layanan.map((l, i) => (
+        {layanan.map((l) => (
           <label class="flex min-h-11 cursor-pointer gap-4 rounded-lg border-2 border-slate-300 p-4 has-checked:border-(--warna)">
             <input
               type="radio"
               name="layananId"
               value={l.id}
               required
-              checked={i === 0}
+              checked={l.id === pilihan}
               class="mt-1 size-5 accent-(--warna)"
             />
             <span>

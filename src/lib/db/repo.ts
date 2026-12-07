@@ -343,6 +343,182 @@ export const cariPengaturanMonitor = (q: Kueri, instansiId: number) =>
 export const tambahPengaturanMonitor = (q: Kueri, data: typeof pengaturanMonitor.$inferInsert) =>
   q.insert(pengaturanMonitor).values(data).run();
 
+// --- admin
+
+export const ubahInstansi = (q: Kueri, id: number, data: Partial<typeof instansi.$inferInsert>) =>
+  q.update(instansi).set(data).where(eq(instansi.id, id)).run();
+
+export const semuaJam = (q: Kueri, instansiId: number) =>
+  q
+    .select()
+    .from(jamOperasional)
+    .where(eq(jamOperasional.instansiId, instansiId))
+    .orderBy(jamOperasional.hari)
+    .all();
+
+export function gantiJam(
+  q: Kueri,
+  instansiId: number,
+  jam: { hari: number; buka: string; tutup: string; libur: boolean }[],
+) {
+  q.delete(jamOperasional).where(eq(jamOperasional.instansiId, instansiId)).run();
+  if (jam.length)
+    q.insert(jamOperasional)
+      .values(jam.map((j) => ({ ...j, instansiId })))
+      .run();
+}
+
+export const semuaLayanan = (q: Kueri, instansiId: number) =>
+  q
+    .select()
+    .from(layanan)
+    .where(eq(layanan.instansiId, instansiId))
+    .orderBy(asc(layanan.urutanTampil), asc(layanan.id))
+    .all();
+
+export const cariAwalan = (q: Kueri, instansiId: number, awalan: string) =>
+  q
+    .select({ id: layanan.id })
+    .from(layanan)
+    .where(and(eq(layanan.instansiId, instansiId), eq(layanan.awalan, awalan)))
+    .get();
+
+export const tambahLayanan = (q: Kueri, data: typeof layanan.$inferInsert) =>
+  q.insert(layanan).values(data).returning({ id: layanan.id }).get();
+
+export const ubahLayanan = (
+  q: Kueri,
+  instansiId: number,
+  id: number,
+  data: Partial<typeof layanan.$inferInsert>,
+) =>
+  q
+    .update(layanan)
+    .set(data)
+    .where(and(eq(layanan.instansiId, instansiId), eq(layanan.id, id)))
+    .returning({ id: layanan.id })
+    .get();
+
+export const semuaLoket = (q: Kueri, instansiId: number) =>
+  q
+    .select()
+    .from(loket)
+    .where(eq(loket.instansiId, instansiId))
+    .orderBy(asc(loket.nomorTampil), asc(loket.id))
+    .all();
+
+export const tambahLoket = (q: Kueri, data: typeof loket.$inferInsert) =>
+  q.insert(loket).values(data).returning({ id: loket.id }).get();
+
+export const ubahLoket = (
+  q: Kueri,
+  instansiId: number,
+  id: number,
+  data: Partial<typeof loket.$inferInsert>,
+) =>
+  q
+    .update(loket)
+    .set(data)
+    .where(and(eq(loket.instansiId, instansiId), eq(loket.id, id)))
+    .returning({ id: loket.id })
+    .get();
+
+/** Every loket-layanan link of an instansi. */
+export const semuaRelasiLoket = (q: Kueri, instansiId: number) =>
+  q
+    .select({ loketId: loketLayanan.loketId, layananId: loketLayanan.layananId })
+    .from(loketLayanan)
+    .innerJoin(loket, eq(loketLayanan.loketId, loket.id))
+    .where(eq(loket.instansiId, instansiId))
+    .all();
+
+export function aturLayananLoket(q: Kueri, loketId: number, layananIds: number[]) {
+  q.delete(loketLayanan).where(eq(loketLayanan.loketId, loketId)).run();
+  if (layananIds.length) {
+    q.insert(loketLayanan)
+      .values(layananIds.map((layananId) => ({ loketId, layananId })))
+      .run();
+  }
+}
+
+export const semuaPengguna = (q: Kueri, instansiId: number) =>
+  q
+    .select({
+      id: pengguna.id,
+      nama: pengguna.nama,
+      username: pengguna.username,
+      peran: pengguna.peran,
+      aktif: pengguna.aktif,
+    })
+    .from(pengguna)
+    .where(eq(pengguna.instansiId, instansiId))
+    .orderBy(asc(pengguna.nama))
+    .all();
+
+export const ubahPengguna = (
+  q: Kueri,
+  instansiId: number,
+  id: number,
+  data: Partial<typeof pengguna.$inferInsert>,
+) =>
+  q
+    .update(pengguna)
+    .set(data)
+    .where(and(eq(pengguna.instansiId, instansiId), eq(pengguna.id, id)))
+    .returning({ id: pengguna.id })
+    .get();
+
+export const hapusSesiPengguna = (q: Kueri, penggunaId: number) =>
+  q.delete(sesi).where(eq(sesi.penggunaId, penggunaId)).run();
+
+export const semuaPerangkatMonitor = (q: Kueri, instansiId: number) =>
+  q
+    .select()
+    .from(perangkatMonitor)
+    .where(eq(perangkatMonitor.instansiId, instansiId))
+    .orderBy(desc(perangkatMonitor.aktif), asc(perangkatMonitor.id))
+    .all();
+
+export const ubahPerangkatMonitor = (
+  q: Kueri,
+  instansiId: number,
+  id: number,
+  data: Partial<typeof perangkatMonitor.$inferInsert>,
+) =>
+  q
+    .update(perangkatMonitor)
+    .set(data)
+    .where(and(eq(perangkatMonitor.instansiId, instansiId), eq(perangkatMonitor.id, id)))
+    .returning({ id: perangkatMonitor.id })
+    .get();
+
+export const simpanPengaturanMonitor = (
+  q: Kueri,
+  instansiId: number,
+  data: Omit<typeof pengaturanMonitor.$inferInsert, 'instansiId'>,
+) =>
+  q
+    .insert(pengaturanMonitor)
+    .values({ ...data, instansiId })
+    .onConflictDoUpdate({ target: pengaturanMonitor.instansiId, set: data })
+    .run();
+
+export const logAuditTerbaru = (q: Kueri, instansiId: number, n: number) =>
+  q
+    .select({
+      id: logAudit.id,
+      dibuatPada: logAudit.dibuatPada,
+      aksi: logAudit.aksi,
+      detail: logAudit.detail,
+      pengguna: pengguna.nama,
+    })
+    .from(logAudit)
+    .leftJoin(pengguna, eq(logAudit.penggunaId, pengguna.id))
+    .where(eq(logAudit.instansiId, instansiId))
+    .orderBy(desc(logAudit.id))
+    .limit(n)
+    .all();
+
 /** Today's most recent calls, one row per ticket (a recall moves it back to the top). */
 export function panggilanTerakhir(
   q: Kueri,

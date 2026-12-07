@@ -26,10 +26,16 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
   >
     <header class="flex items-center justify-between gap-[2vw] bg-(--warna) px-[2vw] py-[1.2vh] text-(--warna-teks)">
       <div class="flex items-center gap-[1.5vw]">
-        {instansi.logoUrl && (
-          <img src={instansi.logoUrl} alt="" class="h-[6vh] w-auto rounded bg-white p-1" />
-        )}
-        <h1 class="text-[2.6vw] font-bold">{instansi.nama}</h1>
+        <img
+          id="logo"
+          src={instansi.logoUrl}
+          hidden={!instansi.logoUrl}
+          alt=""
+          class="h-[6vh] w-auto rounded bg-white p-1"
+        />
+        <h1 id="nama" class="text-[2.6vw] font-bold">
+          {instansi.nama}
+        </h1>
       </div>
       <p
         id="offline"
@@ -94,6 +100,7 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
   import type { KeadaanMonitor } from '../../../lib/antrian/monitor.ts';
   import { buatAudioCaller } from '../../../lib/audio/audio-caller.ts';
   import { sambungAliran } from '../../../lib/sse-klien.ts';
+  import { warnaAman, warnaTeks } from '../../../lib/warna.ts';
 
   const suara = buatAudioCaller(); // starts loading the clips now
   navigator.serviceWorker
@@ -103,7 +110,6 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
   const akar = document.querySelector<HTMLElement>('#monitor')!;
   const el = (id: string) => document.getElementById(id)!;
   const awal = JSON.parse(akar.dataset.awal!) as KeadaanMonitor;
-  const zona = awal.instansi.zonaWaktu;
   const MEDIA_MS = 15_000;
 
   function isiDaftar(ul: HTMLElement, baris: [string, string][]) {
@@ -149,7 +155,20 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
     if (media.length > 1) mediaTimer = setInterval(tampilkan, MEDIA_MS);
   }
 
+  // Settings the admin can change while the TV is on: applied without a reload.
+  function aturInstansi(i: KeadaanMonitor['instansi']) {
+    el('nama').textContent = i.nama;
+    const logo = el('logo') as HTMLImageElement;
+    logo.hidden = !i.logoUrl;
+    if (i.logoUrl && logo.getAttribute('src') !== i.logoUrl) logo.src = i.logoUrl;
+    const warna = warnaAman(i.warnaUtama);
+    document.documentElement.style.setProperty('--warna', warna);
+    document.documentElement.style.setProperty('--warna-teks', warnaTeks(warna));
+    if (i.zonaWaktu !== zona) aturZona(i.zonaWaktu);
+  }
+
   function render(k: KeadaanMonitor) {
+    aturInstansi(k.instansi);
     const [kini, ...riwayat] = k.panggilan;
     el('kode').textContent = kini?.kodeTampil ?? '–';
     el('loket').textContent = kini?.loket ?? akar.dataset.belumAda!;
@@ -173,18 +192,21 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
     utama.classList.add('kedip');
   }
 
-  const fJam = new Intl.DateTimeFormat('id-ID', {
-    timeZone: zona,
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const fTanggal = new Intl.DateTimeFormat('id-ID', {
-    timeZone: zona,
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  let zona = '';
+  let fJam: Intl.DateTimeFormat;
+  let fTanggal: Intl.DateTimeFormat;
+  function aturZona(z: string) {
+    zona = z;
+    fJam = new Intl.DateTimeFormat('id-ID', { timeZone: z, hour: '2-digit', minute: '2-digit' });
+    fTanggal = new Intl.DateTimeFormat('id-ID', {
+      timeZone: z,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+  aturZona(awal.instansi.zonaWaktu);
   const detik = () => {
     const kini = new Date();
     el('jam').textContent = fJam.format(kini);

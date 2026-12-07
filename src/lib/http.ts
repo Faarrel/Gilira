@@ -10,6 +10,10 @@ export const opsiCookie = (kedaluwarsa: Date) =>
     expires: kedaluwarsa,
   }) as const;
 
+/** Origin printed in QR codes and links: ALAMAT_PUBLIK, else the one this request came in on. */
+export const alamatPublik = (url: URL) =>
+  process.env.ALAMAT_PUBLIK?.trim().replace(/\/+$/, '') || url.origin;
+
 export const json = (data: unknown, status = 200, headers?: HeadersInit) =>
   Response.json(data, { status, headers });
 

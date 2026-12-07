@@ -1,0 +1,40 @@
+---
+import { renderSVG } from 'uqr';
+import Admin from '../../../components/Admin.astro';
+import { g } from '../../../components/gaya-admin.ts';
+import { db } from '../../../lib/db/app.ts';
+import * as repo from '../../../lib/db/repo.ts';
+import { alamatPublik } from '../../../lib/http.ts';
+import { teks } from '../../../lib/teks.ts';
+
+const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const tq = teks.admin.qr;
+const dasar = `${alamatPublik(Astro.url)}/${instansi.slug}/`;
+const kartu = [
+  { judul: tq.umum, url: dasar },
+  ...repo
+    .daftarLayananAktif(db, instansi.id)
+    .map((l) => ({ judul: l.nama, url: `${dasar}?layanan=${l.id}` })),
+];
+---
+
+<Admin judul={tq.judul} instansi={instansi}>
+  <button id="cetak" type="button" class:list={[g.tombol, 'mb-6 print:hidden']}>
+    {tq.cetak}
+  </button>
+  <div class="grid gap-6 sm:grid-cols-2 print:grid-cols-2">
+    {kartu.map((k) => (
+      <section class="break-inside-avoid rounded-lg border-2 border-slate-900 p-6 text-center">
+        <p class="text-xl font-bold">{instansi.nama}</p>
+        <p class="mb-3 text-lg">{k.judul}</p>
+        <div class="mx-auto w-56" set:html={renderSVG(k.url)} />
+        <p class="mt-3 font-semibold">{tq.ajakan}</p>
+        <p class="mt-1 text-sm break-all">{k.url}</p>
+      </section>
+    ))}
+  </div>
+</Admin>
+
+<script>
+  document.querySelector('#cetak')?.addEventListener('click', () => window.print());
+</script>
