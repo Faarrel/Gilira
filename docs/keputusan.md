@@ -180,6 +180,19 @@
   - Saat ditutup manual, pengunjung melihat "Pendaftaran sedang ditutup oleh petugas", bukan pesan jam operasional.
 - Peran admin dan operator dipisah. `/operator` dan `/api/operator` (termasuk aliran SSE operator) hanya untuk operator dan supervisor. Admin mengatur sistem dan tidak memanggil antrian.
   - Staf yang membuka halaman di luar perannya diarahkan ke halaman awalnya, bukan mendapat teks 403. API tetap menjawab 403.
+- Hapus layanan, loket, dan pengguna memakai hapus lunak (kolom `dihapus_pada`), bukan `DELETE`:
+  - Tiket, panggilan, dan log audit merujuk ke baris itu. Menghapusnya akan merusak laporan dan riwayat.
+  - Baris yang dihapus juga dinonaktifkan, jadi aturan "aktif" yang sudah ada otomatis berlaku. Baris itu hilang dari semua daftar admin dan tidak bisa diubah lagi.
+  - Indeks unik awalan layanan dan username menjadi indeks parsial (`where dihapus_pada is null`), jadi awalan dan username bisa dipakai lagi. Migrasi `0003` hanya mengganti indeks, tanpa membangun ulang tabel.
+  - Layanan atau loket yang masih punya tiket aktif hari ini tidak bisa dihapus. Menghapusnya akan membuat pengunjung menunggu tanpa ada yang memanggil.
+  - Admin tidak bisa menghapus akun sendiri. Sesi pengguna yang dihapus langsung diputus.
+  - Layanan yang dihapus juga tidak muncul di saringan laporan, tetapi tiketnya tetap ikut dihitung.
+- Pendaftaran per layanan: setiap layanan punya halaman sendiri, `/[instansi]/layanan/[id]`.
+  - Halaman daftar kini hanya berisi kartu tautan. Formulir di halaman layanan selalu mengirim layanan milik halaman itu, tanpa pilihan lain.
+  - Halaman layanan menampilkan jumlah menunggu, perkiraan tunggu, nomor yang sedang dipanggil, dan sisa kuota.
+  - Pengunjung yang sudah punya nomor aktif di layanan itu langsung diberi tautan ke tiketnya, tanpa formulir.
+  - QR per layanan menuju halaman ini. Tautan lama `?layanan=ID` dialihkan ke sana, jadi QR yang sudah tercetak tetap berfungsi.
+  - Kiosk di halaman layanan kembali ke daftar setelah 30 detik tanpa sentuhan. Lembar bawah (bottom sheet) dihapus karena tidak dipakai lagi.
 - Tombol kecil operator (Panggil ulang, Lewati, Tahan) menumpuk ikon di atas label agar tetap muat di panel sempit.
 
 ## Dependency

@@ -4,6 +4,7 @@ import Admin from '../../../components/Admin.astro';
 import Ikon from '../../../components/Ikon.astro';
 import Isian from '../../../components/Isian.astro';
 import Kartu from '../../../components/Kartu.astro';
+import TombolHapus from '../../../components/TombolHapus.astro';
 import ModalForm from '../../../components/ModalForm.astro';
 import { sedangBuka } from '../../../lib/antrian/ambil.ts';
 import { db } from '../../../lib/db/app.ts';
@@ -87,7 +88,7 @@ const tp = t.pendaftaran;
                   {l.aktif ? t.aktif : t.nonaktif}
                 </span>
               </td>
-              <td class="text-right">
+              <td class="text-right whitespace-nowrap">
                 <button
                   type="button"
                   data-buka={`layanan-${l.id}`}
@@ -97,6 +98,7 @@ const tp = t.pendaftaran;
                   <Ikon nama="ubah" />
                   {t.ubah}
                 </button>
+                <TombolHapus aksi="layanan.hapus" id={l.id} nama={l.nama} />
               </td>
             </tr>
           ))}
@@ -138,7 +140,7 @@ const tp = t.pendaftaran;
                   {k.aktif ? t.aktif : t.nonaktif}
                 </span>
               </td>
-              <td class="text-right">
+              <td class="text-right whitespace-nowrap">
                 <button
                   type="button"
                   data-buka={`loket-${k.id}`}
@@ -148,6 +150,7 @@ const tp = t.pendaftaran;
                   <Ikon nama="ubah" />
                   {t.ubah}
                 </button>
+                <TombolHapus aksi="loket.hapus" id={k.id} nama={k.nama} />
               </td>
             </tr>
           ))}

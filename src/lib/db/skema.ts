@@ -6,6 +6,7 @@ import {
   sqliteTable,
   text,
   unique,
+  uniqueIndex,
   type AnySQLiteColumn,
 } from 'drizzle-orm/sqlite-core';
 
@@ -38,6 +39,10 @@ const dasar = () => ({
     .$defaultFn(() => new Date())
     .$onUpdateFn(() => new Date()),
 });
+
+/** Soft delete: the row stays for history and reports, but leaves every list. */
+const dihapusPada = () => waktu('dihapus_pada');
+const belumDihapus = sql`dihapus_pada is null`;
 
 const instansiId = () =>
   integer('instansi_id')
@@ -83,8 +88,15 @@ export const pengguna = sqliteTable(
     hashPassword: text('hash_password').notNull(),
     peran: text('peran', { enum: PERAN }).notNull(),
     aktif: bool('aktif').notNull().default(true),
+    dihapusPada: dihapusPada(),
   },
-  (t) => [unique().on(t.instansiId, t.username), check('peran_valid', oneOf('peran', PERAN))],
+  (t) => [
+    // A deleted user frees the username.
+    uniqueIndex('pengguna_instansi_id_username_unique')
+      .on(t.instansiId, t.username)
+      .where(belumDihapus),
+    check('peran_valid', oneOf('peran', PERAN)),
+  ],
 );
 
 export const sesi = sqliteTable('sesi', {
@@ -106,9 +118,10 @@ export const layanan = sqliteTable(
     kuotaHarian: integer('kuota_harian'),
     aktif: bool('aktif').notNull().default(true),
     urutanTampil: integer('urutan_tampil').notNull().default(0),
+    dihapusPada: dihapusPada(),
   },
   (t) => [
-    unique().on(t.instansiId, t.awalan),
+    uniqueIndex('layanan_instansi_id_awalan_unique').on(t.instansiId, t.awalan).where(belumDihapus),
     check('awalan_valid', sql`length(awalan) between 1 and 2`),
   ],
 );
@@ -119,6 +132,7 @@ export const loket = sqliteTable('loket', {
   nama: text('nama').notNull(),
   nomorTampil: integer('nomor_tampil').notNull(),
   aktif: bool('aktif').notNull().default(true),
+  dihapusPada: dihapusPada(),
 });
 
 export const loketLayanan = sqliteTable(

@@ -38,8 +38,10 @@ const ALFABET = 'abcdefghjkmnpqrstuvwxyz23456789'; // no 0/o, 1/i/l
 export const kodePublikBaru = () =>
   Array.from({ length: 10 }, () => ALFABET[randomInt(ALFABET.length)]).join('');
 
-/** Open unless today's row says closed. A day with no row has no hour limit. */
-/** Whether numbers can be taken now. A manual open or close wins over the opening hours. */
+/**
+ * Whether numbers can be taken now. A manual open or close wins over the opening hours;
+ * otherwise open unless today's row says closed (a day with no row has no hour limit).
+ */
 export function sedangBuka(q: Kueri, inst: Instansi, kini: Date) {
   if (inst.modePendaftaran !== 'jadwal') return inst.modePendaftaran === 'buka';
   const { hari, jam } = waktuLokal(kini, inst.zonaWaktu);

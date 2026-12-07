@@ -20,8 +20,10 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   const pengunjung = await halamanBaru(browser);
   await pengunjung.goto('/');
   await expect(pengunjung).toHaveURL(/\/contoh\/$/);
-  // A service card opens the short form (a bottom sheet on phones).
-  await pengunjung.getByRole('button', { name: /Pendaftaran/ }).click();
+  // A service card opens that service's own page; its form takes numbers for it only.
+  await pengunjung.getByRole('link', { name: /Pendaftaran/ }).click();
+  await expect(pengunjung).toHaveURL(/\/contoh\/layanan\/1$/);
+  await expect(pengunjung.getByRole('heading', { name: 'Pendaftaran' })).toBeVisible();
   await pengunjung.getByRole('button', { name: 'Ambil nomor antrian' }).click();
   await expect(pengunjung).toHaveURL(/\/contoh\/tiket\/[a-z2-9]{10}$/);
   await expect(pengunjung.getByText('A001', { exact: true })).toBeVisible();

@@ -8,6 +8,7 @@ import { buatSesi, periksaSesi } from '../src/lib/auth/sesi.ts';
 import { bukaDb, migrasi, type Db } from '../src/lib/db/index.ts';
 import * as repo from '../src/lib/db/repo.ts';
 import { seed } from '../src/lib/db/seed.ts';
+import { waktuLokal } from '../src/lib/waktu.ts';
 
 let db: Db;
 let admin: { instansiId: number; penggunaId: number };
@@ -163,6 +164,80 @@ describe('layanan dan loket', () => {
     await ditolak(
       jalankan({ aksi: 'layanan.simpan', id: String(id), nama: 'Y', awalan: 'Y' }),
       'Data tidak ditemukan.',
+    );
+  });
+});
+
+describe('hapus', () => {
+  /** A ticket in play today, which must block deleting its layanan or loket. */
+  const tiketHariIni = (data: { status?: 'menunggu' | 'dipanggil'; loketId?: number } = {}) =>
+    repo.tambahTiket(db, {
+      instansiId: 1,
+      layananId: 1,
+      tanggalAntrian: waktuLokal(new Date(), 'Asia/Jakarta').tanggal,
+      nomorUrut: 1,
+      kodeTampil: 'A001',
+      kodePublik: 'kodeuji123',
+      idPengunjung: 'p1',
+      dibuatPada: new Date(),
+      diubahPada: new Date(),
+      ...data,
+    });
+  const pesanTiket =
+    'Masih ada tiket aktif hari ini. Selesaikan atau lewati dulu, atau nonaktifkan saja.';
+
+  it('menyembunyikan layanan, membebaskan awalannya, dan menyimpan riwayat tiket', async () => {
+    const t = tiketHariIni();
+    await ditolak(jalankan({ aksi: 'layanan.hapus', id: 1 }), pesanTiket);
+
+    db.$client.prepare("update tiket set status = 'selesai' where id = ?").run(t.id);
+    await jalankan({ aksi: 'layanan.hapus', id: 1 });
+    expect(repo.semuaLayanan(db, 1).map((l) => l.id)).toEqual([2]);
+    expect(repo.daftarLayananAktif(db, 1).map((l) => l.id)).toEqual([2]);
+    expect(repo.cariTiket(db, 1, t.id)?.layananId).toBe(1); // history kept for reports
+
+    await jalankan({ aksi: 'layanan.simpan', nama: 'Baru', awalan: 'A', aktif: 'on' });
+    await ditolak(jalankan({ aksi: 'layanan.hapus', id: 1 }), 'Data tidak ditemukan.');
+    await ditolak(
+      jalankan({ aksi: 'layanan.simpan', id: 1, nama: 'Hidup lagi', awalan: 'Z' }),
+      'Data tidak ditemukan.',
+    );
+  });
+
+  it('menolak hapus loket yang sedang memanggil tiket', async () => {
+    tiketHariIni({ status: 'dipanggil', loketId: 1 });
+    await ditolak(jalankan({ aksi: 'loket.hapus', id: 1 }), pesanTiket);
+    await jalankan({ aksi: 'loket.hapus', id: 2 });
+    expect(repo.semuaLoket(db, 1).map((k) => k.id)).toEqual([1]);
+    expect(repo.daftarLoketAktif(db, 1).map((k) => k.id)).toEqual([1]);
+  });
+
+  it('menghapus pengguna: sesi putus, username bisa dipakai lagi, diri sendiri ditolak', async () => {
+    const { id } = await jalankan({
+      aksi: 'pengguna.tambah',
+      nama: 'Dodi',
+      username: 'dodi',
+      peran: 'operator',
+      password: 'rahasia-dodi',
+    });
+    const { token } = buatSesi(db, id);
+    await jalankan({ aksi: 'pengguna.hapus', id });
+    expect(periksaSesi(db, token)).toBeNull();
+    expect(repo.cariPengguna(db, 1, 'dodi')).toBeUndefined();
+    expect(repo.semuaPengguna(db, 1).map((p) => p.id)).not.toContain(id);
+
+    const baru = await jalankan({
+      aksi: 'pengguna.tambah',
+      nama: 'Dodi Baru',
+      username: 'dodi',
+      peran: 'operator',
+      password: 'rahasia-dodi',
+    });
+    expect(repo.cariPengguna(db, 1, 'dodi')?.id).toBe(baru.id);
+
+    await ditolak(
+      jalankan({ aksi: 'pengguna.hapus', id: admin.penggunaId }),
+      'Anda tidak bisa menghapus akun sendiri.',
     );
   });
 });

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ambilTiket, batalTiket, skemaAmbil, type AmbilMasukan } from '../src/lib/antrian/ambil.ts';
 import { formatEstimasi, kodeTampil } from '../src/lib/antrian/format.ts';
 import { Ditolak } from '../src/lib/antrian/galat.ts';
-import { ringkasanLayanan, statusTiket } from '../src/lib/antrian/info.ts';
+import { infoLayanan, ringkasanLayanan, statusTiket } from '../src/lib/antrian/info.ts';
 import { bukaDb, migrasi, type Db } from '../src/lib/db/index.ts';
 import * as repo from '../src/lib/db/repo.ts';
 import { seed } from '../src/lib/db/seed.ts';
@@ -239,5 +239,23 @@ describe('status tiket dan estimasi', () => {
     expect(JSON.stringify(sa)).not.toMatch(/Budi|0812/);
     expect(statusTiket(db, b.kodePublik)).toMatchObject({ diDepan: 0, loket: null });
     expect(statusTiket(db, 'tidak-ada')).toBeNull();
+  });
+
+  it('halaman layanan: tiket milik pengunjung, sisa kuota, dan layanan tutup', () => {
+    db.update(s.layanan).set({ kuotaHarian: 3 }).where(eq(s.layanan.id, 1)).run();
+    const a = ambil({ idPengunjung: 'saya' });
+    ubahTiket(ambil().id, { status: 'dipanggil', dipanggilPada: senin('09:01') });
+    const info = infoLayanan(db, inst, 1, 'saya', senin('09:05'))!;
+    expect(info).toMatchObject({
+      awalan: 'A',
+      menunggu: 1,
+      sedangDipanggil: 'A002',
+      sisaKuota: 1,
+      tiketSaya: { kode: a.kodePublik, kodeTampil: 'A001' },
+    });
+    expect(infoLayanan(db, inst, 1, 'orang-lain', senin('09:05'))!.tiketSaya).toBeNull();
+    db.update(s.layanan).set({ aktif: false }).where(eq(s.layanan.id, 2)).run();
+    expect(infoLayanan(db, inst, 2, undefined, senin('09:05'))).toBeNull();
+    expect(infoLayanan(db, inst, 99, undefined)).toBeNull();
   });
 });

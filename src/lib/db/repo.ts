@@ -8,6 +8,7 @@ import {
   gte,
   inArray,
   isNotNull,
+  isNull,
   lt,
   lte,
   max,
@@ -48,7 +49,13 @@ export const cariPengguna = (q: Kueri, instansiId: number, username: string) =>
   q
     .select()
     .from(pengguna)
-    .where(and(eq(pengguna.instansiId, instansiId), eq(pengguna.username, username)))
+    .where(
+      and(
+        eq(pengguna.instansiId, instansiId),
+        eq(pengguna.username, username),
+        isNull(pengguna.dihapusPada),
+      ),
+    )
     .get();
 
 export const tambahPengguna = (q: Kueri, data: typeof pengguna.$inferInsert) =>
@@ -390,7 +397,7 @@ export const semuaLayanan = (q: Kueri, instansiId: number) =>
   q
     .select()
     .from(layanan)
-    .where(eq(layanan.instansiId, instansiId))
+    .where(and(eq(layanan.instansiId, instansiId), isNull(layanan.dihapusPada)))
     .orderBy(asc(layanan.urutanTampil), asc(layanan.id))
     .all();
 
@@ -398,7 +405,13 @@ export const cariAwalan = (q: Kueri, instansiId: number, awalan: string) =>
   q
     .select({ id: layanan.id })
     .from(layanan)
-    .where(and(eq(layanan.instansiId, instansiId), eq(layanan.awalan, awalan)))
+    .where(
+      and(
+        eq(layanan.instansiId, instansiId),
+        eq(layanan.awalan, awalan),
+        isNull(layanan.dihapusPada),
+      ),
+    )
     .get();
 
 export const tambahLayanan = (q: Kueri, data: typeof layanan.$inferInsert) =>
@@ -413,7 +426,7 @@ export const ubahLayanan = (
   q
     .update(layanan)
     .set(data)
-    .where(and(eq(layanan.instansiId, instansiId), eq(layanan.id, id)))
+    .where(and(eq(layanan.instansiId, instansiId), eq(layanan.id, id), isNull(layanan.dihapusPada)))
     .returning({ id: layanan.id })
     .get();
 
@@ -421,7 +434,7 @@ export const semuaLoket = (q: Kueri, instansiId: number) =>
   q
     .select()
     .from(loket)
-    .where(eq(loket.instansiId, instansiId))
+    .where(and(eq(loket.instansiId, instansiId), isNull(loket.dihapusPada)))
     .orderBy(asc(loket.nomorTampil), asc(loket.id))
     .all();
 
@@ -437,7 +450,7 @@ export const ubahLoket = (
   q
     .update(loket)
     .set(data)
-    .where(and(eq(loket.instansiId, instansiId), eq(loket.id, id)))
+    .where(and(eq(loket.instansiId, instansiId), eq(loket.id, id), isNull(loket.dihapusPada)))
     .returning({ id: loket.id })
     .get();
 
@@ -469,7 +482,7 @@ export const semuaPengguna = (q: Kueri, instansiId: number) =>
       aktif: pengguna.aktif,
     })
     .from(pengguna)
-    .where(eq(pengguna.instansiId, instansiId))
+    .where(and(eq(pengguna.instansiId, instansiId), isNull(pengguna.dihapusPada)))
     .orderBy(asc(pengguna.nama))
     .all();
 
@@ -482,7 +495,9 @@ export const ubahPengguna = (
   q
     .update(pengguna)
     .set(data)
-    .where(and(eq(pengguna.instansiId, instansiId), eq(pengguna.id, id)))
+    .where(
+      and(eq(pengguna.instansiId, instansiId), eq(pengguna.id, id), isNull(pengguna.dihapusPada)),
+    )
     .returning({ id: pengguna.id })
     .get();
 
@@ -618,3 +633,23 @@ export function panggilanTerakhir(
     .limit(n)
     .all();
 }
+
+/** Tickets still in play today for a layanan or at a loket: these block a delete. */
+export const hitungTiketAktif = (
+  q: Kueri,
+  milik: { layananId: number } | { loketId: number },
+  tanggal: string,
+) =>
+  q
+    .select({ n: count() })
+    .from(tiket)
+    .where(
+      and(
+        'layananId' in milik
+          ? eq(tiket.layananId, milik.layananId)
+          : eq(tiket.loketId, milik.loketId),
+        eq(tiket.tanggalAntrian, tanggal),
+        inArray(tiket.status, STATUS_AKTIF),
+      ),
+    )
+    .get()!.n;

@@ -7,6 +7,7 @@ import type { Db, Kueri } from '../db/index.ts';
 import * as repo from '../db/repo.ts';
 import { MODE_PENDAFTARAN, PERAN } from '../db/skema.ts';
 import { teks } from '../teks.ts';
+import { waktuLokal } from '../waktu.ts';
 
 const t = teks.admin.galat;
 
@@ -74,6 +75,9 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
   z.object({ aksi: z.literal('pengguna.reset'), id, password }),
   z.object({ aksi: z.literal('monitor.simpan'), id: idBaru, nama, layananIds: daftarId }),
   z.object({ aksi: z.literal('monitor.cabut'), id }),
+  z.object({ aksi: z.literal('layanan.hapus'), id }),
+  z.object({ aksi: z.literal('loket.hapus'), id }),
+  z.object({ aksi: z.literal('pengguna.hapus'), id }),
   z.object({
     aksi: z.literal('instansi.simpan'),
     nama,
@@ -157,7 +161,31 @@ function layananMilik(q: Kueri, instansiId: number, ids: number[]) {
 
 function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?: string) {
   const p = teks.admin.tersimpan;
+  // Soft delete keeps tickets and reports intact; the row only leaves the lists.
+  const hapus = { aktif: false, dihapusPada: new Date() };
+  const hariIni = () =>
+    waktuLokal(new Date(), repo.cariInstansiId(q, instansiId)!.zonaWaktu).tanggal;
   switch (a.aksi) {
+    case 'layanan.hapus': {
+      if (repo.hitungTiketAktif(q, { layananId: a.id }, hariIni())) {
+        throw new Ditolak(t.masihAdaTiket);
+      }
+      const { id } = ada(repo.ubahLayanan(q, instansiId, a.id, hapus));
+      return { pesan: teks.admin.dihapus, id };
+    }
+    case 'loket.hapus': {
+      if (repo.hitungTiketAktif(q, { loketId: a.id }, hariIni())) {
+        throw new Ditolak(t.masihAdaTiket);
+      }
+      const { id } = ada(repo.ubahLoket(q, instansiId, a.id, hapus));
+      return { pesan: teks.admin.dihapus, id };
+    }
+    case 'pengguna.hapus': {
+      if (a.id === penggunaId) throw new Ditolak(t.hapusDiriSendiri);
+      const { id } = ada(repo.ubahPengguna(q, instansiId, a.id, hapus));
+      repo.hapusSesiPengguna(q, id);
+      return { pesan: teks.admin.dihapus, id };
+    }
     case 'layanan.simpan': {
       const lain = repo.cariAwalan(q, instansiId, a.awalan);
       if (lain && lain.id !== a.id) throw new Ditolak(t.awalanDipakai);

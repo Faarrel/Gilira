@@ -16,7 +16,6 @@ export const teks = {
   daftar: {
     pilihLayanan: 'Pilih layanan',
     petunjuk: 'Ketuk layanan yang Anda tuju untuk mengambil nomor antrian.',
-    ambilUntuk: 'Ambil nomor untuk',
     bantuHp: 'Hanya dipakai petugas bila perlu menghubungi Anda.',
     menunggu: (n: number) => `${n} orang menunggu`,
     estimasi: 'Perkiraan tunggu',
@@ -30,6 +29,16 @@ export const teks = {
     tombol: 'Ambil nomor antrian',
     lihatTiket: 'Lihat tiket Anda',
     gagal: 'Gagal mengambil nomor. Periksa koneksi lalu coba lagi.',
+    semuaLayanan: 'Semua layanan',
+    layanan: 'Layanan',
+    labelMenunggu: 'Menunggu',
+    sedangDipanggil: 'Sedang dipanggil',
+    awalan: (a: string) => `Nomor Anda diawali huruf ${a}.`,
+    sisaKuota: (n: number) => `Sisa kuota hari ini: ${n} nomor.`,
+    dataAnda: 'Data Anda',
+    sudahPunya: (kode: string) => `Anda sudah punya nomor ${kode} di layanan ini.`,
+    tidakAda: 'Layanan ini tidak ditemukan atau sedang tidak dibuka.',
+    siap: 'Tekan tombol di bawah untuk mengambil nomor.',
   },
   ambil: {
     layananTidakAda: 'Layanan tidak ditemukan atau sedang ditutup.',
@@ -191,6 +200,10 @@ export const teks = {
     aktif: 'Aktif',
     nonaktif: 'Nonaktif',
     tersimpan: 'Perubahan disimpan.',
+    dihapus: 'Data dihapus.',
+    hapus: 'Hapus',
+    konfirmasiHapus: (nama: string) =>
+      `Hapus ${nama}? Data ini hilang dari daftar, tetapi riwayat tiket dan laporan tetap tersimpan.`,
     gagal: 'Gagal menyimpan. Periksa koneksi lalu coba lagi.',
     kosong: 'Belum ada data.',
     pendaftaran: {
@@ -317,6 +330,9 @@ export const teks = {
       awalanDipakai: 'Awalan itu sudah dipakai layanan lain.',
       usernameDipakai: 'Username itu sudah dipakai.',
       diriSendiri: 'Anda tidak bisa menonaktifkan akun sendiri atau melepas peran admin Anda.',
+      hapusDiriSendiri: 'Anda tidak bisa menghapus akun sendiri.',
+      masihAdaTiket:
+        'Masih ada tiket aktif hari ini. Selesaikan atau lewati dulu, atau nonaktifkan saja.',
       password: 'Password minimal 8 karakter.',
       jam: 'Jam harus berformat JJ:MM.',
       bukaTutup: 'Jam buka harus lebih awal dari jam tutup.',

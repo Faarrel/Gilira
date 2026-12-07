@@ -14,7 +14,7 @@ const kartu = [
   { judul: tq.umum, url: dasar },
   ...repo
     .daftarLayananAktif(db, instansi.id)
-    .map((l) => ({ judul: l.nama, url: `${dasar}?layanan=${l.id}` })),
+    .map((l) => ({ judul: l.nama, url: `${dasar}layanan/${l.id}` })),
 ];
 ---
 
