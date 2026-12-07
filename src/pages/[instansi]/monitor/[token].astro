@@ -62,7 +62,7 @@ const t = teks.monitor;
         <div
           id="utama"
           aria-live="assertive"
-          class="kartu kartu-warna relative flex min-h-0 flex-[3] flex-col group-data-[baris=2]:flex-[5] items-center justify-center border-[0.4vh] text-center transition-colors"
+          class="kartu relative flex min-h-0 flex-[3] flex-col group-data-[baris=2]:flex-[5] items-center justify-center text-center transition-colors"
         >
           <p class="text-[3vh] font-medium tracking-wide text-ink-muted uppercase">
             {t.sedangDipanggil}
@@ -70,17 +70,17 @@ const t = teks.monitor;
           <p
             id="kode"
             data-kode
-            class="text-[18vh] leading-none font-bold group-data-[baris=2]:text-[13vh] tracking-wide text-(--w-tua) tabular-nums"
+            class="text-[18vh] leading-none font-bold group-data-[baris=2]:text-[13vh] tracking-wide text-primary-700 tabular-nums"
           ></p>
           <p
             id="loket"
-            class="mt-[2vh] rounded-full bg-(--w-tua) px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight group-data-[baris=2]:text-[4.5vh] font-semibold text-white"
+            class="mt-[2vh] rounded-full bg-primary-600 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight group-data-[baris=2]:text-[4.5vh] font-semibold text-on-primary"
           ></p>
           <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
           <p
             id="antre"
             hidden
-            class="absolute top-[2vh] right-[2vh] rounded-full bg-surface px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
+            class="absolute top-[2vh] right-[2vh] rounded-full bg-primary-50 px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
           ></p>
         </div>
 
@@ -204,9 +204,6 @@ const t = teks.monitor;
     el('kode').textContent = p?.kodeTampil ?? '–';
     el('loket').textContent = p?.loket ?? akar.dataset.belumAda!;
     el('layanan').textContent = p?.layanan ?? '';
-    const i = keadaan.loket.findIndex((k) => k.id === p?.loketId);
-    if (i < 0) delete el('utama').dataset.warna;
-    else el('utama').dataset.warna = warna(i);
   }
 
   // Colour per loket by its place on this monitor: distinct for up to 8 counters.
@@ -228,7 +225,7 @@ const t = teks.monitor;
       ...daftar.map((k, i) => {
         const li = document.createElement('li');
         li.className =
-          'kartu kartu-warna flex min-h-0 flex-col justify-center border-[0.4vh] px-[1.5vw] py-[1.2vh] transition-colors';
+          'kartu kartu-warna flex min-h-0 flex-col justify-center px-[1.5vw] py-[1.2vh] transition-colors';
         li.dataset.warna = warna(i);
         li.toggleAttribute('data-sorot', k.id === sorot);
         const nama = document.createElement('p');

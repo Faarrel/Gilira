@@ -205,7 +205,7 @@
   - Dua operator tetap tidak bisa mendapat tiket yang sama, karena "panggil berikutnya" berjalan dalam transaksi `BEGIN IMMEDIATE` (tes konkurensi Tahap 3).
   - Media samping hanya mengambil tempat bila ada media. Tanpa media, kartu panggilan memakai lebar penuh.
   - Event `tiket.dipanggil` kini membawa `loketId` dan nama layanan.
-- Monitor memakai tema terang yang sama dengan situs, menggantikan monitor gelap di design.md §3.5. Setiap kartu loket punya warna sendiri (8 warna, menurut urutannya di monitor itu). Loket yang sedang diumumkan tampil penuh dengan warnanya, dan kartu besar ikut warna loket yang dipanggil. Header dan teks berjalan dibuat lebih tipis.
+- Monitor memakai tema terang yang sama dengan situs, menggantikan monitor gelap di design.md §3.5. Setiap kartu loket punya warna sendiri (8 warna, menurut urutannya di monitor itu). Loket yang sedang diumumkan tampil penuh dengan warnanya. Kartu besar tetap memakai warna utama situs. Kartu memakai garis tipis bawaan situs, tanpa garis tebal berwarna. Header dan teks berjalan dibuat lebih tipis.
   - Ukuran teks monitor mengikuti tinggi layar (`Dasar` dengan `tv`), jadi tetap terbaca di 720p maupun 4K.
   - Kolom kartu loket: 1–4 loket satu baris, 5–6 loket tiga kolom, 7–8 empat kolom, lebih dari itu lima kolom. Saat kartu loket jadi dua baris, kartu besar mengecil supaya semuanya muat tanpa gulir.
   - Satu monitor boleh menampilkan beberapa layanan. Monitor terpisah per layanan cukup dibuat lewat Admin → Monitor dengan pilihan layanan masing-masing.

@@ -466,15 +466,9 @@
   }
 }
 /*
- * Monitor: every loket card has its own colour (by its place on the monitor), and the big
- * card takes the colour of the loket it announces, so visitors can find their counter by colour.
- * 700 shades keep white text at WCAG AA.
+ * Monitor: every loket card has its own fill colour (by its place on the monitor), so visitors
+ * can find their counter by colour. 700 shades keep white text at WCAG AA.
  */
-:root {
-  --w-tipis: var(--primary-50);
-  --w-garis: var(--primary-100);
-  --w-tua: var(--primary-600);
-}
 [data-warna='0'] {
   --w-tipis: #eff6ff;
   --w-garis: #93c5fd;
@@ -517,7 +511,6 @@
 }
 .kartu-warna {
   background: var(--w-tipis);
-  border-color: var(--w-garis);
 }
 .kartu-warna [data-nama] {
   color: var(--w-tua);
@@ -525,14 +518,13 @@
 /* The loket being announced: solid in its colour. */
 .kartu-warna[data-sorot] {
   background: var(--w-tua);
-  border-color: var(--w-tua);
   color: #fff;
 }
 .kartu-warna[data-sorot] :is([data-nama], [data-info]) {
   color: #fff;
 }
 .panggilan-baru {
-  border-color: var(--w-tua);
+  background: var(--primary-50);
 }
 @media (prefers-reduced-motion: no-preference) {
   .berjalan {
