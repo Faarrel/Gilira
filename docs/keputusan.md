@@ -105,7 +105,7 @@
 - Jam operasional disimpan sebagai tujuh baris sekaligus. Hari tanpa baris berarti buka sepanjang hari. Form menampilkannya sebagai 00:00–23:59, jadi setelah disimpan menit terakhir hari itu ikut tertutup.
 - QR dibuat di server sebagai SVG. QR per layanan mengarah ke `/[instansi]/?layanan=ID`, dan halaman daftar langsung memilih layanan itu. Alamat di QR memakai `ALAMAT_PUBLIK` bila diisi. Kalau kosong, dipakai alamat yang sedang dibuka admin. Isi `ALAMAT_PUBLIK` bila aplikasi berada di belakang reverse proxy.
 - Log audit menampilkan paling banyak 200 entri terbaru, tanpa filter dan tanpa halaman berikutnya.
-- Kolom `tema` di `pengaturan_monitor` belum dipakai, karena monitor hanya punya satu tema gelap.
+- Kolom `tema` di `pengaturan_monitor` belum dipakai, karena monitor hanya punya satu tema.
 
 ## Tahap 7
 
@@ -205,6 +205,10 @@
   - Dua operator tetap tidak bisa mendapat tiket yang sama, karena "panggil berikutnya" berjalan dalam transaksi `BEGIN IMMEDIATE` (tes konkurensi Tahap 3).
   - Media samping hanya mengambil tempat bila ada media. Tanpa media, kartu panggilan memakai lebar penuh.
   - Event `tiket.dipanggil` kini membawa `loketId` dan nama layanan.
+- Monitor memakai tema terang yang sama dengan situs, menggantikan monitor gelap di design.md §3.5. Nomor tampil dengan warna primary, nama loket dan sorotan panggilan dengan warna amber.
+  - Ukuran teks monitor mengikuti tinggi layar (`Dasar` dengan `tv`), jadi tetap terbaca di 720p maupun 4K.
+  - Kolom kartu loket: 1–4 loket satu baris, 5–6 loket tiga kolom, 7–8 empat kolom, lebih dari itu lima kolom. Saat kartu loket jadi dua baris, kartu besar mengecil supaya semuanya muat tanpa gulir.
+  - Satu monitor boleh menampilkan beberapa layanan. Monitor terpisah per layanan cukup dibuat lewat Admin → Monitor dengan pilihan layanan masing-masing.
 
 ## Dependency
 

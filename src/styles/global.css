@@ -65,15 +65,6 @@
   --st-ditahan-bg: #ffedd5;
 }
 
-[data-tema='monitor'] {
-  --bg: #0b1f1e;
-  --surface: #12302e;
-  --text: #f0fdfa;
-  --text-muted: #a7c4c0;
-  --border: #1f4744;
-  --call: #fbbf24;
-}
-
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -110,7 +101,6 @@
   --color-success-bg: var(--success-bg);
   --color-warning: var(--warning);
   --color-warning-bg: var(--warning-bg);
-  --color-call: var(--call);
 }
 
 @layer base {
@@ -476,7 +466,8 @@
   }
 }
 .panggilan-baru {
-  border-color: var(--call);
+  border-color: var(--accent-500);
+  background: var(--accent-100);
 }
 @media (prefers-reduced-motion: no-preference) {
   .berjalan {

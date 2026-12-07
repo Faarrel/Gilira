@@ -80,6 +80,7 @@ export const teks = {
     belumAda: 'Belum ada panggilan',
     loketKosong: 'Siap melayani',
     antreLagi: '{n} panggilan lagi',
+    info: 'Info',
     offline: 'Terputus. Menyambung ulang…',
     mulai: 'Mulai',
     petunjukMulai: 'Tekan untuk mengaktifkan suara dan layar penuh.',

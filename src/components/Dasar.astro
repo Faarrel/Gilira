@@ -3,21 +3,17 @@ import '../styles/global.css';
 
 interface Props {
   judul: string;
-  /** Dark TV theme (design.md §3.5). */
-  monitor?: boolean;
   /** Touch kiosk: everything scaled up by enlarging the root font size. */
   kiosk?: boolean;
+  /** TV screen: rem-sized parts (badges, buttons) scale with the screen height. */
+  tv?: boolean;
   class?: string;
 }
-const { judul, monitor = false, kiosk = false, class: kelas } = Astro.props;
+const { judul, kiosk = false, tv = false, class: kelas } = Astro.props;
 ---
 
 <!doctype html>
-<html
-  lang="id"
-  data-tema={monitor ? 'monitor' : undefined}
-  class:list={[kiosk && 'text-[150%] print:text-base']}
->
+<html lang="id" class:list={[kiosk && 'text-[150%] print:text-base', tv && 'text-[2.2vh]']}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -16,10 +16,10 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 const t = teks.monitor;
 ---
 
-<Dasar judul={`${t.judul} · ${instansi.nama}`} monitor class="h-screen overflow-hidden">
+<Dasar judul={`${t.judul} · ${instansi.nama}`} tv class="h-screen overflow-hidden">
   <div
     id="monitor"
-    class="grid h-screen grid-rows-[1fr_auto]"
+    class="grid h-screen grid-rows-[auto_1fr_auto]"
     data-token={perangkat.token}
     data-awal={JSON.stringify(awal)}
     data-belum-ada={t.belumAda}
@@ -30,44 +30,65 @@ const t = teks.monitor;
     })}
     data-antre={t.antreLagi}
   >
-    <div id="isi" class="grid min-h-0 grid-cols-1 data-media:grid-cols-[72fr_28fr]">
-      <section class="flex min-h-0 flex-col gap-[2.5vh] px-[3vw] py-[3vh]">
-        <div class="flex items-center gap-[1vw]">
-          <img
-            id="logo"
-            src={instansi.logoUrl}
-            hidden={!instansi.logoUrl}
-            alt=""
-            class="h-[6vh] w-auto rounded-lg bg-white p-1"
-          />
-          <h1 id="nama" class="text-[3.4vh] font-semibold">
-            {instansi.nama}
-          </h1>
-        </div>
+    {/* Top bar like the public pages: identity left, clock right. */}
+    <header class="flex items-center gap-[1.2vw] border-b border-line bg-surface px-[3vw] py-[1.6vh]">
+      <img
+        id="logo"
+        src={instansi.logoUrl}
+        hidden={!instansi.logoUrl}
+        alt=""
+        class="h-[6.5vh] w-auto rounded-[1vh] object-contain"
+      />
+      <span
+        id="inisial"
+        aria-hidden="true"
+        hidden={!!instansi.logoUrl}
+        class="flex size-[6.5vh] items-center justify-center rounded-[1vh] bg-primary-600 text-[3.4vh] font-bold text-on-primary"
+      >
+        {instansi.nama.slice(0, 1).toUpperCase()}
+      </span>
+      <h1 id="nama" class="min-w-0 grow truncate text-[3.4vh] font-semibold">
+        {instansi.nama}
+      </h1>
+      <div class="shrink-0 text-right">
+        <p id="jam" class="text-[4.4vh] leading-tight font-bold tabular-nums"></p>
+        <p id="tanggal" class="text-[1.8vh] text-ink-muted"></p>
+      </div>
+    </header>
 
+    <div id="isi" class="grid min-h-0 grid-cols-1 data-media:grid-cols-[72fr_28fr]">
+      <section id="panggung" class="group flex min-h-0 flex-col gap-[2.5vh] px-[3vw] py-[3vh]">
         {/* The call being announced now, from any loket. */}
         <div
           id="utama"
           aria-live="assertive"
-          class="relative flex min-h-0 flex-[3] flex-col items-center justify-center rounded-[2vh] border-[0.4vh] border-line bg-surface text-center transition-colors"
+          class="kartu relative flex min-h-0 flex-[3] flex-col group-data-[baris=2]:flex-[5] items-center justify-center border-[0.4vh] text-center transition-colors"
         >
-          <p class="text-[3.2vh] font-medium text-ink-muted">{t.sedangDipanggil}</p>
+          <p class="text-[3vh] font-medium tracking-wide text-ink-muted uppercase">
+            {t.sedangDipanggil}
+          </p>
           <p
             id="kode"
             data-kode
-            class="text-[19vh] leading-none font-bold tracking-wide text-call tabular-nums"
+            class="text-[18vh] leading-none font-bold group-data-[baris=2]:text-[13vh] tracking-wide text-primary-700 tabular-nums"
           ></p>
-          <p id="loket" class="mt-[2vh] text-[6.5vh] leading-tight font-semibold"></p>
-          <p id="layanan" class="mt-[0.5vh] text-[3vh] text-ink-muted"></p>
+          <p
+            id="loket"
+            class="mt-[2vh] rounded-full bg-accent-100 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight group-data-[baris=2]:text-[4.5vh] font-semibold text-accent-ink"
+          ></p>
+          <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
           <p
             id="antre"
             hidden
-            class="absolute top-[2vh] right-[2vh] rounded-full bg-bg px-[1.4vh] py-[0.5vh] text-[2.2vh] text-ink-muted"
+            class="absolute top-[2vh] right-[2vh] rounded-full bg-primary-50 px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
           ></p>
         </div>
 
         {/* One card per loket: what each counter is handling right now. */}
-        <ul id="daftar-loket" class="grid min-h-0 flex-[2] auto-rows-fr gap-[2vh]"></ul>
+        <ul
+          id="daftar-loket"
+          class="grid min-h-0 flex-[2] auto-rows-fr gap-[2vh] group-data-[baris=2]:flex-[6]"
+        ></ul>
       </section>
 
       <aside
@@ -77,13 +98,12 @@ const t = teks.monitor;
       ></aside>
     </div>
 
-    <footer class="flex items-center border-t border-line bg-surface">
-      <div class="min-w-0 grow overflow-hidden py-[1.5vh]">
-        <p id="berjalan" class="berjalan inline-block text-[3.2vh] whitespace-nowrap"></p>
-      </div>
-      <div class="shrink-0 border-l border-line px-[2vw] py-[1vh] text-right">
-        <p id="jam" class="text-[4.4vh] leading-tight font-bold tabular-nums"></p>
-        <p id="tanggal" class="text-[1.8vh] text-ink-muted"></p>
+    <footer class="flex items-center gap-[1.5vw] border-t border-line bg-surface px-[3vw]">
+      <span class="shrink-0 rounded-full bg-primary-600 px-[1.4vh] py-[0.4vh] text-[2vh] font-semibold text-on-primary">
+        {t.info}
+      </span>
+      <div class="min-w-0 grow overflow-hidden py-[1.8vh]">
+        <p id="berjalan" class="berjalan inline-block text-[3vh] whitespace-nowrap"></p>
       </div>
     </footer>
   </div>
@@ -175,6 +195,8 @@ const t = teks.monitor;
     const logo = el('logo') as HTMLImageElement;
     logo.hidden = !i.logoUrl;
     if (i.logoUrl && logo.getAttribute('src') !== i.logoUrl) logo.src = i.logoUrl;
+    el('inisial').hidden = !!i.logoUrl;
+    el('inisial').textContent = i.nama.slice(0, 1).toUpperCase();
     if (i.zonaWaktu !== zona) aturZona(i.zonaWaktu);
   }
 
@@ -184,33 +206,47 @@ const t = teks.monitor;
     el('layanan').textContent = p?.layanan ?? '';
   }
 
-  // Column count by number of counters, so cards stay big enough to read from afar.
+  // Columns by number of counters, so cards stay wide enough to read from afar:
+  // up to 4 in one row, 5-6 as 3+3, 7-8 as 4+4, more as rows of 5.
   const KOLOM = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5'];
   function renderLoket() {
     const ul = el('daftar-loket');
     const daftar = keadaan.loket;
-    const kolom = daftar.length <= 4 ? daftar.length : daftar.length <= 8 ? 4 : 5;
+    const n = daftar.length;
+    const kolom = n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : 5;
     ul.classList.remove(...KOLOM);
-    ul.classList.add(KOLOM[Math.max(kolom, 1) - 1]!);
+    ul.classList.add(KOLOM[kolom - 1]!);
+    // Two rows of cards take more height from the big card (sizes in the markup).
+    el('panggung').dataset.baris = String(Math.min(Math.ceil(n / kolom), 2));
     ul.replaceChildren(
       ...daftar.map((k) => {
         const li = document.createElement('li');
         li.className =
-          'flex min-h-0 flex-col justify-center rounded-[1.5vh] border-[0.4vh] border-line bg-surface px-[1.5vw] py-[1.5vh] transition-colors data-sorot:border-call';
+          'kartu flex min-h-0 flex-col justify-center border-[0.4vh] px-[1.5vw] py-[1.2vh] transition-colors data-sorot:border-accent-500 data-sorot:bg-accent-100';
         li.toggleAttribute('data-sorot', k.id === sorot);
         const nama = document.createElement('p');
-        nama.className = 'truncate text-[3vh] font-semibold text-ink-muted';
+        nama.className = 'truncate text-[2.8vh] font-semibold text-ink-muted';
         nama.textContent = k.nama;
         const kode = document.createElement('p');
-        kode.className = 'text-[8vh] leading-tight font-bold tabular-nums';
+        // Two rows of cards: smaller numbers so both rows fit.
+        kode.className =
+          'text-[8vh] leading-tight font-bold tabular-nums group-data-[baris=2]:text-[6vh]';
         kode.toggleAttribute('data-kode', k.id === sorot);
         kode.textContent = k.tiket?.kodeTampil ?? '–';
         const info = document.createElement('p');
-        info.className = 'truncate text-[2.2vh] text-ink-muted';
-        info.textContent = k.tiket
-          ? `${namaStatus[k.tiket.status]} · ${k.tiket.layanan}`
-          : akar.dataset.kosong!;
-        if (k.tiket?.status === 'dipanggil') kode.classList.add('text-call');
+        info.className = 'flex min-w-0 items-center gap-[0.8vw] text-[2.2vh] text-ink-muted';
+        if (k.tiket) {
+          const status = document.createElement('span');
+          status.className = 'lencana';
+          status.dataset.status = k.tiket.status;
+          status.textContent = namaStatus[k.tiket.status]!;
+          const layanan = document.createElement('span');
+          layanan.className = 'truncate';
+          layanan.textContent = k.tiket.layanan;
+          info.append(status, layanan);
+        } else {
+          info.textContent = akar.dataset.kosong!;
+        }
         li.append(nama, kode, info);
         return li;
       }),
