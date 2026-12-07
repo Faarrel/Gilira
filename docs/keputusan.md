@@ -134,6 +134,15 @@
 - QR di layar disembunyikan dari pembaca layar (`aria-hidden`), karena alamatnya tidak berguna dibacakan.
 - Pemeriksaan aksesibilitas: semua isian dan tombol di halaman publik, monitor, dan admin punya label atau teks. Bahasa halaman `id`. Status tiket diumumkan lewat `aria-live`. Target sentuh minimal 44 px. Belum diperiksa dengan pembaca layar sungguhan atau dengan axe.
 
+## Tahap 8
+
+- Migrasi dijalankan setiap kali aplikasi dimulai (systemd `ExecStartPre`, perintah container Docker). Migrasi yang sudah jalan dilewati, jadi aman diulang, dan memperbarui cukup dengan build lalu restart.
+- Docker: dua tahap di `node:24-slim` (glibc, cocok dengan binary siap pakai better-sqlite3 dan argon2). Image ikut membawa `scripts/` dan `src/lib/` karena skrip migrasi, buat-admin, dan backup dijalankan langsung dengan Node. Container berjalan sebagai user `node` dengan data di volume `/app/data`.
+- Reverse proxy: semua `proxy_set_header` nginx ditulis di level `server`. Satu `proxy_set_header` di dalam `location` akan membuang semua header warisan untuk location itu. `X-Forwarded-For` diisi ulang dengan `$remote_addr`, bukan ditambahkan, supaya pengunjung tidak bisa memalsukan IP untuk rate limit. `/api/stream` mematikan buffering dan cache, dengan timeout baca 1 jam. Caddy memakai `flush_interval -1`.
+- Backup memakai API backup online better-sqlite3, jadi aman saat aplikasi berjalan. Salinan diubah ke `journal_mode = DELETE` agar menjadi satu file, lalu diperiksa dengan `integrity_check`. Nama file memakai waktu UTC agar urutannya tidak berubah saat jam musim berganti. Rotasi hanya menghapus file dengan pola nama `gilira-YYYYMMDD-HHMMSS.db`.
+- Jadwal backup harian lewat timer systemd (23.30). Untuk Docker, jadwal diserahkan ke cron host.
+- Yang diuji di mesin ini (Windows, tanpa Docker dan Linux): clone bersih, `npm ci`, build, migrasi, buat-admin, `npm start`, login, header SSE, dan backup. Dockerfile, compose, unit systemd, nginx, dan Caddy belum dijalankan sungguhan.
+
 ## Dependency
 
 | Paket                                                                                      | Alasan                                                   |
