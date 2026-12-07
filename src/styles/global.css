@@ -476,16 +476,15 @@
   }
 }
 .panggilan-baru {
-  background: var(--surface);
+  border-color: var(--call);
 }
 @media (prefers-reduced-motion: no-preference) {
   .berjalan {
     animation: berjalan 30s linear infinite;
   }
-  .panggilan-baru {
-    background: transparent;
-  }
-  .panggilan-baru #kode {
+  /* The number being announced blinks, on the big card and on its loket card. */
+  .panggilan-baru [data-kode],
+  [data-sorot] [data-kode] {
     animation: kedip 1s ease-in-out 3;
   }
 }

@@ -194,6 +194,17 @@
   - QR per layanan menuju halaman ini. Tautan lama `?layanan=ID` dialihkan ke sana, jadi QR yang sudah tercetak tetap berfungsi.
   - Kiosk di halaman layanan kembali ke daftar setelah 30 detik tanpa sentuhan. Lembar bawah (bottom sheet) dihapus karena tidak dipakai lagi.
 - Tombol kecil operator (Panggil ulang, Lewati, Tahan) menumpuk ikon di atas label agar tetap muat di panel sempit.
+- Bunyi pembuka `public/audio/id/intro-antrian.wav` diputar sebelum setiap panggilan.
+  - Bunyi ini opsional: jika filenya tidak ada, panggilan langsung dimulai dari kata-katanya. Jika klip kata hilang, bunyi pembuka tetap diputar sebelum suara browser.
+  - File ini ikut disimpan service worker (cache `v3`) agar tetap terdengar saat offline.
+- Fitur transfer dihapus atas permintaan pengguna: aksi, tombol operator, dan tautan di halaman tiket.
+  - Kolom `transfer_ke_id` tetap ada untuk data lama. Laporan hanya menampilkan jumlah tiket yang dipindah bila ada.
+- Monitor diganti: satu kartu besar untuk panggilan yang sedang diumumkan, ditambah satu kartu per loket. Riwayat panggilan, jumlah menunggu, dan pengaturan "jumlah riwayat" dihapus.
+  - Kartu loket menampilkan tiket yang sedang dipanggil atau dilayani loket itu. Loket yang tampil adalah loket aktif yang melayani layanan pilihan monitor.
+  - Panggilan yang datang bersamaan masuk antrian di monitor. Masing-masing tampil di kartu besar dan menyalakan kartu loketnya selama suaranya diputar (minimal 4 detik). Panggilan berikutnya menyusul setelahnya, dan sisa antrean ditampilkan, misalnya "1 panggilan lagi". Kartu loket selalu langsung menampilkan keadaan terbaru.
+  - Dua operator tetap tidak bisa mendapat tiket yang sama, karena "panggil berikutnya" berjalan dalam transaksi `BEGIN IMMEDIATE` (tes konkurensi Tahap 3).
+  - Media samping hanya mengambil tempat bila ada media. Tanpa media, kartu panggilan memakai lebar penuh.
+  - Event `tiket.dipanggil` kini membawa `loketId` dan nama layanan.
 
 ## Dependency
 

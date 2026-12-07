@@ -96,7 +96,6 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
   z.object({
     aksi: z.literal('tampilan.simpan'),
     teksBerjalan: z.string().trim().max(500),
-    tampilkanRiwayat: bulat(0, 10),
     // One URL per line.
     media: z
       .string()
@@ -271,7 +270,6 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
     case 'tampilan.simpan': {
       repo.simpanPengaturanMonitor(q, instansiId, {
         teksBerjalan: a.teksBerjalan,
-        tampilkanRiwayat: a.tampilkanRiwayat,
         mediaSamping: a.media.map((u) => ({ jenis: VIDEO.test(u) ? 'video' : 'gambar', url: u })),
       });
       return { pesan: p, id: instansiId };

@@ -2,12 +2,10 @@ import { z } from 'zod';
 import type { Db, Kueri } from '../db/index.ts';
 import * as repo from '../db/repo.ts';
 import type { StatusTiket, Tiket } from '../db/skema.ts';
-import type { DataPanggilan, NamaEvent } from '../bus/nama.ts';
+import type { DataPanggilan } from '../bus/nama.ts';
 import { teks } from '../teks.ts';
 import { waktuLokal } from '../waktu.ts';
-import { kodePublikBaru } from './ambil.ts';
 import { BOLEH_DARI, bolehDari, type JenisAksi } from './aturan.ts';
-import { kodeTampil } from './format.ts';
 import { Ditolak } from './galat.ts';
 
 const t = teks.operator.galat;
@@ -18,12 +16,6 @@ export const skemaAksi = z.discriminatedUnion('aksi', [
     aksi: z.enum(['ulang', 'mulai', 'selesai', 'lewati', 'tahan', 'panggil']),
     loketId: z.number().int(),
     tiketId: z.number().int(),
-  }),
-  z.object({
-    aksi: z.literal('transfer'),
-    loketId: z.number().int(),
-    tiketId: z.number().int(),
-    layananId: z.number().int(),
   }),
 ]);
 export type Aksi = z.output<typeof skemaAksi>;
@@ -118,35 +110,6 @@ function aksi(tx: Kueri, pelaku: Pelaku, a: Aksi, kini: Date): Tiket {
       return ubah(tiket, 'dilewati');
     case 'tahan':
       return ubah(tiket, 'ditahan');
-    case 'transfer': {
-      const tujuan = repo.cariLayanan(tx, inst.id, a.layananId);
-      if (!tujuan?.aktif || tujuan.id === tiket.layananId) throw new Ditolak(t.layananTujuan);
-      if (!bolehDari('transfer', tiket.status)) {
-        throw new Ditolak(t.transisi(a.aksi, tiket.status));
-      }
-      // Today's number in the target layanan; quota and hours do not apply to staff moves.
-      const nomor = repo.nomorTerbesar(tx, tujuan.id, tanggal) + 1;
-      const baru = repo.tambahTiket(tx, {
-        instansiId: inst.id,
-        layananId: tujuan.id,
-        tanggalAntrian: tanggal,
-        nomorUrut: nomor,
-        kodeTampil: kodeTampil(tujuan.awalan, nomor),
-        kodePublik: kodePublikBaru(),
-        prioritas: tiket.prioritas,
-        namaPengunjung: tiket.namaPengunjung,
-        noHp: tiket.noHp,
-        idPengunjung: tiket.idPengunjung,
-        dibuatPada: kini,
-        diubahPada: kini,
-      });
-      ubah(tiket, 'selesai', {
-        selesaiPada: kini,
-        catatan: t.catatanTransfer(baru.kodeTampil),
-        transferKeId: baru.id,
-      });
-      return baru;
-    }
   }
 }
 
@@ -192,7 +155,6 @@ export function dataOperator(q: Kueri, instansiId: number, loketId: number, kini
       dilayani: daftar(['dipanggil', 'dilayani']).length,
       selesai: repo.hitungSelesaiLoket(q, loket.id, tanggal),
     },
-    layananTujuan: repo.daftarLayananAktif(q, instansiId).map((l) => ({ id: l.id, nama: l.nama })),
   };
 }
 
@@ -206,12 +168,13 @@ export function eventAksi(q: Kueri, instansiId: number, a: Aksi, t: Tiket) {
       tiketId: t.id,
       layananId: t.layananId,
       kodeTampil: t.kodeTampil,
+      layanan: repo.cariLayanan(q, instansiId, t.layananId)?.nama ?? '',
+      loketId: l.id,
       loket: l.nama,
       nomorLoket: l.nomorTampil,
       jenis: a.aksi === 'ulang' ? 'ulang' : 'baru',
     };
     return { nama: 'tiket.dipanggil', data } as const;
   }
-  const nama: NamaEvent = a.aksi === 'transfer' ? 'antrian.diubah' : 'tiket.diperbarui';
-  return { nama, data: { tiketId: t.id, layananId: t.layananId } };
+  return { nama: 'tiket.diperbarui', data: { tiketId: t.id, layananId: t.layananId } } as const;
 }

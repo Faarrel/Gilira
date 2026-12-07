@@ -9,6 +9,8 @@ export const SEMUA_KLIP = [
   ...[...'abcdefghijklmnopqrstuvwxyz'].map((h) => `huruf-${h}`),
   ...[...'0123456789'].map((a) => `angka-${a}`),
 ];
+/** Chime played before every call. Optional: without it the call starts with the words. */
+export const KLIP_INTRO = `${DASAR_KLIP}/intro-antrian.wav`;
 const JEDA_DETIK = 0.05;
 const BATAS_UCAP_MS = 20_000;
 
@@ -43,7 +45,8 @@ export function antrianPutar() {
 }
 
 /**
- * Plays "nomor antrian A, nol, satu, dua, silakan menuju loket tiga" from local clips.
+ * Plays the intro chime, then "nomor antrian A, nol, satu, dua, silakan menuju loket tiga"
+ * from local clips.
  * Create it on page load (clips start loading), call `buka()` from a click, then `panggil`.
  */
 export function buatAudioCaller() {
@@ -51,20 +54,27 @@ export function buatAudioCaller() {
   const buffer = new Map<string, AudioBuffer>();
   const antri = antrianPutar();
   let terbuka = false;
+  let intro: AudioBuffer | undefined;
 
-  const muat = Promise.all(
-    SEMUA_KLIP.map(async (nama) => {
-      try {
-        const res = await fetch(`${DASAR_KLIP}/${nama}.mp3`);
-        if (!res.ok) return;
-        const b = await ctx.decodeAudioData(await res.arrayBuffer());
-        // Silent placeholders count as missing, so speechSynthesis speaks instead.
-        if (b.getChannelData(0).some((x) => x !== 0)) buffer.set(nama, b);
-      } catch {
-        // Unreadable clip: treated as missing.
-      }
+  /** Decoded clip, or undefined if missing, unreadable, or a silent placeholder. */
+  async function muatKlip(url: string) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const b = await ctx.decodeAudioData(await res.arrayBuffer());
+      if (b.getChannelData(0).some((x) => x !== 0)) return b;
+    } catch {
+      // Unreadable clip: treated as missing.
+    }
+  }
+
+  const muat = Promise.all([
+    muatKlip(KLIP_INTRO).then((b) => (intro = b)),
+    ...SEMUA_KLIP.map(async (nama) => {
+      const b = await muatKlip(`${DASAR_KLIP}/${nama}.mp3`);
+      if (b) buffer.set(nama, b);
     }),
-  ).then(() => {
+  ]).then(() => {
     const hilang = SEMUA_KLIP.filter((n) => !buffer.has(n));
     if (hilang.length) console.warn('Klip suara hilang atau senyap:', hilang.join(', '));
   });
@@ -114,8 +124,11 @@ export function buatAudioCaller() {
         await muat;
         const klip = urutanKlip(kode, loket);
         const daftar = klip.map((k) => buffer.get(k));
-        if (daftar.every((b) => b !== undefined)) await putarKlip(daftar);
-        else await ucapkan(ucapan(klip));
+        const awal = intro ? [intro] : [];
+        if (daftar.every((b) => b !== undefined)) return putarKlip([...awal, ...daftar]);
+        // Missing words: the chime still plays, then the browser voice reads the sentence.
+        await putarKlip(awal);
+        await ucapkan(ucapan(klip));
       });
     },
   };

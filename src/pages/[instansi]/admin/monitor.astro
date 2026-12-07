@@ -85,17 +85,6 @@ const namaLayanan = (ids: number[]) =>
           class="kolom"
         >{atur?.teksBerjalan}</textarea>
       </Isian>
-      <Isian label={tm.riwayat}>
-        <input
-          name="tampilkanRiwayat"
-          type="number"
-          min="0"
-          max="10"
-          required
-          value={atur?.tampilkanRiwayat ?? 5}
-          class="kolom"
-        />
-      </Isian>
       <Isian label={tm.media} bantu={tm.bantuMedia} lebar>
         <textarea
           name="media"

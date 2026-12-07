@@ -118,15 +118,6 @@ const diambil = new Intl.DateTimeFormat('id-ID', {
       </div>
     )}
 
-    <a
-      id="transfer"
-      href={v.transfer?.url}
-      hidden={!v.transfer}
-      class="umpan umpan-info font-semibold underline"
-    >
-      {v.transfer?.teks}
-    </a>
-
     <dl class="kartu grid grid-cols-2 divide-x divide-line text-center" aria-live="polite">
       <div class="p-4" data-menunggu hidden={!v.menunggu}>
         <dt class="text-xs text-ink-muted">{t.diDepan}</dt>
@@ -191,10 +182,6 @@ const diambil = new Intl.DateTimeFormat('id-ID', {
     el('loket').textContent = v.loket;
     el('loket').hidden = !v.loket;
     el('batal').hidden = !v.bisaBatal;
-    const transfer = el('transfer') as HTMLAnchorElement;
-    transfer.hidden = !v.transfer;
-    transfer.textContent = v.transfer?.teks ?? '';
-    if (v.transfer) transfer.href = v.transfer.url;
     for (const e of akar.querySelectorAll<HTMLElement>('[data-menunggu]')) e.hidden = !v.menunggu;
     if (v.dipanggil && statusLama !== 'dipanggil') navigator.vibrate?.([400, 150, 400]);
     statusLama = s.status;

@@ -92,7 +92,7 @@ describe('GET /api/stream', () => {
     expect(a.respons.headers.get('content-type')).toMatch(/text\/event-stream/);
     expect(a.respons.headers.get('x-accel-buffering')).toBe('no');
     const snapshot = await a.berikut();
-    expect(snapshot).toMatchObject({ event: 'snapshot', data: { panggilan: [], baru: null } });
+    expect(snapshot).toMatchObject({ event: 'snapshot', data: { terakhir: null, baru: null } });
 
     const inst = repo.cariInstansi(db, 'contoh')!;
     const tiket = ambilTiket(
@@ -114,8 +114,24 @@ describe('GET /api/stream', () => {
     expect(pesan).toMatchObject({
       event: 'tiket.dipanggil',
       data: {
-        baru: { kodeTampil: 'A001', loket: 'Loket 2', nomorLoket: 2, jenis: 'baru' },
-        panggilan: [{ kodeTampil: 'A001', loket: 'Loket 2' }],
+        baru: {
+          kodeTampil: 'A001',
+          layanan: 'Pendaftaran',
+          loketId: 2,
+          loket: 'Loket 2',
+          nomorLoket: 2,
+          jenis: 'baru',
+        },
+        terakhir: { kodeTampil: 'A001', loketId: 2, loket: 'Loket 2' },
+        // Every counter has its own card; only Loket 2 is handling a ticket.
+        loket: [
+          { id: 1, nama: 'Loket 1', tiket: null },
+          {
+            id: 2,
+            nama: 'Loket 2',
+            tiket: { kodeTampil: 'A001', status: 'dipanggil', layanan: 'Pendaftaran' },
+          },
+        ],
       },
     });
     expect(pesan!.id).toBeGreaterThan(snapshot!.id);

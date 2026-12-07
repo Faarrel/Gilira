@@ -13,6 +13,8 @@ export interface DataPanggilan {
   tiketId: number;
   layananId: number;
   kodeTampil: string;
+  layanan: string;
+  loketId: number;
   loket: string;
   nomorLoket: number;
   jenis: 'baru' | 'ulang';

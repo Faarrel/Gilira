@@ -34,7 +34,6 @@
     selesai: 'selesai',
     lewati: 'lewati',
     tahan: 'tahan',
-    transfer: 'transfer',
   };
   const kunciDari = (aksi: JenisAksi) =>
     Object.keys(PINTASAN)
@@ -47,7 +46,6 @@
   let putus = $state(false);
   let sibuk = $state(false);
   let kini = $state(Date.now());
-  let tujuan = $state('');
   let filter = $state<number | null>(null);
   let halaman = $state(0);
   let dialogBantuan: HTMLDialogElement;
@@ -56,8 +54,7 @@
   const bisa = (aksi: JenisAksi) => {
     if (sibuk || !data) return false;
     if (aksi === 'berikutnya' || aksi === 'panggil') return !aktif;
-    if (!aktif || !bolehDari(aksi, aktif.status)) return false;
-    return aksi !== 'transfer' || (tujuan !== '' && Number(tujuan) !== aktif.layananId);
+    return !!aktif && bolehDari(aksi, aktif.status);
   };
   const lama = $derived.by(() => {
     const sejak = aktif?.mulaiDilayaniPada ?? aktif?.dipanggilPada;
@@ -138,17 +135,11 @@
       const r = await kirim('/api/operator/aksi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          aksi,
-          loketId,
-          tiketId,
-          layananId: aksi === 'transfer' ? Number(tujuan) : undefined,
-        }),
+        body: JSON.stringify({ aksi, loketId, tiketId }),
       });
       const hasil = await r.json();
       if (hasil.data) data = hasil.data;
       if (!r.ok) pesan = hasil.pesan;
-      else if (aksi === 'transfer') tujuan = '';
       putus = false;
     } catch {
       pesan = t.gagal;
@@ -495,21 +486,6 @@
             {@render tombolAksi('ulang', false)}
             {@render tombolAksi('lewati', false)}
             {@render tombolAksi('tahan', false)}
-          </div>
-
-          <div class="space-y-2 border-t border-line pt-4">
-            <label class="block">
-              <span class="label">{t.transferKe}</span>
-              <select bind:value={tujuan} class="kolom" disabled={!aktif}>
-                <option value=""></option>
-                {#each data?.layananTujuan ?? [] as l (l.id)}
-                  <option value={String(l.id)} disabled={l.id === aktif?.layananId}>
-                    {l.nama}
-                  </option>
-                {/each}
-              </select>
-            </label>
-            {@render tombolAksi('transfer', false)}
           </div>
         </div>
       </section>

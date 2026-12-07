@@ -34,7 +34,6 @@ export const IKON = {
   lewati: '<path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/>',
   tahan:
     '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
-  transfer: '<path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/>',
   jam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   antrian:
     '<circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/><path d="M3 11h.01M21 11h.01"/>',

@@ -347,13 +347,6 @@ export const hitungSelesaiLoket = (q: Kueri, loketId: number, tanggal: string) =
 export const tambahPanggilan = (q: Kueri, data: typeof panggilan.$inferInsert) =>
   q.insert(panggilan).values(data).run();
 
-export const kodeTiket = (q: Kueri, id: number) =>
-  q
-    .select({ kode: tiket.kodePublik, kodeTampil: tiket.kodeTampil })
-    .from(tiket)
-    .where(eq(tiket.id, id))
-    .get() ?? null;
-
 // --- monitor
 
 export const cariPerangkatMonitor = (q: Kueri, token: string) =>
@@ -621,6 +614,7 @@ export function panggilanTerakhir(
       id: panggilan.id,
       kodeTampil: tiket.kodeTampil,
       layanan: layanan.nama,
+      loketId: loket.id,
       loket: loket.nama,
       nomorLoket: loket.nomorTampil,
     })

@@ -74,8 +74,6 @@ export function statusTiket(q: Kueri, kodePublik: string, idPengunjung?: string)
     sedangDipanggil: repo.kodeSedangDipanggil(q, t.layananId, t.tanggalAntrian),
     loket: diLoket ? (r.loket?.nama ?? null) : null,
     milikSaya: idPengunjung !== undefined && idPengunjung === t.idPengunjung,
-    /** The ticket this one was transferred to, if any. */
-    transferKe: t.transferKeId ? repo.kodeTiket(q, t.transferKeId) : null,
   };
 }
 

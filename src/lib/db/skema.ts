@@ -218,6 +218,7 @@ export const pengaturanMonitor = sqliteTable('pengaturan_monitor', {
   ...dasar(),
   instansiId: instansiId().unique(),
   teksBerjalan: text('teks_berjalan').notNull().default(''),
+  // Unused since the monitor dropped its call history. Kept to avoid a table rebuild.
   tampilkanRiwayat: integer('tampilkan_riwayat').notNull().default(5),
   tema: text('tema').notNull().default('gelap'),
   mediaSamping: text('media_samping', { mode: 'json' })

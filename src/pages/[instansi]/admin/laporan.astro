@@ -111,9 +111,12 @@ const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak)
             ))}
           </tbody>
         </table>
-        <p class="bantu border-t border-line px-5 py-3">
-          {t.dipindah}: {l.dipindah}
-        </p>
+        {/* Transfer was removed; older transferred tickets still show up here. */}
+        {l.dipindah > 0 && (
+          <p class="bantu border-t border-line px-5 py-3">
+            {t.dipindah}: {l.dipindah}
+          </p>
+        )}
       </Kartu>
 
       <Kartu judul={t.perJam}>

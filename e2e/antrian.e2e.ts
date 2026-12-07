@@ -34,7 +34,9 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await monitor.goto(`/contoh/monitor/${E2E.tokenMonitor}`);
   await monitor.getByRole('button', { name: 'Mulai' }).click();
   await expect(monitor.locator('#kode')).toHaveText('–');
-  await expect(monitor.locator('#menunggu')).toContainText('Pendaftaran1');
+  // One card per counter, idle for now.
+  await expect(monitor.locator('#daftar-loket li')).toHaveCount(2);
+  await expect(monitor.locator('#daftar-loket li').first()).toContainText('Siap melayani');
   // The production CSP lets the service worker that caches the call clips register.
   await expect
     .poll(() =>
@@ -55,6 +57,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await operator.keyboard.press('n');
   await expect(monitor.locator('#kode')).toHaveText('A001', REALTIME);
   await expect(monitor.locator('#loket')).toHaveText('Loket 1', REALTIME);
+  await expect(monitor.locator('#daftar-loket li').first()).toContainText('A001', REALTIME);
   await expect(pengunjung.locator('#status')).toHaveText('Dipanggil', REALTIME);
   await expect(pengunjung.locator('#loket')).toHaveText('Silakan menuju Loket 1', REALTIME);
   await expect(pengunjung).toHaveTitle(/^Dipanggil! A001/, REALTIME);

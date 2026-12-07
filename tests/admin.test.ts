@@ -323,7 +323,6 @@ describe('monitor', () => {
     await jalankan({
       aksi: 'tampilan.simpan',
       teksBerjalan: 'Halo',
-      tampilkanRiwayat: '3',
       media: 'https://contoh.id/a.jpg\n\n/media/b.mp4\n',
     });
     const token = repo.semuaPerangkatMonitor(db, 1)[0]!.token;
@@ -334,6 +333,23 @@ describe('monitor', () => {
         { jenis: 'video', url: '/media/b.mp4' },
       ],
     });
+  });
+
+  it('kartu loket: hanya loket aktif yang melayani layanan yang ditampilkan', async () => {
+    await jalankan({
+      aksi: 'loket.simpan',
+      id: 1,
+      nama: 'Loket 1',
+      nomorTampil: '1',
+      aktif: 'on',
+      layananIds: ['1'],
+    });
+    await jalankan({ aksi: 'loket.simpan', nama: 'Loket 3', nomorTampil: '3', layananIds: ['2'] }); // inactive
+    const { id } = await jalankan({ aksi: 'monitor.simpan', nama: 'TV B', layananIds: ['2'] });
+    const tv = repo.semuaPerangkatMonitor(db, 1).find((p) => p.id === id)!;
+    expect(keadaanMonitor(db, tv.token)!.loket.map((k) => k.nama)).toEqual(['Loket 2']);
+    const semua = repo.semuaPerangkatMonitor(db, 1)[0]!.token; // shows every layanan
+    expect(keadaanMonitor(db, semua)!.loket.map((k) => k.nama)).toEqual(['Loket 1', 'Loket 2']);
   });
 });
 

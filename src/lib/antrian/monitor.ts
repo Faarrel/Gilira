@@ -19,6 +19,8 @@ export function keadaanMonitor(q: Kueri, token: string, event?: EventBus, kini =
   const tampil = (layananId: number) => !pilihan || pilihan.includes(layananId);
 
   const panggil = event?.nama === 'tiket.dipanggil' ? (event.data as DataPanggilan) : undefined;
+  const namaLayanan = new Map(repo.semuaLayanan(q, inst.id).map((l) => [l.id, l.nama]));
+  const relasi = repo.semuaRelasiLoket(q, inst.id);
 
   return {
     instansi: {
@@ -29,18 +31,27 @@ export function keadaanMonitor(q: Kueri, token: string, event?: EventBus, kini =
     teksBerjalan: atur?.teksBerjalan ?? '',
     tema: atur?.tema ?? 'gelap',
     media: atur?.mediaSamping ?? [],
-    // [0] is the number on screen now; the rest is the history.
-    panggilan: repo.panggilanTerakhir(
-      q,
-      inst.id,
-      tanggal,
-      pilihan,
-      (atur?.tampilkanRiwayat ?? 5) + 1,
-    ),
-    menunggu: repo
-      .daftarLayananAktif(q, inst.id)
-      .filter((l) => tampil(l.id))
-      .map((l) => ({ id: l.id, nama: l.nama, jumlah: repo.hitungMenunggu(q, l.id, tanggal) })),
+    /** The latest call: the big card when no announcement is running. */
+    terakhir: repo.panggilanTerakhir(q, inst.id, tanggal, pilihan, 1)[0] ?? null,
+    /** Every active loket serving a shown layanan, with the ticket it is handling now. */
+    loket: repo
+      .daftarLoketAktif(q, inst.id)
+      .filter((k) => !pilihan || relasi.some((r) => r.loketId === k.id && tampil(r.layananId)))
+      .map((k) => {
+        const t = repo.tiketDiLoket(q, k.id, tanggal);
+        return {
+          id: k.id,
+          nama: k.nama,
+          tiket:
+            t && tampil(t.layananId)
+              ? {
+                  kodeTampil: t.kodeTampil,
+                  status: t.status as 'dipanggil' | 'dilayani',
+                  layanan: namaLayanan.get(t.layananId) ?? '',
+                }
+              : null,
+        };
+      }),
     baru: panggil && tampil(panggil.layananId) ? panggil : null,
   };
 }

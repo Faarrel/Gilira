@@ -6,11 +6,11 @@ import { Worker } from 'node:worker_threads';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ambilTiket } from '../src/lib/antrian/ambil.ts';
 import { Ditolak } from '../src/lib/antrian/galat.ts';
-import { statusTiket } from '../src/lib/antrian/info.ts';
 import {
   BOLEH_DARI,
   dataOperator,
   jalankanAksi,
+  skemaAksi,
   type Aksi,
   type JenisAksi,
 } from '../src/lib/antrian/operator.ts';
@@ -174,30 +174,12 @@ describe('aksi pada tiket aktif', () => {
     );
   });
 
-  it('transfer membuat nomor baru di layanan tujuan dan menautkan tiket lama', () => {
-    db.update(s.instansi).set({ prioritasAktif: true }).run();
-    ambil({ layananId: 2 }); // B001 already taken today
-    const a = ambil({ prioritas: true });
+  it('transfer tidak lagi tersedia', () => {
+    const a = ambil();
     aksi({ aksi: 'berikutnya' });
-    expect(ditolak(() => aksi({ aksi: 'transfer', tiketId: a.id, layananId: 1 })).status).toBe(409);
-    const baru = aksi({ aksi: 'transfer', tiketId: a.id, layananId: 2 });
-    expect(baru).toMatchObject({
-      kodeTampil: 'B002',
-      status: 'menunggu',
-      prioritas: 1,
-      idPengunjung: a.idPengunjung,
-    });
-    expect(tiket(a.id)).toMatchObject({
-      status: 'selesai',
-      catatan: 'Transfer ke B002',
-      transferKeId: baru.id,
-    });
-    expect(statusTiket(db, a.kodePublik)!.transferKe).toEqual({
-      kode: baru.kodePublik,
-      kodeTampil: 'B002',
-    });
-    // Priority keeps its place: the transferred ticket is next at a counter serving B.
-    expect(aksi({ aksi: 'berikutnya' }).id).toBe(baru.id);
+    expect(
+      skemaAksi.safeParse({ aksi: 'transfer', loketId: 1, tiketId: a.id, layananId: 2 }).success,
+    ).toBe(false);
   });
 
   it('panggil nomor tertentu untuk tiket ditahan, dilewati, atau menunggu hari ini', () => {
@@ -217,15 +199,7 @@ describe('aksi pada tiket aktif', () => {
 });
 
 describe('transisi status', () => {
-  const AKSI_TIKET = [
-    'panggil',
-    'ulang',
-    'mulai',
-    'selesai',
-    'lewati',
-    'tahan',
-    'transfer',
-  ] as const;
+  const AKSI_TIKET = ['panggil', 'ulang', 'mulai', 'selesai', 'lewati', 'tahan'] as const;
 
   for (const jenis of AKSI_TIKET) {
     for (const status of s.STATUS_TIKET) {
@@ -236,11 +210,7 @@ describe('transisi status', () => {
         const diLoket = status !== 'menunggu' && jenis !== 'panggil';
         set(t.id, { status, loketId: diLoket ? 1 : null });
         const jalankan = () =>
-          aksi(
-            jenis === 'transfer'
-              ? { aksi: jenis, tiketId: t.id, layananId: 2 }
-              : { aksi: jenis as Exclude<JenisAksi, 'berikutnya' | 'transfer'>, tiketId: t.id },
-          );
+          aksi({ aksi: jenis as Exclude<JenisAksi, 'berikutnya'>, tiketId: t.id });
         if (boleh) {
           expect(jalankan).not.toThrow();
         } else {

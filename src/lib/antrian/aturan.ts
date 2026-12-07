@@ -9,7 +9,6 @@ export const JENIS_AKSI = [
   'selesai',
   'lewati',
   'tahan',
-  'transfer',
 ] as const;
 export type JenisAksi = (typeof JENIS_AKSI)[number];
 
@@ -22,7 +21,6 @@ export const BOLEH_DARI = {
   selesai: ['dilayani'],
   lewati: ['dipanggil'],
   tahan: ['dipanggil', 'dilayani'],
-  transfer: ['dipanggil', 'dilayani'],
 } as const satisfies Record<JenisAksi, readonly StatusTiket[]>;
 
 export const bolehDari = (aksi: JenisAksi, status: StatusTiket) =>

@@ -16,11 +16,5 @@ export function tampilanTiket(s: StatusTiketPublik) {
     loket: s.loket ? t.menujuLoket(s.loket) : '',
     dipanggil,
     bisaBatal: s.status === 'menunggu' && s.milikSaya,
-    transfer: s.transferKe
-      ? {
-          teks: t.dipindah(s.transferKe.kodeTampil),
-          url: `/${s.instansi}/tiket/${s.transferKe.kode}`,
-        }
-      : null,
   };
 }

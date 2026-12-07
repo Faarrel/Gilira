@@ -8,15 +8,16 @@ Nomor tiket dan nomor loket dibaca angka demi angka. Loket 10 dibaca "satu, nol"
 
 ## File yang dibutuhkan
 
-Semua file berformat MP3 dan memakai nama persis seperti di bawah (huruf kecil).
+Klip kata berformat MP3, bunyi pembuka berformat WAV. Semua memakai nama persis seperti di bawah (huruf kecil).
 
-| File                               | Diucapkan               |
-| ---------------------------------- | ----------------------- |
-| `nomor-antrian.mp3`                | "Nomor antrian"         |
-| `silakan-menuju.mp3`               | "silakan menuju"        |
-| `loket.mp3`                        | "loket"                 |
-| `huruf-a.mp3` sampai `huruf-z.mp3` | "A" sampai "Z"          |
-| `angka-0.mp3` sampai `angka-9.mp3` | "nol" sampai "sembilan" |
+| File                               | Diucapkan                |
+| ---------------------------------- | ------------------------ |
+| `intro-antrian.wav`                | bunyi pembuka (opsional) |
+| `nomor-antrian.mp3`                | "Nomor antrian"          |
+| `silakan-menuju.mp3`               | "silakan menuju"         |
+| `loket.mp3`                        | "loket"                  |
+| `huruf-a.mp3` sampai `huruf-z.mp3` | "A" sampai "Z"           |
+| `angka-0.mp3` sampai `angka-9.mp3` | "nol" sampai "sembilan"  |
 
 Huruf yang tidak dipakai sebagai awalan layanan boleh tidak direkam.
 
