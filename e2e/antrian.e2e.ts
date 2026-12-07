@@ -77,8 +77,12 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(admin).toHaveURL(/\/admin$/); // sent back to their own area
 
   await admin.goto('/admin/monitors');
-  await admin.getByLabel('Teks berjalan').fill('Pengumuman dari admin');
-  await admin.getByRole('button', { name: 'Simpan' }).click();
+  const teksBerjalan = admin.getByLabel('Teks berjalan');
+  await teksBerjalan.fill('Pengumuman dari admin');
+  await admin
+    .locator('form[data-aksi="tampilan.simpan"]')
+    .getByRole('button', { name: 'Simpan' })
+    .click();
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
   await expect(monitor.locator('#berjalan')).toHaveText('Pengumuman dari admin', REALTIME);
 
