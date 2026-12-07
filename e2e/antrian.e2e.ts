@@ -24,6 +24,14 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await monitor.getByRole('button', { name: 'Mulai' }).click();
   await expect(monitor.locator('#kode')).toHaveText('–');
   await expect(monitor.locator('#menunggu')).toContainText('Pendaftaran1');
+  // The production CSP lets the service worker that caches the call clips register.
+  await expect
+    .poll(() =>
+      monitor.evaluate(
+        async () => !!(await navigator.serviceWorker.getRegistration(location.pathname))?.active,
+      ),
+    )
+    .toBe(true);
 
   // Operator logs in and picks a counter.
   const operator = await halamanBaru(browser);

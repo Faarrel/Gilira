@@ -76,7 +76,20 @@
 - Data e2e tidak punya jam operasional, jadi tes bisa dijalankan kapan saja. Token monitor dan akun admin-nya adalah nilai uji tetap di `e2e/konstanta.ts`, dan hanya berlaku di database sekali pakai itu.
 - File tes berakhiran `.e2e.ts` agar tidak ikut dijalankan Vitest.
 - Pembaruan real-time diperiksa dengan batas waktu 3 detik, jauh di bawah polling cadangan 10 detik. Jadi tes hanya lulus bila pembaruan datang lewat SSE. Hal ini sudah dibuktikan: dengan pengumuman event dimatikan, tes gagal.
-- Hanya Chromium yang dipasang. Setelah diekstrak, ukurannya sekitar 744 MB di `%LOCALAPPDATA%ms-playwright`, di luar folder proyek.
+- Hanya Chromium yang dipasang. Setelah diekstrak, ukurannya sekitar 744 MB di `%LOCALAPPDATA%\ms-playwright`, di luar folder proyek.
+
+## Tahap 5
+
+- Klip memakai satu format, MP3, karena semua browser bisa mendekodenya. Nama file ada di `public/audio/id/README.md`.
+- `src/lib/audio/audio-caller.ts` memuat ke-39 klip saat halaman monitor dibuka (AudioContext boleh mendekode sebelum diizinkan bersuara). Tombol "Mulai" membuka izin suara. Panggilan yang datang sebelum tombol ditekan tidak dibacakan.
+- Klip dirangkai dengan jeda 50 ms dan dijadwalkan di jam AudioContext. Satu panggilan dianggap selesai lewat timer sepanjang durasi rangkaian, bukan `onended`, supaya antrian putar tidak macet bila konteks audio tertahan.
+- Panggilan masuk antrian putar berupa rantai promise. Panggilan yang gagal dicatat di konsol dan tidak menghentikan panggilan berikutnya.
+- Nomor loket yang dibacakan adalah `nomor_tampil`, angka demi angka.
+- Klip senyap dianggap sama dengan klip yang hilang. Placeholder senyap tetap disediakan supaya tidak ada 404, tetapi selama klip asli belum ada, monitor membacakan kalimat dengan `speechSynthesis` bahasa Indonesia. Jika tidak ada suara bahasa Indonesia, panggilan hanya tampil di layar dan peringatan dicatat di konsol. Teks cadangannya ada di `teks.suara`.
+- Placeholder dibuat satu kali dari frame MP3 kosong (32 kbps, mono, 0,26 detik). Tidak ada skrip pembuatnya karena file ini akan diganti rekaman asli.
+- `public/sw.js` hanya menangani `/audio/id/`. Saat dipasang, ia menyimpan semua klip ke cache. Setelah itu ia menyajikan klip dari cache sambil memperbarui cache di latar, jadi rekaman baru terpakai pada muatan berikutnya. Cakupannya hanya folder monitor instansi (`/[instansi]/monitor/`).
+- CSP tidak perlu diubah, karena `script-src` buatan Astro sudah memuat `'self'`. Tes e2e memastikan service worker aktif di build produksi.
+- Batas manfaat service worker: setelah dimuat, klip sudah tersimpan di memori, dan panggilan baru tetap butuh sambungan ke server. Cache berguna saat monitor dimuat ulang di jaringan yang lambat atau tidak stabil: klip langsung tersedia tanpa diunduh ulang.
 
 ## Dependency
 

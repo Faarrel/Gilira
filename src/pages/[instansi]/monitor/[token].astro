@@ -92,7 +92,13 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
 
 <script>
   import type { KeadaanMonitor } from '../../../lib/antrian/monitor.ts';
+  import { buatAudioCaller } from '../../../lib/audio/audio-caller.ts';
   import { sambungAliran } from '../../../lib/sse-klien.ts';
+
+  const suara = buatAudioCaller(); // starts loading the clips now
+  navigator.serviceWorker
+    ?.register('/sw.js', { scope: location.pathname.replace(/[^/]*$/, '') })
+    .catch((e) => console.warn('Service worker gagal didaftarkan', e));
 
   const akar = document.querySelector<HTMLElement>('#monitor')!;
   const el = (id: string) => document.getElementById(id)!;
@@ -193,12 +199,16 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
     (_nama, data) => {
       const k = data as KeadaanMonitor;
       render(k);
-      if (k.baru) kedipkan();
+      if (k.baru) {
+        kedipkan();
+        void suara.panggil({ kode: k.baru.kodeTampil, loket: k.baru.nomorLoket });
+      }
     },
     (terhubung) => (el('offline').hidden = terhubung),
   );
 
   el('mulai').addEventListener('click', () => {
+    void suara.buka();
     el('tirai').remove();
     document.documentElement.requestFullscreen?.().catch(() => {});
   });

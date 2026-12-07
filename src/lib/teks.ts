@@ -65,6 +65,13 @@ export const teks = {
     mulai: 'Mulai',
     petunjukMulai: 'Tekan untuk mengaktifkan suara dan layar penuh.',
   },
+  // Spoken by speechSynthesis when a recorded clip is missing.
+  suara: {
+    'nomor-antrian': 'nomor antrian',
+    'silakan-menuju': 'silakan menuju',
+    loket: 'loket',
+    angka: ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'],
+  },
   status: {
     menunggu: 'Menunggu',
     dipanggil: 'Dipanggil',
