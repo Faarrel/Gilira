@@ -9,6 +9,12 @@ export const teks = {
     gagal: 'Gagal masuk. Coba lagi.',
   },
   keluar: 'Keluar',
+  profil: {
+    menu: 'Menu akun',
+    judulKeluar: 'Keluar dari akun?',
+    isiKeluar: 'Anda perlu masuk lagi dengan username dan password untuk membuka halaman ini.',
+    batal: 'Batal',
+  },
   tidakDitemukan: {
     judul: 'Halaman tidak ditemukan',
     isi: 'Alamat yang Anda buka tidak ada atau sudah tidak berlaku. Periksa lagi alamatnya, atau pindai ulang QR di lokasi.',
@@ -307,13 +313,14 @@ export const teks = {
       lokasiAktif: 'Hanya bisa ambil nomor di lokasi',
       bantuLokasi:
         'Pengunjung harus mengizinkan akses lokasi dan berada di dalam radius. Butuh HTTPS. Kiosk yang IP-nya ada di IP_KIOSK tidak diperiksa.',
-      lat: 'Lintang (latitude)',
-      lng: 'Bujur (longitude)',
+      titik: 'Titik lokasi',
+      petunjukPeta: 'Klik peta di tempat pendaftaran untuk memindahkan titik.',
+      belumAdaTitik:
+        'Belum ada titik. Klik peta di tempat pendaftaran, atau pakai lokasi perangkat ini.',
       radius: 'Radius (meter)',
       bantuRadius: 'Minimal 50 m, karena GPS di dalam gedung bisa meleset puluhan meter.',
       pakaiLokasi: 'Pakai lokasi perangkat ini',
       lokasiGagal: 'Lokasi perangkat ini tidak bisa dibaca. Izinkan akses lokasi lalu coba lagi.',
-      lihatPeta: 'Lihat titik di peta',
     },
     qr: {
       judul: 'Alamat & QR',
@@ -376,7 +383,7 @@ export const teks = {
       jam: 'Jam harus berformat JJ:MM.',
       bukaTutup: 'Jam buka harus lebih awal dari jam tutup.',
       zona: 'Zona waktu tidak dikenal.',
-      titikLokasi: 'Isi titik lokasi (lintang dan bujur) sebelum menyalakan batas lokasi.',
+      titikLokasi: 'Tandai titik lokasi di peta sebelum menyalakan batas lokasi.',
     },
   },
   laporan: {

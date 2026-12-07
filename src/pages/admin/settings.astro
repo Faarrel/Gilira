@@ -3,6 +3,7 @@ import Admin from '../../components/Admin.astro';
 import Ikon from '../../components/Ikon.astro';
 import Isian from '../../components/Isian.astro';
 import Kartu from '../../components/Kartu.astro';
+import 'leaflet/dist/leaflet.css';
 import { db } from '../../lib/db/app.ts';
 import * as repo from '../../lib/db/repo.ts';
 import { teks } from '../../lib/teks.ts';
@@ -137,29 +138,25 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
           {tp.lokasiAktif}
         </label>
         <p class="bantu">{tp.bantuLokasi}</p>
-        <div class="grid gap-4 sm:grid-cols-3">
-          <Isian label={tp.lat}>
-            <input
-              name="lat"
-              type="number"
-              step="any"
-              min="-90"
-              max="90"
-              value={instansi.lokasiLat ?? ''}
-              class="kolom"
-            />
-          </Isian>
-          <Isian label={tp.lng}>
-            <input
-              name="lng"
-              type="number"
-              step="any"
-              min="-180"
-              max="180"
-              value={instansi.lokasiLng ?? ''}
-              class="kolom"
-            />
-          </Isian>
+        <div>
+          <p class="label">{tp.titik}</p>
+          <!-- isolate: Leaflet's own z-indexes stay inside the map, under menus and tooltips. -->
+          <div
+            id="peta"
+            class="isolate h-80 w-full overflow-hidden rounded-lg border border-line-strong sm:h-96"
+            role="application"
+            aria-label={tp.petunjukPeta}
+          ></div>
+          <p
+            data-keterangan
+            class="bantu"
+            data-kosong={tp.belumAdaTitik}
+            data-petunjuk={tp.petunjukPeta}
+          ></p>
+        </div>
+        <input type="hidden" name="lat" value={instansi.lokasiLat ?? ''} />
+        <input type="hidden" name="lng" value={instansi.lokasiLng ?? ''} />
+        <div class="flex flex-wrap items-end gap-3">
           <Isian label={tp.radius} bantu={tp.bantuRadius}>
             <input
               name="radiusMeter"
@@ -168,18 +165,13 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
               min="50"
               max="5000"
               value={instansi.radiusMeter}
-              class="kolom"
+              class="kolom w-40"
             />
           </Isian>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="button" data-pakai-lokasi class="tombol tombol-sekunder">
+          <button type="button" data-pakai-lokasi class="tombol tombol-sekunder mb-6">
             <Ikon nama="lokasi" />
             {tp.pakaiLokasi}
           </button>
-          <a data-peta target="_blank" rel="noopener noreferrer" class="text-primary-700 underline">
-            {tp.lihatPeta}
-          </a>
         </div>
       </div>
     </Kartu>
@@ -191,6 +183,8 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
 </Admin>
 
 <script>
+  import L from 'leaflet';
+
   // The picked image is scaled down and turned into WebP here, so only a small file is sent.
   const MAKS_BYTE = 2 * 1024 * 1024;
   const SISI_MAKS = 512;
@@ -234,31 +228,63 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
     }
   });
 
-  // Location limit: fill the point from this device and link to a map to check it.
+  // Location limit: the admin clicks the map to set the point; the circle shows the radius.
   const lokasi = document.querySelector<HTMLFormElement>('#lokasi')!;
   const lat = lokasi.querySelector<HTMLInputElement>('[name="lat"]')!;
   const lng = lokasi.querySelector<HTMLInputElement>('[name="lng"]')!;
-  const peta = lokasi.querySelector<HTMLAnchorElement>('[data-peta]')!;
-  const perbaruiPeta = () => {
-    peta.hidden = !lat.value || !lng.value;
-    peta.href = `https://www.openstreetmap.org/?mlat=${lat.value}&mlon=${lng.value}#map=18/${lat.value}/${lng.value}`;
-  };
-  perbaruiPeta();
-  lat.addEventListener('input', perbaruiPeta);
-  lng.addEventListener('input', perbaruiPeta);
+  const radius = lokasi.querySelector<HTMLInputElement>('[name="radiusMeter"]')!;
+  const keterangan = lokasi.querySelector<HTMLElement>('[data-keterangan]')!;
+  const pesanLokasi = lokasi.querySelector<HTMLElement>('[data-pesan]')!;
+  const WARNA = getComputedStyle(document.documentElement).getPropertyValue('--primary-600');
+
+  const awal = lat.value && lng.value ? L.latLng(Number(lat.value), Number(lng.value)) : null;
+  // No point yet: the whole of Indonesia.
+  const peta = L.map(lokasi.querySelector<HTMLElement>('#peta')!).setView(
+    awal ?? [-2.5, 118],
+    awal ? 17 : 5,
+  );
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    // The OSM tile policy needs a Referer; the site's same-origin policy would send none.
+    referrerPolicy: 'strict-origin-when-cross-origin',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(peta);
+  const lingkaran = L.circle([0, 0], { radius: 1, color: WARNA, weight: 2, fillOpacity: 0.15 });
+  const penanda = L.circleMarker([0, 0], {
+    radius: 8,
+    color: '#fff',
+    weight: 3,
+    fillColor: WARNA,
+    fillOpacity: 1,
+  });
+
+  function tandai(titik: L.LatLng | null, geser = false) {
+    keterangan.textContent = titik
+      ? `${titik.lat.toFixed(6)}, ${titik.lng.toFixed(6)} · ${keterangan.dataset.petunjuk}`
+      : keterangan.dataset.kosong!;
+    if (!titik) return;
+    lat.value = titik.lat.toFixed(6);
+    lng.value = titik.lng.toFixed(6);
+    penanda.setLatLng(titik).addTo(peta);
+    lingkaran
+      .setLatLng(titik)
+      .setRadius(Number(radius.value) || 0)
+      .addTo(peta);
+    if (geser) peta.setView(titik, 17);
+  }
+  tandai(awal);
+  // From far away the radius is too small to see: zoom in on the first rough click.
+  peta.on('click', (e) => tandai(e.latlng, peta.getZoom() < 15));
+  radius.addEventListener('input', () => lingkaran.setRadius(Number(radius.value) || 0));
+
   lokasi.querySelector('[data-pakai-lokasi]')!.addEventListener('click', () => {
-    const pesanLokasi = lokasi.querySelector<HTMLElement>('[data-pesan]')!;
     pesanLokasi.textContent = '';
     if (!navigator.geolocation) {
       pesanLokasi.textContent = lokasi.dataset.gagal!;
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        lat.value = coords.latitude.toFixed(6);
-        lng.value = coords.longitude.toFixed(6);
-        perbaruiPeta();
-      },
+      ({ coords }) => tandai(L.latLng(coords.latitude, coords.longitude), true),
       () => (pesanLokasi.textContent = lokasi.dataset.gagal!),
       { enableHighAccuracy: true, timeout: 15_000 },
     );

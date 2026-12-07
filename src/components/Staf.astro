@@ -6,7 +6,7 @@ import type { NamaIkon } from '../lib/ikon.ts';
 import { teks } from '../lib/teks.ts';
 import Dasar from './Dasar.astro';
 import Ikon from './Ikon.astro';
-import Keluar from './Keluar.astro';
+import Profil from './Profil.astro';
 
 interface Props {
   judul: string;
@@ -56,9 +56,6 @@ const kini = Astro.url.pathname.replace(/\/$/, '');
           <Ikon nama={ikon} class="size-6" />
         </a>
       ))}
-      <div class="mt-auto">
-        <Keluar />
-      </div>
     </nav>
 
     <div class="flex min-w-0 grow flex-col">
@@ -66,17 +63,7 @@ const kini = Astro.url.pathname.replace(/\/$/, '');
         <h1 class="truncate text-lg font-semibold sm:text-xl">{judul}</h1>
         <div class="flex items-center gap-3">
           <slot name="kanan" />
-          <div class="hidden text-right leading-tight sm:block">
-            <p class="font-medium">{pengguna.nama}</p>
-            <p class="text-xs text-ink-muted">{t.pengguna.namaPeran[pengguna.peran]}</p>
-          </div>
-          <span
-            aria-hidden="true"
-            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 font-semibold text-primary-700"
-            title={pengguna.nama}
-          >
-            {pengguna.nama.slice(0, 1).toUpperCase()}
-          </span>
+          <Profil nama={pengguna.nama} peran={t.pengguna.namaPeran[pengguna.peran]} />
         </div>
       </header>
       <main class="mx-auto w-full max-w-[1440px] grow p-4 sm:p-6 print:p-0">

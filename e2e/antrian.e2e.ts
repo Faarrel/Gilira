@@ -101,6 +101,18 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
     REALTIME,
   );
 
+  // Logging out sits in the account menu and asks first.
+  await admin.goto('/admin'); // closes the save confirmation still on screen
+  await admin.getByLabel('Menu akun').click();
+  await admin.getByRole('button', { name: 'Keluar' }).click();
+  await expect(admin.getByRole('heading', { name: 'Keluar dari akun?' })).toBeVisible();
+  await admin.getByRole('button', { name: 'Batal' }).click();
+  await expect(admin).toHaveURL(/\/admin$/);
+  await admin.getByLabel('Menu akun').click();
+  await admin.getByRole('button', { name: 'Keluar' }).first().click();
+  await admin.getByRole('dialog').getByRole('button', { name: 'Keluar' }).click();
+  await expect(admin).toHaveURL(/\/login$/);
+
   // Unknown addresses get the styled 404 page, not a bare error.
   const tidakAda = await pengunjung.goto('/alamat-yang-tidak-ada');
   expect(tidakAda?.status()).toBe(404);

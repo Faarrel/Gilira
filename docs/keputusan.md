@@ -258,6 +258,9 @@
   - IP di `IP_KIOSK` dibebaskan: kiosk ada di lokasi dan sering tidak punya GPS. Penanda `kiosk` dari browser tidak membebaskan, karena bisa dipalsukan.
   - Batasan: lokasi dikirim oleh browser, jadi orang yang sengaja memalsukan GPS tetap bisa lolos. Fitur ini mencegah pendaftaran iseng dari jauh, bukan penipuan. Geolocation hanya berjalan di HTTPS (atau localhost).
   - Halaman layanan yang terbuka memuat ulang sendiri saat fitur dinyalakan atau dimatikan (aliran `jenis=daftar` kini juga mengirim `lokasi`).
+  - Admin menandai titik dengan mengklik peta (Leaflet dengan ubin OpenStreetMap), bukan mengetik lintang dan bujur. Lingkaran radius tampil di peta, dan klik pertama dari jauh langsung memperbesar ke titik itu. Ubin peta hanya dimuat di halaman Pengaturan admin, tidak pernah di halaman pengunjung.
+  - Ubin OSM meminta header Referer, sedangkan situs memakai `Referrer-Policy: same-origin`. Karena itu lapisan peta memakai `referrerPolicy: 'strict-origin-when-cross-origin'`, yang hanya mengirim asal situs. Untuk lalu lintas besar, kebijakan OSM menyarankan penyedia ubin sendiri. Satu halaman admin jauh di bawah batas itu.
+- Tombol keluar pindah dari bawah sidebar ke menu profil di kanan atas (`Profil.astro`, berbasis `<details>`). Keluar selalu meminta konfirmasi lewat dialog, supaya satu klik yang tidak sengaja tidak mengakhiri sesi petugas.
 
 ## Dependency
 
@@ -274,6 +277,7 @@
 | `@node-rs/argon2`                                                                          | Hash password staf.                                                      |
 | `uqr`                                                                                      | Membuat QR sebagai SVG di server, tanpa dependency lain.                 |
 | `pdf-lib`                                                                                  | Membuat file PDF laporan di server tanpa browser atau dependency native. |
+| `leaflet`, `@types/leaflet`                                                                | Peta untuk menandai titik batas lokasi, tanpa kunci API atau biaya.      |
 | `vitest`                                                                                   | Tes unit dan integrasi.                                                  |
 | `@playwright/test`                                                                         | Tes end-to-end lintas halaman di browser sungguhan.                      |
 | `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-astro`, `eslint-plugin-svelte` | Lint untuk TS, Astro, dan Svelte.                                        |

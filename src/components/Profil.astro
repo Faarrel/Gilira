@@ -1,0 +1,88 @@
+---
+// Account menu at the top right of staff pages: who is signed in, and log out (after a
+// confirmation, so a stray click does not end a shift).
+import { teks } from '../lib/teks.ts';
+import Ikon from './Ikon.astro';
+
+interface Props {
+  nama: string;
+  peran: string;
+}
+const { nama, peran } = Astro.props;
+const t = teks.profil;
+---
+
+<details id="profil" class="relative">
+  <summary
+    aria-label={t.menu}
+    class="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg px-2 py-1 hover:bg-bg [&::-webkit-details-marker]:hidden"
+  >
+    <span class="hidden text-right leading-tight sm:block">
+      <span class="block font-semibold">{nama}</span>
+      <span class="block text-xs text-ink-muted">{peran}</span>
+    </span>
+    <span
+      aria-hidden="true"
+      class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 font-semibold text-primary-700"
+    >
+      {nama.slice(0, 1).toUpperCase()}
+    </span>
+    <Ikon nama="bawah" class="size-4 text-ink-muted" />
+  </summary>
+  <div class="kartu absolute right-0 z-20 mt-2 w-64 p-2 shadow-modal">
+    <div class="border-b border-line px-3 pt-1 pb-3">
+      <p class="font-semibold">{nama}</p>
+      <p class="text-sm text-ink-muted">{peran}</p>
+    </div>
+    <button
+      type="button"
+      data-keluar
+      class="tombol tombol-hantu mt-2 w-full justify-start text-danger"
+    >
+      <Ikon nama="keluar" />
+      {teks.keluar}
+    </button>
+  </div>
+</details>
+
+<dialog id="dialog-keluar" class="modal max-w-sm" aria-labelledby="judul-keluar">
+  <div class="modal-isi space-y-2">
+    <h2 id="judul-keluar" class="text-lg font-semibold">
+      {t.judulKeluar}
+    </h2>
+    <p class="text-ink-muted">{t.isiKeluar}</p>
+  </div>
+  <div class="modal-kaki">
+    <button type="button" data-batal class="tombol tombol-sekunder">
+      {t.batal}
+    </button>
+    <button type="button" data-ya class="tombol tombol-bahaya">
+      <Ikon nama="keluar" />
+      {teks.keluar}
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const profil = document.querySelector<HTMLDetailsElement>('#profil')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#dialog-keluar')!;
+
+  // A click elsewhere or Escape closes the menu.
+  document.addEventListener('click', (e) => {
+    if (!profil.contains(e.target as Node)) profil.open = false;
+  });
+  profil.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') profil.open = false;
+  });
+
+  profil.querySelector('[data-keluar]')!.addEventListener('click', () => {
+    profil.open = false;
+    dialog.showModal();
+  });
+  dialog.querySelector('[data-batal]')!.addEventListener('click', () => dialog.close());
+  dialog.querySelector<HTMLButtonElement>('[data-ya]')!.addEventListener('click', async (e) => {
+    (e.currentTarget as HTMLButtonElement).disabled = true;
+    await fetch('/api/auth/keluar', { method: 'POST' }).catch(() => {});
+    location.assign('/login');
+  });
+</script>

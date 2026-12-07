@@ -339,7 +339,7 @@ describe('pengguna', () => {
   it('batas lokasi butuh titik, radius minimal 50 m', async () => {
     const atur = (data: object) => skemaAdmin.safeParse({ aksi: 'lokasi.simpan', ...data });
     expect(pesanSalah(atur({ batasLokasi: 'on', radiusMeter: '150' }).error!)).toBe(
-      'Isi titik lokasi (lintang dan bujur) sebelum menyalakan batas lokasi.',
+      'Tandai titik lokasi di peta sebelum menyalakan batas lokasi.',
     );
     expect(atur({ lat: '-6.2', lng: '106.8', radiusMeter: '10' }).success).toBe(false);
     await jalankan({
