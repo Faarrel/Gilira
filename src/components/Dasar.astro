@@ -1,0 +1,23 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  judul: string;
+}
+const { judul } = Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{judul} · Gilira</title>
+  </head>
+  <body class="min-h-screen bg-white text-slate-900">
+    <main class="mx-auto max-w-sm p-6">
+      <h1 class="mb-6 text-2xl font-bold">{judul}</h1>
+      <slot />
+    </main>
+  </body>
+</html>

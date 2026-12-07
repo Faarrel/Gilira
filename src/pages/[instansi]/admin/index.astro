@@ -1,0 +1,13 @@
+---
+// Access is enforced in src/middleware.ts.
+import Dasar from '../../../components/Dasar.astro';
+import Keluar from '../../../components/Keluar.astro';
+import { teks } from '../../../lib/teks.ts';
+---
+
+<Dasar judul={teks.admin.judul}>
+  <p class="mb-4">
+    {Astro.locals.pengguna!.nama}. {teks.segera}
+  </p>
+  <Keluar slug={Astro.params.instansi!} />
+</Dasar>

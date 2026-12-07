@@ -1,0 +1,23 @@
+export const json = (data: unknown, status = 200, headers?: HeadersInit) =>
+  Response.json(data, { status, headers });
+
+/** Client IP. X-Forwarded-For counts only behind our own reverse proxy (TRUST_PROXY=1). */
+export function ipKlien(context: { request: Request; clientAddress: string }) {
+  if (process.env.TRUST_PROXY === '1') {
+    // The last entry is the one our proxy appended; earlier ones come from the client.
+    const ip = context.request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+    if (ip) return ip;
+  }
+  return context.clientAddress;
+}
+
+/**
+ * CSRF check against the Host header, not `url.origin`: Astro reports the host as
+ * "localhost" unless domains are configured, which would reject every LAN client.
+ */
+export function asalSah(request: Request) {
+  const origin = request.headers.get('origin');
+  const host = request.headers.get('host');
+  if (!origin || !host || !URL.canParse(origin)) return false;
+  return new URL(origin).host === host;
+}

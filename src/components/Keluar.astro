@@ -1,0 +1,24 @@
+---
+import { teks } from '../lib/teks.ts';
+
+interface Props {
+  slug: string;
+}
+---
+
+<button
+  id="keluar"
+  type="button"
+  data-slug={Astro.props.slug}
+  class="min-h-11 rounded border border-slate-400 px-4"
+>
+  {teks.keluar}
+</button>
+
+<script>
+  const tombol = document.querySelector<HTMLButtonElement>('#keluar')!;
+  tombol.addEventListener('click', async () => {
+    await fetch('/api/auth/keluar', { method: 'POST' });
+    location.assign(`/${tombol.dataset.slug}/masuk`);
+  });
+</script>

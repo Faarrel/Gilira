@@ -204,3 +204,5 @@ export const logAudit = sqliteTable('log_audit', {
   aksi: text('aksi').notNull(),
   detail: text('detail', { mode: 'json' }).$type<Record<string, unknown>>(),
 });
+
+export type Peran = (typeof PERAN)[number];
