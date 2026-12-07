@@ -1,0 +1,168 @@
+---
+// Admin and supervisor (src/lib/auth/akses.ts).
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import { bacaFilter, formatDurasi, laporan } from '../../lib/antrian/laporan.ts';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { STATUS_TIKET } from '../../lib/db/skema.ts';
+import type { NamaIkon } from '../../lib/ikon.ts';
+import { teks } from '../../lib/teks.ts';
+import { waktuLokal } from '../../lib/waktu.ts';
+
+const instansi = repo.instansiUtama(db)!;
+const t = teks.laporan;
+const f = bacaFilter(Astro.url.searchParams, waktuLokal(new Date(), instansi.zonaWaktu).tanggal);
+const l = laporan(db, instansi.id, instansi.zonaWaktu, f);
+const layanan = repo.semuaLayanan(db, instansi.id);
+const unduh = `/api/admin/laporan?${new URLSearchParams({
+  dari: f.dari,
+  sampai: f.sampai,
+  ...(f.layananId ? { layanan: String(f.layananId) } : {}),
+})}`;
+const persen = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 });
+const ringkasan: [string, string, NamaIkon][] = [
+  [t.total, String(l.total), 'antrian'],
+  [t.rataTunggu, formatDurasi(l.rataTungguDetik), 'jam'],
+  [t.rataLayanan, formatDurasi(l.rataLayananDetik), 'mulai'],
+  [t.tidakHadir, l.tidakHadir === null ? '–' : persen.format(l.tidakHadir), 'lewati'],
+  [t.jamTersibuk, l.jamTersibuk === null ? '–' : t.jam(l.jamTersibuk), 'laporan'],
+];
+const puncakJam = Math.max(1, ...l.perJam);
+const jamTerisi = l.perJam.flatMap((n, jam) => (n ? [{ jam, n }] : []));
+const puncakStatus = Math.max(1, ...STATUS_TIKET.map((s) => l.perStatus[s]));
+// Bars as SVG attributes: the CSP blocks inline style attributes.
+const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak) * 100));
+---
+
+<Admin judul={teks.admin.menu.laporan} instansi={instansi}>
+  <form method="get" class="kartu flex flex-wrap items-end gap-4 p-5 print:hidden">
+    <Isian label={t.dari}>
+      <input name="dari" type="date" required value={f.dari} class="kolom" />
+    </Isian>
+    <Isian label={t.sampai}>
+      <input name="sampai" type="date" required value={f.sampai} class="kolom" />
+    </Isian>
+    <Isian label={t.layanan}>
+      <select name="layanan" class="kolom">
+        <option value="">{t.semua}</option>
+        {layanan.map((s) => (
+          <option value={s.id} selected={s.id === f.layananId}>
+            {s.nama}
+          </option>
+        ))}
+      </select>
+    </Isian>
+    <button class="tombol tombol-utama">{t.tampilkan}</button>
+    <a href={unduh} class="tombol tombol-sekunder">
+      <Ikon nama="unduh" />
+      {t.unduh}
+    </a>
+  </form>
+
+  {f.galat && (
+    <p role="alert" class="umpan umpan-peringatan">
+      <Ikon nama="peringatan" />
+      {f.galat}
+    </p>
+  )}
+
+  <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    {ringkasan.map(([label, nilai, ikon]) => (
+      <div class="kartu flex items-center gap-4 p-4">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-700">
+          <Ikon nama={ikon} class="size-6" />
+        </span>
+        <div class="flex flex-col-reverse">
+          <dt class="text-xs text-ink-muted">{label}</dt>
+          <dd class="text-2xl font-bold tabular-nums">{nilai}</dd>
+        </div>
+      </div>
+    ))}
+  </dl>
+  <p class="bantu">{t.definisi}</p>
+
+  {l.total === 0 && <p class="kartu p-5 text-ink-muted">{t.kosong}</p>}
+  {l.total > 0 && (
+    <div class="grid gap-6 *:min-w-0 lg:grid-cols-2">
+      <Kartu judul={t.perStatus}>
+        <table class="tabel">
+          <tbody>
+            {STATUS_TIKET.map((s) => (
+              <tr>
+                <th scope="row" class="w-32 sm:w-40">
+                  <span class="lencana" data-status={s}>
+                    {teks.status[s]}
+                  </span>
+                </th>
+                <td aria-hidden="true">
+                  <svg viewBox="0 0 100 1" preserveAspectRatio="none" class="h-3 w-full">
+                    {l.perStatus[s] > 0 && (
+                      <rect
+                        width={lebar(l.perStatus[s], puncakStatus)}
+                        height="1"
+                        class="fill-primary-500"
+                      />
+                    )}
+                  </svg>
+                </td>
+                <td class="angka w-12 sm:w-16">{l.perStatus[s]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Kartu>
+
+      <Kartu judul={t.perJam}>
+        <table class="tabel">
+          <tbody>
+            {jamTerisi.map(({ jam, n }) => (
+              <tr>
+                <th scope="row" class="w-24 font-normal tabular-nums sm:w-32">
+                  {t.jam(jam)}
+                </th>
+                <td aria-hidden="true">
+                  <svg viewBox="0 0 100 1" preserveAspectRatio="none" class="h-3 w-full">
+                    <rect
+                      width={lebar(n, puncakJam)}
+                      height="1"
+                      class={jam === l.jamTersibuk ? 'fill-accent-500' : 'fill-primary-500'}
+                    />
+                  </svg>
+                </td>
+                <td class="angka w-12 sm:w-16">{n}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Kartu>
+
+      <Kartu judul={t.perLoket} class="lg:col-span-2">
+        <div class="overflow-x-auto">
+          <table class="tabel">
+            <thead>
+              <tr>
+                <th>{t.loket}</th>
+                <th class="angka w-32">{t.selesai}</th>
+                <th class="angka w-32">{t.dilewati}</th>
+                <th class="angka w-48">{t.rataLayanan}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {l.perLoket.map((k) => (
+                <tr>
+                  <td class="font-medium">{k.nama}</td>
+                  <td class="angka">{k.selesai}</td>
+                  <td class="angka">{k.dilewati}</td>
+                  <td class="angka">{formatDurasi(k.rataLayananDetik)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Kartu>
+    </div>
+  )}
+</Admin>

@@ -1,0 +1,69 @@
+---
+import Dasar from '../components/Dasar.astro';
+import { db } from '../lib/db/app.ts';
+import { instansiUtama } from '../lib/db/repo.ts';
+import { teks } from '../lib/teks.ts';
+
+const instansi = instansiUtama(db);
+if (!instansi) return new Response(null, { status: 404 });
+const t = teks.masuk;
+---
+
+<Dasar judul={t.judul} class="flex items-center justify-center p-4">
+  <main class="kartu w-full max-w-sm p-8">
+    <div class="mb-6 flex flex-col items-center gap-3 text-center">
+      <img src="/logo/gilira.webp" alt="Gilira" class="size-16 object-contain" />
+      <div>
+        <h1 class="text-xl font-semibold">{t.judul}</h1>
+        <p class="text-ink-muted">{instansi.nama}</p>
+      </div>
+    </div>
+    <!-- method="post" keeps the password out of the URL if the script fails to load. -->
+    <form id="masuk" method="post" class="space-y-4" data-slug={instansi.slug} data-gagal={t.gagal}>
+      <label class="block">
+        <span class="label">{t.username}</span>
+        <input name="username" autocomplete="username" required class="kolom" />
+      </label>
+      <label class="block">
+        <span class="label">{t.password}</span>
+        <input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          class="kolom"
+        />
+      </label>
+      <p id="pesan" role="alert" class="galat"></p>
+      <button class="tombol tombol-utama w-full">{t.tombol}</button>
+    </form>
+  </main>
+</Dasar>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#masuk')!;
+  const pesan = document.querySelector<HTMLElement>('#pesan')!;
+  const tombol = form.querySelector('button')!;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    tombol.disabled = true;
+    pesan.textContent = '';
+    try {
+      const respons = await fetch('/api/auth/masuk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          instansi: form.dataset.slug,
+          ...Object.fromEntries(new FormData(form)),
+        }),
+      });
+      const data = await respons.json();
+      if (respons.ok) return location.assign(data.tujuan);
+      pesan.textContent = data.pesan;
+    } catch {
+      pesan.textContent = form.dataset.gagal!;
+    }
+    tombol.disabled = false;
+  });
+</script>

@@ -1,0 +1,231 @@
+---
+// Layanan and loket. Access is enforced in src/middleware.ts.
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import TombolHapus from '../../components/TombolHapus.astro';
+import ModalForm from '../../components/ModalForm.astro';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
+
+const instansi = repo.instansiUtama(db)!;
+const t = teks.admin;
+const layanan = repo.semuaLayanan(db, instansi.id);
+const loket = repo.semuaLoket(db, instansi.id);
+const relasi = repo.semuaRelasiLoket(db, instansi.id);
+const melayani = (loketId?: number) =>
+  new Set(relasi.filter((r) => r.loketId === loketId).map((r) => r.layananId));
+const namaLayanan = new Map(layanan.map((l) => [l.id, l.nama]));
+const status = (aktif: boolean) => (aktif ? 'aktif' : 'nonaktif');
+---
+
+<Admin judul={t.menu.layanan} instansi={instansi}>
+  <Kartu judul={t.layanan.judul}>
+    <button slot="aksi" type="button" data-buka="layanan-baru" class="tombol tombol-utama">
+      <Ikon nama="tambah" />
+      {t.layanan.baru}
+    </button>
+    <div class="overflow-x-auto">
+      <table class="tabel">
+        <thead>
+          <tr>
+            <th>{t.layanan.kolomAwalan}</th>
+            <th>{t.nama}</th>
+            <th class="angka">{t.layanan.kolomKuota}</th>
+            <th class="angka">{t.layanan.kolomUrutan}</th>
+            <th>{t.status}</th>
+            <th>
+              <span class="sr-only">{t.aksiKolom}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {layanan.map((l) => (
+            <tr>
+              <td class="font-semibold">{l.awalan}</td>
+              <td>{l.nama}</td>
+              <td class="angka">{l.kuotaHarian ?? t.tanpaBatas}</td>
+              <td class="angka">{l.urutanTampil}</td>
+              <td>
+                <span class="lencana" data-status={status(l.aktif)}>
+                  {l.aktif ? t.aktif : t.nonaktif}
+                </span>
+              </td>
+              <td class="text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  data-buka={`layanan-${l.id}`}
+                  class="tombol tombol-hantu"
+                  aria-label={`${t.ubah} ${l.nama}`}
+                >
+                  <Ikon nama="ubah" />
+                  {t.ubah}
+                </button>
+                <TombolHapus aksi="layanan.hapus" id={l.id} nama={l.nama} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {layanan.length === 0 && <p class="p-5 text-ink-muted">{t.kosong}</p>}
+    </div>
+  </Kartu>
+
+  <Kartu judul={t.loket.judul}>
+    <button slot="aksi" type="button" data-buka="loket-baru" class="tombol tombol-utama">
+      <Ikon nama="tambah" />
+      {t.loket.baru}
+    </button>
+    <div class="overflow-x-auto">
+      <table class="tabel">
+        <thead>
+          <tr>
+            <th>{t.nama}</th>
+            <th class="angka">{t.loket.kolomNomor}</th>
+            <th>{t.loket.melayani}</th>
+            <th>{t.status}</th>
+            <th>
+              <span class="sr-only">{t.aksiKolom}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {loket.map((k) => (
+            <tr>
+              <td class="font-medium">{k.nama}</td>
+              <td class="angka">{k.nomorTampil}</td>
+              <td class="text-ink-muted">
+                {[...melayani(k.id)].map((id) => namaLayanan.get(id)).join(', ') ||
+                  t.loket.tanpaLayanan}
+              </td>
+              <td>
+                <span class="lencana" data-status={status(k.aktif)}>
+                  {k.aktif ? t.aktif : t.nonaktif}
+                </span>
+              </td>
+              <td class="text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  data-buka={`loket-${k.id}`}
+                  class="tombol tombol-hantu"
+                  aria-label={`${t.ubah} ${k.nama}`}
+                >
+                  <Ikon nama="ubah" />
+                  {t.ubah}
+                </button>
+                <TombolHapus aksi="loket.hapus" id={k.id} nama={k.nama} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {loket.length === 0 && <p class="p-5 text-ink-muted">{t.kosong}</p>}
+    </div>
+  </Kartu>
+
+  {[...layanan, undefined].map((l) => (
+    <ModalForm
+      id={l ? `layanan-${l.id}` : 'layanan-baru'}
+      judul={l ? `${t.ubah} ${l.nama}` : t.layanan.baru}
+      aksi="layanan.simpan"
+      tambah={!l}
+    >
+      {l && <input type="hidden" name="id" value={l.id} />}
+      <Isian label={t.nama}>
+        <input name="nama" required maxlength="100" value={l?.nama} class="kolom" />
+      </Isian>
+      <Isian label={t.layanan.awalan} bantu={t.layanan.bantuAwalan}>
+        <input
+          name="awalan"
+          required
+          maxlength="2"
+          pattern="[A-Za-z]{1,2}"
+          value={l?.awalan}
+          class="kolom uppercase"
+        />
+      </Isian>
+      <Isian label={t.layanan.alamat} bantu={t.layanan.bantuAlamat('/')}>
+        <input
+          name="slug"
+          maxlength="50"
+          pattern="[a-z0-9]+(-[a-z0-9]+)*"
+          value={l?.slug}
+          class="kolom"
+        />
+      </Isian>
+      <Isian label={t.layanan.kuota} bantu={t.layanan.bantuKuota}>
+        <input name="kuotaHarian" type="number" min="1" value={l?.kuotaHarian} class="kolom" />
+      </Isian>
+      <Isian label={t.layanan.urutan}>
+        <input
+          name="urutanTampil"
+          type="number"
+          min="0"
+          value={l?.urutanTampil ?? layanan.length + 1}
+          class="kolom"
+        />
+      </Isian>
+      <label class="centang">
+        <input name="aktif" type="checkbox" checked={l?.aktif ?? true} class="kotak" />
+        {t.aktif}
+      </label>
+    </ModalForm>
+  ))}
+
+  {[...loket, undefined].map((k) => {
+    const dilayani = melayani(k?.id);
+    return (
+      <ModalForm
+        id={k ? `loket-${k.id}` : 'loket-baru'}
+        judul={k ? `${t.ubah} ${k.nama}` : t.loket.baru}
+        aksi="loket.simpan"
+        tambah={!k}
+      >
+        {k && <input type="hidden" name="id" value={k.id} />}
+        <Isian label={t.nama}>
+          <input
+            name="nama"
+            required
+            maxlength="100"
+            value={k?.nama ?? `Loket ${loket.length + 1}`}
+            class="kolom"
+          />
+        </Isian>
+        <Isian label={t.loket.nomor} bantu={t.loket.bantuNomor}>
+          <input
+            name="nomorTampil"
+            type="number"
+            min="1"
+            max="999"
+            required
+            value={k?.nomorTampil ?? loket.length + 1}
+            class="kolom"
+          />
+        </Isian>
+        <fieldset class="sm:col-span-2">
+          <legend class="label">{t.loket.melayani}</legend>
+          <div class="flex flex-wrap gap-x-6">
+            {layanan.map((l) => (
+              <label class="centang">
+                <input
+                  name="layananIds[]"
+                  type="checkbox"
+                  value={l.id}
+                  checked={dilayani.has(l.id)}
+                  class="kotak"
+                />
+                {l.nama}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label class="centang">
+          <input name="aktif" type="checkbox" checked={k?.aktif ?? true} class="kotak" />
+          {t.aktif}
+        </label>
+      </ModalForm>
+    );
+  })}
+</Admin>

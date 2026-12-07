@@ -1,0 +1,1 @@
+ALTER TABLE `pengguna` ADD `loket_id` integer REFERENCES loket(id);

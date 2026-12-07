@@ -1,0 +1,74 @@
+---
+// Shell for staff pages: icon sidebar and top bar (design.md §5, §6).
+import { peranUntuk } from '../lib/auth/akses.ts';
+import type { Instansi } from '../lib/db/skema.ts';
+import type { NamaIkon } from '../lib/ikon.ts';
+import { teks } from '../lib/teks.ts';
+import Dasar from './Dasar.astro';
+import Ikon from './Ikon.astro';
+import Profil from './Profil.astro';
+
+interface Props {
+  judul: string;
+  instansi: Instansi;
+}
+const { judul, instansi } = Astro.props;
+const t = teks.admin;
+const pengguna = Astro.locals.pengguna!;
+// Only the pages this role may open.
+const menu = (
+  [
+    ['/operator', teks.operator.judul, 'operator'],
+    ['/admin', t.menu.layanan, 'layanan'],
+    ['/admin/users', t.menu.pengguna, 'pengguna'],
+    ['/admin/registration', t.menu.pendaftaran, 'qr'],
+    ['/admin/devices', t.menu.perangkat, 'monitor'],
+    ['/admin/settings', t.menu.pengaturan, 'pengaturan'],
+    ['/admin/reports', t.menu.laporan, 'laporan'],
+    ['/admin/audit', t.menu.audit, 'audit'],
+  ] as const satisfies readonly (readonly [string, string, NamaIkon])[]
+).filter(([href]) => peranUntuk(href)?.includes(pengguna.peran));
+const kini = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<Dasar judul={judul}>
+  <div class="flex min-h-screen">
+    <nav
+      aria-label={t.navigasi}
+      class="sticky top-0 flex h-screen w-[72px] shrink-0 flex-col items-center gap-1 bg-primary-700 py-3 print:hidden [@media(max-height:640px)]:overflow-y-auto"
+    >
+      <a
+        href={menu[0]?.[0]}
+        aria-label={instansi.nama}
+        data-tip={instansi.nama}
+        class="mb-3 flex size-12 items-center justify-center rounded-xl"
+      >
+        <img src="/logo/gilira-terang.webp" alt="" class="size-full object-contain" />
+      </a>
+      {menu.map(([href, label, ikon]) => (
+        <a
+          href={href}
+          aria-label={label}
+          data-tip={label}
+          aria-current={kini === href ? 'page' : undefined}
+          class="relative flex size-12 items-center justify-center rounded-lg text-white/85 hover:bg-primary-600 hover:text-white aria-[current=page]:bg-primary-600 aria-[current=page]:text-white aria-[current=page]:before:absolute aria-[current=page]:before:-left-3 aria-[current=page]:before:h-6 aria-[current=page]:before:w-1 aria-[current=page]:before:rounded-r aria-[current=page]:before:bg-white"
+        >
+          <Ikon nama={ikon} class="size-6" />
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex min-w-0 grow flex-col">
+      <header class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6 print:hidden">
+        <h1 class="truncate text-lg font-semibold sm:text-xl">{judul}</h1>
+        <div class="flex items-center gap-3">
+          <slot name="kanan" />
+          <Profil nama={pengguna.nama} peran={t.pengguna.namaPeran[pengguna.peran]} />
+        </div>
+      </header>
+      <main class="mx-auto w-full max-w-[1440px] grow p-4 sm:p-6 print:p-0">
+        <slot />
+      </main>
+    </div>
+  </div>
+</Dasar>

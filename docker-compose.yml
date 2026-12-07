@@ -1,0 +1,19 @@
+# Example. Start: docker compose up -d --build
+# First admin: docker compose exec gilira node scripts/buat-admin.ts --instansi <slug> \
+#   --nama-instansi "<Nama>" --username <user> --nama "<Nama Anda>"
+services:
+  gilira:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Behind a reverse proxy on this host. For a LAN without a proxy use "4321:4321".
+      - '127.0.0.1:4321:4321'
+    environment:
+      TRUST_PROXY: '1' # remove when there is no reverse proxy
+      ALAMAT_PUBLIK: 'https://antrian.contoh.id'
+      # COOKIE_SECURE: '0' # only for plain HTTP on a local network
+    volumes:
+      - gilira-data:/app/data
+
+volumes:
+  gilira-data:

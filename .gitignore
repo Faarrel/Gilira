@@ -1,0 +1,9 @@
+node_modules
+dist
+.astro
+.env
+data
+*.log
+.claude/settings.local.json
+test-results
+playwright-report

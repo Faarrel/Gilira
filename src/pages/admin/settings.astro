@@ -1,0 +1,180 @@
+---
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
+
+const instansi = repo.instansiUtama(db)!;
+const t = teks.admin;
+const tp = t.pengaturan;
+const jam = repo.semuaJam(db, instansi.id);
+// No row for a day means open all day.
+const hari = tp.hari.map(
+  (nama, i) =>
+    [
+      nama,
+      jam.find((j) => j.hari === i) ?? { buka: '00:00', tutup: '23:59', libur: false },
+    ] as const,
+);
+const zona = Intl.supportedValuesOf('timeZone');
+if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
+---
+
+<Admin judul={tp.judul} instansi={instansi}>
+  <form data-aksi="instansi.simpan" class="space-y-6">
+    <Kartu judul={tp.identitas}>
+      <div class="grid gap-4 p-5 sm:grid-cols-2">
+        <Isian label={t.nama}>
+          <input name="nama" required maxlength="100" value={instansi.nama} class="kolom" />
+        </Isian>
+        {/* Saved on its own (/api/admin/logo): the file input has no name, so the form skips it. */}
+        <div
+          id="logo"
+          class="sm:row-span-2"
+          data-gagal={tp.logoGagal}
+          data-besar={tp.logoBesar}
+          data-konfirmasi={tp.konfirmasiHapusLogo}
+        >
+          <span class="label">{tp.logo}</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-bg text-2xl font-bold text-ink-faint">
+              {instansi.logoUrl ? (
+                <img src={instansi.logoUrl} alt="" class="size-full object-contain" />
+              ) : (
+                instansi.nama.slice(0, 1).toUpperCase()
+              )}
+            </span>
+            <label class="tombol tombol-sekunder cursor-pointer has-focus-visible:ring-2">
+              <Ikon nama="tambah" />
+              {instansi.logoUrl ? tp.gantiLogo : tp.pilihLogo}
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+            </label>
+            {instansi.logoUrl && (
+              <button type="button" data-hapus-logo class="tombol tombol-hantu text-danger">
+                <Ikon nama="hapus" />
+                {tp.hapusLogo}
+              </button>
+            )}
+          </div>
+          <p class="bantu mt-1">{tp.bantuLogo}</p>
+          <p data-pesan-logo role="alert" class="galat"></p>
+        </div>
+        <Isian label={tp.zona}>
+          <select name="zonaWaktu" class="kolom">
+            {zona.map((z) => (
+              <option selected={z === instansi.zonaWaktu}>{z}</option>
+            ))}
+          </select>
+        </Isian>
+      </div>
+    </Kartu>
+
+    <Kartu judul={tp.jam}>
+      <div class="overflow-x-auto">
+        <table class="tabel">
+          <thead>
+            <tr>
+              <th>{tp.kolomHari}</th>
+              <th>{tp.buka}</th>
+              <th>{tp.tutup}</th>
+              <th>{tp.libur}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hari.map(([nama, j], i) => (
+              <tr>
+                <td class="font-medium">{nama}</td>
+                <td>
+                  <label>
+                    <span class="sr-only">
+                      {tp.buka} {nama}
+                    </span>
+                    <input name={`jam.${i}.buka`} type="time" value={j.buka} class="kolom w-36" />
+                  </label>
+                </td>
+                <td>
+                  <label>
+                    <span class="sr-only">
+                      {tp.tutup} {nama}
+                    </span>
+                    <input name={`jam.${i}.tutup`} type="time" value={j.tutup} class="kolom w-36" />
+                  </label>
+                </td>
+                <td>
+                  <label class="centang">
+                    <input
+                      name={`jam.${i}.libur`}
+                      type="checkbox"
+                      checked={j.libur}
+                      class="kotak"
+                    />
+                    <span class="sr-only">
+                      {tp.libur} {nama}
+                    </span>
+                  </label>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Kartu>
+
+    <div class="flex items-center gap-4">
+      <button class="tombol tombol-utama">{t.simpan}</button>
+      <p data-pesan role="alert" class="galat"></p>
+    </div>
+  </form>
+</Admin>
+
+<script>
+  // The picked image is scaled down and turned into WebP here, so only a small file is sent.
+  const MAKS_BYTE = 2 * 1024 * 1024;
+  const SISI_MAKS = 512;
+  const akar = document.getElementById('logo')!;
+  const pesan = akar.querySelector<HTMLElement>('[data-pesan-logo]')!;
+  const input = akar.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+  async function keWebp(berkas: File) {
+    const gambar = await createImageBitmap(berkas);
+    const skala = Math.min(1, SISI_MAKS / Math.max(gambar.width, gambar.height));
+    const kanvas = document.createElement('canvas');
+    kanvas.width = Math.round(gambar.width * skala);
+    kanvas.height = Math.round(gambar.height * skala);
+    kanvas.getContext('2d')!.drawImage(gambar, 0, 0, kanvas.width, kanvas.height);
+    const blob = await new Promise<Blob | null>((r) => kanvas.toBlob(r, 'image/webp', 0.85));
+    // Browsers without a WebP encoder fall back to PNG: refuse rather than store the wrong type.
+    if (blob?.type !== 'image/webp') throw new Error('webp');
+    return blob;
+  }
+
+  async function kirim(init: RequestInit) {
+    const respons = await fetch('/api/admin/logo', init);
+    if (respons.ok) return location.reload();
+    pesan.textContent = (await respons.json().catch(() => null))?.pesan ?? akar.dataset.gagal!;
+  }
+
+  input.addEventListener('change', async () => {
+    const berkas = input.files?.[0];
+    input.value = '';
+    pesan.textContent = '';
+    if (!berkas) return;
+    if (berkas.size > MAKS_BYTE) {
+      pesan.textContent = akar.dataset.besar!;
+      return;
+    }
+    try {
+      const body = await keWebp(berkas);
+      await kirim({ method: 'POST', headers: { 'Content-Type': 'image/webp' }, body });
+    } catch {
+      pesan.textContent = akar.dataset.gagal!;
+    }
+  });
+
+  akar.querySelector('[data-hapus-logo]')?.addEventListener('click', async () => {
+    if (confirm(akar.dataset.konfirmasi)) await kirim({ method: 'DELETE' });
+  });
+</script>

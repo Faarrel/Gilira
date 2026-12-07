@@ -1,0 +1,1 @@
+ALTER TABLE `perangkat_monitor` ADD `loket_ditampilkan` text DEFAULT '[]' NOT NULL;

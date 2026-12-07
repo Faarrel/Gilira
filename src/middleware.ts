@@ -1,0 +1,55 @@
+import type { APIContext, MiddlewareNext } from 'astro';
+import { halamanAwal, peranUntuk } from './lib/auth/akses.ts';
+import { COOKIE_SESI, periksaSesi } from './lib/auth/sesi.ts';
+import { db } from './lib/db/app.ts';
+import { instansiUtama } from './lib/db/repo.ts';
+import { asalSah, json, opsiCookie } from './lib/http.ts';
+import { teks } from './lib/teks.ts';
+
+const METODE_AMAN = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+async function jaga(context: APIContext, next: MiddlewareNext): Promise<Response> {
+  if (!METODE_AMAN.has(context.request.method) && !asalSah(context.request)) {
+    return json({ pesan: teks.galat.asal }, 403);
+  }
+
+  const peran = peranUntuk(context.routePattern);
+  if (!peran) return next();
+
+  const token = context.cookies.get(COOKIE_SESI)?.value;
+  const sesi = token ? periksaSesi(db, token) : null;
+  if (token && sesi?.diperpanjang) {
+    context.cookies.set(COOKIE_SESI, token, opsiCookie(sesi.diperpanjang));
+  }
+
+  const api = context.routePattern.startsWith('/api/');
+  let pengguna = sesi?.pengguna;
+  if (!api) {
+    const instansi = instansiUtama(db);
+    if (!instansi) return new Response('404', { status: 404 });
+    // A session from another instansi does not count here.
+    if (pengguna?.instansiId !== instansi.id) pengguna = undefined;
+  }
+
+  if (!pengguna) {
+    return api ? json({ pesan: teks.galat.belumMasuk }, 401) : context.redirect('/login');
+  }
+  if (!peran.includes(pengguna.peran)) {
+    return api
+      ? json({ pesan: teks.galat.dilarang }, 403)
+      : context.redirect(halamanAwal(pengguna.peran));
+  }
+
+  context.locals.pengguna = pengguna;
+  const respons = await next();
+  respons.headers.set('Cache-Control', 'no-store');
+  return respons;
+}
+
+export async function onRequest(context: APIContext, next: MiddlewareNext) {
+  const respons = await jaga(context, next);
+  respons.headers.set('X-Content-Type-Options', 'nosniff');
+  respons.headers.set('Referrer-Policy', 'same-origin');
+  respons.headers.set('X-Frame-Options', 'DENY');
+  return respons;
+}

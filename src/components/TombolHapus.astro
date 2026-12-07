@@ -1,0 +1,36 @@
+---
+// "Hapus" row button plus its confirmation dialog (design.md §6: destructive actions confirm).
+import { teks } from '../lib/teks.ts';
+import Ikon from './Ikon.astro';
+import ModalForm from './ModalForm.astro';
+
+interface Props {
+  /** e.g. "layanan.hapus" */
+  aksi: string;
+  id: number;
+  nama: string;
+}
+const { aksi, id, nama } = Astro.props;
+const t = teks.admin;
+const dialog = `hapus-${aksi.split('.')[0]}-${id}`;
+---
+
+<button
+  type="button"
+  data-buka={dialog}
+  class="tombol tombol-hantu text-danger"
+  aria-label={`${t.hapus} ${nama}`}
+>
+  <Ikon nama="hapus" />
+  {t.hapus}
+</button>
+<!-- The dialog sits in a table cell: undo the cell's right alignment and no-wrap. -->
+<div class="contents text-left whitespace-normal">
+  <ModalForm id={dialog} judul={`${t.hapus} ${nama}`} aksi={aksi} tombol={t.hapus} bahaya>
+    <input type="hidden" name="id" value={id} />
+    <p class="umpan umpan-peringatan sm:col-span-2">
+      <Ikon nama="peringatan" />
+      {t.konfirmasiHapus(nama)}
+    </p>
+  </ModalForm>
+</div>

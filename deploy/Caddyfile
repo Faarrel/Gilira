@@ -1,0 +1,7 @@
+# /etc/caddy/Caddyfile. Caddy fetches and renews the HTTPS certificate by itself.
+antrian.contoh.id {
+	reverse_proxy 127.0.0.1:4321 {
+		# Pass Server-Sent Events through immediately.
+		flush_interval -1
+	}
+}

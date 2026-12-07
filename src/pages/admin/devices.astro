@@ -1,0 +1,202 @@
+---
+// Every device of this instansi, one card per kind: call monitors, QR screens and kiosks.
+import { renderSVG } from 'uqr';
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import ModalForm from '../../components/ModalForm.astro';
+import { MAKS_QR_LAYAR } from '../../lib/antrian/layar-qr.ts';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { JENIS_LAYAR, type JenisLayar } from '../../lib/db/skema.ts';
+import { alamatPublik } from '../../lib/http.ts';
+import type { NamaIkon } from '../../lib/ikon.ts';
+import { teks } from '../../lib/teks.ts';
+
+const instansi = repo.instansiUtama(db)!;
+const t = teks.admin;
+const tp = t.perangkat;
+const loket = repo.semuaLoket(db, instansi.id);
+const layanan = repo.semuaLayanan(db, instansi.id);
+const atur = repo.cariPengaturanMonitor(db, instansi.id);
+const dasar = alamatPublik(Astro.url);
+const RUTE: Record<JenisLayar, string> = { panggilan: 'monitor', qr: 'qr', kiosk: 'kiosk' };
+const AKSI: Record<JenisLayar, string> = {
+  panggilan: 'monitor.simpan',
+  qr: 'layarQr.simpan',
+  kiosk: 'kiosk.simpan',
+};
+const IKON: Record<JenisLayar, NamaIkon> = { panggilan: 'monitor', qr: 'qr', kiosk: 'layanan' };
+const alamat = (p: { jenis: JenisLayar; token: string }) =>
+  `${dasar}/${RUTE[p.jenis]}/${encodeURIComponent(p.token)}`;
+const nama = (daftar: { id: number; nama: string }[], ids: number[]) =>
+  daftar
+    .filter((x) => ids.includes(x.id))
+    .map((x) => x.nama)
+    .join(', ');
+const kelompok = JENIS_LAYAR.map((jenis) => {
+  const semua = repo.semuaPerangkatMonitor(db, instansi.id, jenis);
+  return {
+    jenis,
+    teks: tp[jenis],
+    aktif: semua.filter((p) => p.aktif),
+    dicabut: semua.filter((p) => !p.aktif),
+  };
+});
+const menampilkan = (p: {
+  jenis: JenisLayar;
+  loketDitampilkan: number[];
+  layananDitampilkan: number[];
+}) =>
+  p.jenis === 'panggilan'
+    ? nama(loket, p.loketDitampilkan) || tp.panggilan.semua
+    : nama(layanan, p.layananDitampilkan) || '–';
+---
+
+<Admin judul={tp.judul} instansi={instansi}>
+  {kelompok.map((k) => (
+    <Kartu judul={k.teks.judul}>
+      <button slot="aksi" type="button" data-buka={`baru-${k.jenis}`} class="tombol tombol-utama">
+        <Ikon nama="tambah" />
+        {k.teks.baru}
+      </button>
+      <p class="bantu border-b border-line px-5 py-3">{k.teks.bantu}</p>
+      <div class="grid gap-4 p-5 lg:grid-cols-2">
+        {k.aktif.map((p) => (
+          <article class="flex flex-col gap-4 rounded-xl border border-line p-4 sm:flex-row">
+            <div class="w-28 shrink-0" aria-hidden="true" set:html={renderSVG(alamat(p))} />
+            <div class="min-w-0 grow space-y-2">
+              <h3 class="flex items-center gap-2 font-semibold">
+                <Ikon nama={IKON[p.jenis]} class="size-5 text-primary-700" />
+                {p.nama}
+              </h3>
+              <p class="text-ink-muted">
+                {tp.menampilkan}: {menampilkan(p)}
+              </p>
+              <p class="bantu">{k.teks.alamat}</p>
+              <a href={alamat(p)} class="block text-xs break-all text-primary-700 underline">
+                {alamat(p)}
+              </a>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" data-buka={`ubah-${p.id}`} class="tombol tombol-sekunder">
+                  <Ikon nama="ubah" />
+                  {t.ubah}
+                </button>
+                <button type="button" data-buka={`cabut-${p.id}`} class="tombol tombol-hantu">
+                  <Ikon nama="tutup" />
+                  {tp.cabut}
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+        {k.aktif.length === 0 && <p class="text-ink-muted">{k.teks.kosong}</p>}
+      </div>
+      {k.dicabut.length > 0 && (
+        <p class="border-t border-line px-5 py-3 text-ink-muted">
+          {tp.labelDicabut}: {k.dicabut.map((p) => p.nama).join(', ')}
+        </p>
+      )}
+    </Kartu>
+  ))}
+
+  <Kartu judul={tp.tampilan}>
+    <form data-aksi="tampilan.simpan" class="grid gap-4 p-5 sm:grid-cols-2">
+      <Isian label={tp.teksBerjalan} lebar>
+        <textarea
+          name="teksBerjalan"
+          maxlength="500"
+          rows="2"
+          class="kolom"
+        >{atur?.teksBerjalan}</textarea>
+      </Isian>
+      <p data-pesan role="alert" class="galat sm:col-span-2"></p>
+      <div>
+        <button class="tombol tombol-utama">{t.simpan}</button>
+      </div>
+    </form>
+  </Kartu>
+
+  {kelompok.flatMap((k) =>
+    [...k.aktif, undefined].map((p) => (
+      <ModalForm
+        id={p ? `ubah-${p.id}` : `baru-${k.jenis}`}
+        judul={p ? `${t.ubah} ${p.nama}` : k.teks.baru}
+        aksi={AKSI[k.jenis]}
+        tambah={!p}
+      >
+        {p && <input type="hidden" name="id" value={p.id} />}
+        <Isian label={t.nama} lebar>
+          <input
+            name="nama"
+            required
+            maxlength="100"
+            value={p?.nama}
+            placeholder={k.teks.contohNama}
+            class="kolom"
+          />
+        </Isian>
+        {k.jenis === 'panggilan' ? (
+          <fieldset class="sm:col-span-2">
+            <legend class="label">{tp.panggilan.tampilkan}</legend>
+            <div class="flex flex-wrap gap-x-6">
+              {loket.map((x) => (
+                <label class="centang">
+                  <input
+                    name="loketIds[]"
+                    type="checkbox"
+                    value={x.id}
+                    checked={p?.loketDitampilkan.includes(x.id)}
+                    class="kotak"
+                  />
+                  {x.nama}
+                </label>
+              ))}
+            </div>
+            <p class="bantu">{tp.panggilan.bantuTampilkan}</p>
+          </fieldset>
+        ) : (
+          <fieldset class="sm:col-span-2">
+            <legend class="label">{tp.layanan}</legend>
+            <div class="flex flex-wrap gap-x-6">
+              {layanan.map((x) => (
+                <label class="centang">
+                  <input
+                    name="layananIds[]"
+                    type="checkbox"
+                    value={x.id}
+                    checked={
+                      p ? p.layananDitampilkan.includes(x.id) : layanan.length <= MAKS_QR_LAYAR
+                    }
+                    class="kotak"
+                  />
+                  {x.nama}
+                </label>
+              ))}
+            </div>
+            <p class="bantu">{k.jenis === 'kiosk' ? tp.kiosk.bantuLayanan : tp.qr.bantuLayanan}</p>
+          </fieldset>
+        )}
+      </ModalForm>
+    )),
+  )}
+
+  {kelompok.flatMap((k) =>
+    k.aktif.map((p) => (
+      <ModalForm
+        id={`cabut-${p.id}`}
+        judul={`${tp.cabut}: ${p.nama}`}
+        aksi="monitor.cabut"
+        tombol={tp.cabut}
+        bahaya
+      >
+        <input type="hidden" name="id" value={p.id} />
+        <p class="umpan umpan-peringatan sm:col-span-2">
+          <Ikon nama="peringatan" />
+          {tp.konfirmasiCabut}
+        </p>
+      </ModalForm>
+    )),
+  )}
+</Admin>

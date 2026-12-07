@@ -1,0 +1,1 @@
+ALTER TABLE `instansi` ADD `mode_pendaftaran` text DEFAULT 'jadwal' NOT NULL;

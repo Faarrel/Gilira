@@ -1,0 +1,10 @@
+dist
+.astro
+node_modules
+drizzle
+package-lock.json
+CLAUDE.md
+test-results
+playwright-report
+# Design reference as provided (pasted with escaped markdown); kept verbatim.
+design.md

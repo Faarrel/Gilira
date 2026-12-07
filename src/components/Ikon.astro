@@ -1,0 +1,11 @@
+---
+import { svgIkon, type NamaIkon } from '../lib/ikon.ts';
+
+interface Props {
+  nama: NamaIkon;
+  class?: string;
+}
+const { nama, class: kelas = '' } = Astro.props;
+---
+
+<Fragment set:html={svgIkon(nama, kelas)} />

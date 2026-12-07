@@ -1,0 +1,45 @@
+---
+// Modal form (design.md §6): title and close at the top, scrolling body, Batalkan + Simpan below.
+import { teks } from '../lib/teks.ts';
+import Ikon from './Ikon.astro';
+
+interface Props {
+  id: string;
+  judul: string;
+  aksi: string;
+  /** An "add" form: the success dialog then offers "Tambah lagi". */
+  tambah?: boolean;
+  konfirmasi?: string;
+  tombol?: string;
+  bahaya?: boolean;
+}
+const { id, judul, aksi, tambah, konfirmasi, tombol = teks.admin.simpan, bahaya } = Astro.props;
+---
+
+<dialog id={id} class="modal" data-tambah={tambah ? '' : undefined} aria-labelledby={`${id}-judul`}>
+  <form data-aksi={aksi} data-konfirmasi={konfirmasi} class="flex min-h-0 flex-col">
+    <div class="modal-kepala">
+      <h2 id={`${id}-judul`} class="text-base font-semibold">
+        {judul}
+      </h2>
+      <button
+        type="button"
+        data-tutup
+        aria-label={teks.admin.tutup}
+        class="tombol tombol-hantu tombol-ikon"
+      >
+        <Ikon nama="tutup" />
+      </button>
+    </div>
+    <div class="modal-isi grid gap-4 sm:grid-cols-2">
+      <slot />
+      <p data-pesan role="alert" class="galat sm:col-span-2"></p>
+    </div>
+    <div class="modal-kaki">
+      <button type="button" data-tutup class="tombol tombol-sekunder">
+        {teks.admin.batalkan}
+      </button>
+      <button class:list={['tombol', bahaya ? 'tombol-bahaya' : 'tombol-utama']}>{tombol}</button>
+    </div>
+  </form>
+</dialog>

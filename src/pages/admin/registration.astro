@@ -1,0 +1,281 @@
+---
+// How visitors get a number: open or closed, rotating QR, location limit, printed QR codes.
+import { renderSVG } from 'uqr';
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import 'leaflet/dist/leaflet.css';
+import { sedangBuka } from '../../lib/antrian/ambil.ts';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { MODE_PENDAFTARAN } from '../../lib/db/skema.ts';
+import { alamatPublik } from '../../lib/http.ts';
+import { teks } from '../../lib/teks.ts';
+
+const instansi = repo.instansiUtama(db)!;
+const t = teks.admin;
+const tp = t.pendaftaran;
+const td = t.daftar;
+const tl = t.pengaturan;
+const buka = sedangBuka(db, instansi, new Date());
+const status = (aktif: boolean) => (aktif ? 'aktif' : 'nonaktif');
+const dasar = alamatPublik(Astro.url);
+const layarQr = repo.semuaPerangkatMonitor(db, instansi.id, 'qr').filter((p) => p.aktif).length;
+const layanan = repo.daftarLayananAktif(db, instansi.id).map((l) => ({
+  nama: l.nama,
+  url: `${dasar}/${l.slug}`,
+}));
+const staf = [
+  [td.masuk, `${dasar}/login`],
+  [td.operator, `${dasar}/operator`],
+  [td.admin, `${dasar}/admin`],
+] as const;
+---
+
+<Admin judul={td.judul} instansi={instansi}>
+  <div class="flex flex-col gap-6 print:hidden">
+    <Kartu judul={tp.judul}>
+      <span slot="aksi" class="flex items-center gap-2 text-ink-muted">
+        {tp.saatIni}
+        <span id="status-pendaftaran" class="lencana" data-status={status(buka)}>
+          {buka ? tp.buka : tp.tutup}
+        </span>
+      </span>
+      <form data-aksi="pendaftaran.atur" class="space-y-4 p-5">
+        <fieldset class="grid gap-3 sm:grid-cols-3">
+          <legend class="sr-only">{tp.judul}</legend>
+          {MODE_PENDAFTARAN.map((m) => (
+            <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-checked:border-primary-600 has-checked:bg-primary-50">
+              <input
+                type="radio"
+                name="mode"
+                value={m}
+                checked={instansi.modePendaftaran === m}
+                class="kotak mt-0.5"
+              />
+              <span>
+                <span class="block font-medium">{tp.mode[m]}</span>
+                <span class="bantu">{tp.bantu[m]}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <p data-pesan role="alert" class="galat"></p>
+        <button class="tombol tombol-utama">{t.simpan}</button>
+      </form>
+    </Kartu>
+
+    <Kartu judul={td.wajib}>
+      <span slot="aksi" class="lencana" data-status={status(instansi.wajibQr)}>
+        {instansi.wajibQr ? td.wajibNyala : td.wajibMati}
+      </span>
+      <form data-aksi="qr.atur" data-otomatis class="space-y-3 p-5">
+        <label class="centang">
+          <input
+            name="wajibQr"
+            type="checkbox"
+            role="switch"
+            checked={instansi.wajibQr}
+            class="saklar"
+          />
+          <span class="font-medium">{td.wajib}</span>
+        </label>
+        <p class="bantu">{td.bantuWajib}</p>
+        <p class:list={['umpan', instansi.wajibQr && !layarQr ? 'umpan-peringatan' : 'umpan-info']}>
+          <Ikon nama={instansi.wajibQr && !layarQr ? 'peringatan' : 'info'} />
+          <span>
+            {layarQr ? td.jumlahLayar(layarQr) : td.tanpaLayar}{' '}
+            <a href="/admin/devices" class="font-semibold underline">
+              {td.aturLayar}
+            </a>
+          </span>
+        </p>
+        <p data-pesan role="alert" class="galat"></p>
+      </form>
+    </Kartu>
+
+    <form data-aksi="lokasi.simpan" id="lokasi" class="space-y-6" data-gagal={tl.lokasiGagal}>
+      <Kartu judul={tl.lokasi}>
+        <div class="space-y-4 p-5">
+          <label class="centang">
+            <input
+              name="batasLokasi"
+              type="checkbox"
+              checked={instansi.batasLokasi}
+              class="kotak"
+            />
+            {tl.lokasiAktif}
+          </label>
+          <p class="bantu">{tl.bantuLokasi}</p>
+          <div>
+            <p class="label">{tl.titik}</p>
+            <!-- isolate: Leaflet's own z-indexes stay inside the map, under menus and tooltips. -->
+            <div
+              id="peta"
+              class="isolate h-80 w-full overflow-hidden rounded-lg border border-line-strong sm:h-96"
+              role="application"
+              aria-label={tl.petunjukPeta}
+            ></div>
+            <p
+              data-keterangan
+              class="bantu"
+              data-kosong={tl.belumAdaTitik}
+              data-petunjuk={tl.petunjukPeta}
+            ></p>
+          </div>
+          <input type="hidden" name="lat" value={instansi.lokasiLat ?? ''} />
+          <input type="hidden" name="lng" value={instansi.lokasiLng ?? ''} />
+          <div class="flex flex-wrap items-end gap-3">
+            <Isian label={tl.radius} bantu={tl.bantuRadius}>
+              <input
+                name="radiusMeter"
+                type="number"
+                required
+                min="50"
+                max="5000"
+                value={instansi.radiusMeter}
+                class="kolom w-40"
+              />
+            </Isian>
+            <button type="button" data-pakai-lokasi class="tombol tombol-sekunder mb-6">
+              <Ikon nama="lokasi" />
+              {tl.pakaiLokasi}
+            </button>
+          </div>
+        </div>
+      </Kartu>
+      <div class="flex items-center gap-4">
+        <button class="tombol tombol-utama">{t.simpan}</button>
+        <p data-pesan role="alert" class="galat"></p>
+      </div>
+    </form>
+
+    <Kartu judul={td.staf}>
+      <dl class="divide-y divide-line">
+        {staf.map(([label, url]) => (
+          <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-3">
+            <dt class="font-medium">{label}</dt>
+            <dd>
+              <a href={url} class="break-all text-primary-700 underline">
+                {url}
+              </a>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="bantu border-t border-line px-5 py-3">{td.bantuStaf}</p>
+    </Kartu>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-semibold">{td.cetakJudul}</h2>
+        <p class="text-ink-muted">{td.petunjuk}</p>
+      </div>
+      <button
+        id="cetak"
+        type="button"
+        class="tombol tombol-sekunder"
+        disabled={!layanan.length || instansi.wajibQr}
+      >
+        <Ikon nama="cetak" />
+        {td.cetak}
+      </button>
+    </div>
+    {instansi.wajibQr && (
+      <p class="umpan umpan-info">
+        <Ikon nama="info" />
+        {td.cetakMati}
+      </p>
+    )}
+    {layanan.length === 0 && <p class="kartu p-5 text-ink-muted">{td.kosong}</p>}
+  </div>
+
+  <div
+    class:list={[
+      'grid gap-6 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-2',
+      instansi.wajibQr && 'opacity-50 print:hidden',
+    ]}
+  >
+    {layanan.map((l) => (
+      <section class="kartu break-inside-avoid p-6 text-center print:border-2 print:border-black print:shadow-none">
+        <p class="text-lg font-semibold">{instansi.nama}</p>
+        <p class="mb-4 text-primary-700 print:text-black">{l.nama}</p>
+        <div class="mx-auto w-52" aria-hidden="true" set:html={renderSVG(l.url)} />
+        <p class="mt-4 font-semibold">{td.ajakan}</p>
+        <a href={l.url} class="bantu block break-all underline print:no-underline">
+          {l.url}
+        </a>
+      </section>
+    ))}
+  </div>
+</Admin>
+
+<script>
+  import L from 'leaflet';
+
+  document.querySelector('#cetak')?.addEventListener('click', () => window.print());
+
+  // Location limit: the admin clicks the map to set the point; the circle shows the radius.
+  const lokasi = document.querySelector<HTMLFormElement>('#lokasi')!;
+  const lat = lokasi.querySelector<HTMLInputElement>('[name="lat"]')!;
+  const lng = lokasi.querySelector<HTMLInputElement>('[name="lng"]')!;
+  const radius = lokasi.querySelector<HTMLInputElement>('[name="radiusMeter"]')!;
+  const keterangan = lokasi.querySelector<HTMLElement>('[data-keterangan]')!;
+  const pesanLokasi = lokasi.querySelector<HTMLElement>('[data-pesan]')!;
+  const WARNA = getComputedStyle(document.documentElement).getPropertyValue('--primary-600');
+
+  const awal = lat.value && lng.value ? L.latLng(Number(lat.value), Number(lng.value)) : null;
+  // No point yet: the whole of Indonesia.
+  const peta = L.map(lokasi.querySelector<HTMLElement>('#peta')!).setView(
+    awal ?? [-2.5, 118],
+    awal ? 17 : 5,
+  );
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    // The OSM tile policy needs a Referer; the site's same-origin policy would send none.
+    referrerPolicy: 'strict-origin-when-cross-origin',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(peta);
+  const lingkaran = L.circle([0, 0], { radius: 1, color: WARNA, weight: 2, fillOpacity: 0.15 });
+  const penanda = L.circleMarker([0, 0], {
+    radius: 8,
+    color: '#fff',
+    weight: 3,
+    fillColor: WARNA,
+    fillOpacity: 1,
+  });
+
+  function tandai(titik: L.LatLng | null, geser = false) {
+    keterangan.textContent = titik
+      ? `${titik.lat.toFixed(6)}, ${titik.lng.toFixed(6)} · ${keterangan.dataset.petunjuk}`
+      : keterangan.dataset.kosong!;
+    if (!titik) return;
+    lat.value = titik.lat.toFixed(6);
+    lng.value = titik.lng.toFixed(6);
+    lokasi.dispatchEvent(new Event('input')); // hidden fields fire no events: enable Save
+    penanda.setLatLng(titik).addTo(peta);
+    lingkaran
+      .setLatLng(titik)
+      .setRadius(Number(radius.value) || 0)
+      .addTo(peta);
+    if (geser) peta.setView(titik, 17);
+  }
+  tandai(awal);
+  // From far away the radius is too small to see: zoom in on the first rough click.
+  peta.on('click', (e) => tandai(e.latlng, peta.getZoom() < 15));
+  radius.addEventListener('input', () => lingkaran.setRadius(Number(radius.value) || 0));
+
+  lokasi.querySelector('[data-pakai-lokasi]')!.addEventListener('click', () => {
+    pesanLokasi.textContent = '';
+    if (!navigator.geolocation) {
+      pesanLokasi.textContent = lokasi.dataset.gagal!;
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => tandai(L.latLng(coords.latitude, coords.longitude), true),
+      () => (pesanLokasi.textContent = lokasi.dataset.gagal!),
+      { enableHighAccuracy: true, timeout: 15_000 },
+    );
+  });
+</script>

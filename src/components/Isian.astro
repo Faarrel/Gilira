@@ -1,0 +1,15 @@
+---
+// One form field: label above, the control in the slot, help text below (design.md §6).
+interface Props {
+  label: string;
+  bantu?: string;
+  lebar?: boolean;
+}
+const { label, bantu, lebar } = Astro.props;
+---
+
+<label class:list={['block', lebar && 'sm:col-span-2']}>
+  <span class="label">{label}</span>
+  <slot />
+  {bantu && <span class="bantu block">{bantu}</span>}
+</label>

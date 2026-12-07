@@ -1,0 +1,52 @@
+---
+// A kiosk's start screen: big buttons for its layanan, or straight into the only one.
+import Publik from '../../components/Publik.astro';
+import { akhiranKiosk, kioskSah } from '../../lib/antrian/kiosk.ts';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
+
+const token = Astro.params.token!;
+const perangkat = kioskSah(db, token);
+const instansi = perangkat && repo.cariInstansiId(db, perangkat.instansiId);
+if (!perangkat || !instansi) return new Response(null, { status: 404 });
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const akhiran = akhiranKiosk(token, Astro.url.searchParams.get('kertas'));
+const semua = new Map(repo.semuaLayanan(db, instansi.id).map((l) => [l.id, l]));
+const layanan = perangkat.layananDitampilkan.flatMap((id) => {
+  const l = semua.get(id);
+  return l?.aktif ? [l] : [];
+});
+if (layanan.length === 1) return Astro.redirect(`/${layanan[0]!.slug}${akhiran}`);
+const t = teks.daftar;
+---
+
+<Publik judul={instansi.nama} instansi={instansi} kiosk>
+  <h1 class="text-xl font-semibold">{t.pilihLayanan}</h1>
+  <p class="mb-4 text-ink-muted">{t.sentuhLayanan}</p>
+  {layanan.length === 0 && <p class="kartu p-5 text-ink-muted">{t.tidakAda}</p>}
+  <ul class="space-y-3">
+    {layanan.map((l) => (
+      <li>
+        <a
+          href={`/${l.slug}${akhiran}`}
+          class="kartu flex items-center gap-4 p-5 transition-colors hover:border-primary-600 focus-visible:ring-2"
+        >
+          <span
+            aria-hidden="true"
+            class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-2xl font-bold text-on-primary"
+          >
+            {l.awalan}
+          </span>
+          <span class="text-lg font-semibold">{l.nama}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Publik>
+
+<script>
+  // Stays up all day: refresh every few minutes so a renamed or closed layanan shows.
+  setTimeout(() => location.reload(), 5 * 60_000);
+</script>

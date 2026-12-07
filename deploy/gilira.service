@@ -1,0 +1,27 @@
+# /etc/systemd/system/gilira.service
+# Assumes the app in /opt/gilira, owned by user "gilira", with its settings in /opt/gilira/.env.
+[Unit]
+Description=Gilira (sistem antrian)
+After=network.target
+
+[Service]
+Type=simple
+User=gilira
+Group=gilira
+WorkingDirectory=/opt/gilira
+EnvironmentFile=/opt/gilira/.env
+Environment=NODE_ENV=production
+ExecStartPre=/usr/bin/node scripts/migrate.ts
+ExecStart=/usr/bin/node dist/server/entry.mjs
+Restart=on-failure
+RestartSec=3
+
+# Hardening: the app only writes to its data folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/gilira/data
+
+[Install]
+WantedBy=multi-user.target

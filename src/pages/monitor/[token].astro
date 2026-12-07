@@ -1,0 +1,310 @@
+---
+import Dasar from '../../components/Dasar.astro';
+import Ikon from '../../components/Ikon.astro';
+import { keadaanMonitor } from '../../lib/antrian/monitor.ts';
+import { db } from '../../lib/db/app.ts';
+import { cariInstansiId, cariPerangkatMonitor } from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
+
+const perangkat = cariPerangkatMonitor(db, Astro.params.token!);
+const awal = perangkat && keadaanMonitor(db, perangkat.token);
+const instansi = awal && cariInstansiId(db, perangkat.instansiId);
+if (!instansi) {
+  return new Response(null, { status: 404 });
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+const t = teks.monitor;
+---
+
+<Dasar judul={`${t.judul} · ${instansi.nama}`} tv class="h-screen overflow-hidden">
+  <div
+    id="monitor"
+    class="grid h-screen grid-rows-[auto_1fr_auto]"
+    data-token={perangkat.token}
+    data-awal={JSON.stringify(awal)}
+    data-belum-ada={t.belumAda}
+    data-kosong={t.loketKosong}
+    data-status={JSON.stringify({
+      dipanggil: teks.status.dipanggil,
+      dilayani: teks.status.dilayani,
+    })}
+    data-antre={t.antreLagi}
+  >
+    {/* Top bar like the public pages: identity left, clock right. */}
+    <header class="flex items-center gap-[1.2vw] border-b border-line bg-surface px-[3vw] py-[0.8vh]">
+      <img
+        id="logo"
+        src={instansi.logoUrl}
+        hidden={!instansi.logoUrl}
+        alt=""
+        class="h-[4.5vh] w-auto rounded-[1vh] object-contain"
+      />
+      <span
+        id="inisial"
+        aria-hidden="true"
+        hidden={!!instansi.logoUrl}
+        class="flex size-[4.5vh] items-center justify-center rounded-[1vh] bg-primary-600 text-[2.4vh] font-bold text-on-primary"
+      >
+        {instansi.nama.slice(0, 1).toUpperCase()}
+      </span>
+      <h1 id="nama" class="min-w-0 grow truncate text-[2.6vh] font-semibold">
+        {instansi.nama}
+      </h1>
+      <p class="flex shrink-0 items-baseline gap-[1vw]">
+        <span id="tanggal" class="text-[2vh] text-ink-muted"></span>
+        <span id="jam" class="text-[3.2vh] font-bold tabular-nums"></span>
+      </p>
+    </header>
+
+    <section id="panggung" class="flex min-h-0 flex-col gap-[2.5vh] px-[3vw] py-[3vh]">
+      {/* The call being announced now, from any loket. */}
+      <div
+        id="utama"
+        aria-live="assertive"
+        class="kartu relative flex min-h-0 flex-[3] flex-col items-center justify-center text-center transition-colors"
+      >
+        <p class="text-[3vh] font-medium tracking-wide text-ink-muted uppercase">
+          {t.sedangDipanggil}
+        </p>
+        <p
+          id="kode"
+          data-kode
+          class="text-[18vh] leading-none font-bold tracking-wide text-primary-700 tabular-nums"
+        ></p>
+        <p
+          id="loket"
+          class="mt-[2vh] rounded-full bg-primary-600 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight font-semibold text-on-primary"
+        ></p>
+        <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
+        <p
+          id="antre"
+          hidden
+          class="absolute top-[2vh] right-[2vh] rounded-full bg-primary-50 px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
+        ></p>
+      </div>
+
+      {/* One card per loket: what each counter is handling right now. */}
+      <ul id="daftar-loket" class="grid min-h-0 flex-[2] auto-rows-fr gap-[2vh]"></ul>
+    </section>
+
+    <footer class="flex items-center gap-[1.5vw] border-t border-line bg-surface px-[3vw]">
+      <span class="shrink-0 rounded-full bg-primary-600 px-[1.4vh] py-[0.4vh] text-[2vh] font-semibold text-on-primary">
+        {t.info}
+      </span>
+      <div class="min-w-0 grow overflow-hidden py-[1.1vh]">
+        <p id="berjalan" class="berjalan inline-block text-[2.6vh] whitespace-nowrap"></p>
+      </div>
+    </footer>
+  </div>
+
+  <p
+    id="offline"
+    role="status"
+    hidden
+    class="fixed top-[2vh] right-[2vh] flex items-center gap-[0.6vh] rounded-full bg-danger px-[1.6vh] py-[0.6vh] text-[1.8vh] font-medium text-white"
+  >
+    <Ikon nama="terputus" />
+    {t.offline}
+  </p>
+
+  <div
+    id="tirai"
+    class="fixed inset-0 flex flex-col items-center justify-center gap-[3vh] bg-bg/95"
+  >
+    <button id="mulai" type="button" class="tombol tombol-utama px-[5vw] py-[3vh] text-[5vh]">
+      {t.mulai}
+    </button>
+    <p class="text-[2.6vh] text-ink-muted">{t.petunjukMulai}</p>
+  </div>
+</Dasar>
+
+<script>
+  import type { KeadaanMonitor } from '../../lib/antrian/monitor.ts';
+  import { antrianPutar, buatAudioCaller } from '../../lib/audio/audio-caller.ts';
+  import { sambungAliran } from '../../lib/sse-klien.ts';
+
+  const suara = buatAudioCaller(); // starts loading the clips now
+  navigator.serviceWorker
+    ?.register('/sw.js', { scope: location.pathname.replace(/[^/]*$/, '') })
+    .catch((e) => console.warn('Service worker gagal didaftarkan', e));
+
+  type Panggilan = {
+    kodeTampil: string;
+    loket: string;
+    nomorLoket: number;
+    layanan: string;
+    loketId: number;
+  };
+
+  const akar = document.querySelector<HTMLElement>('#monitor')!;
+  const el = (id: string) => document.getElementById(id)!;
+  const awal = JSON.parse(akar.dataset.awal!) as KeadaanMonitor;
+  const namaStatus = JSON.parse(akar.dataset.status!) as Record<string, string>;
+  // Each call stays on the big card at least this long, even with sound off.
+  const TAMPIL_MIN_MS = 4000;
+
+  let keadaan = awal;
+  let sorot: number | null = null; // loket being announced
+  let antre = 0; // calls received but not yet finished announcing
+
+  // Settings the admin can change while the TV is on: applied without a reload.
+  function aturInstansi(i: KeadaanMonitor['instansi']) {
+    el('nama').textContent = i.nama;
+    const logo = el('logo') as HTMLImageElement;
+    logo.hidden = !i.logoUrl;
+    if (i.logoUrl && logo.getAttribute('src') !== i.logoUrl) logo.src = i.logoUrl;
+    el('inisial').hidden = !!i.logoUrl;
+    el('inisial').textContent = i.nama.slice(0, 1).toUpperCase();
+    if (i.zonaWaktu !== zona) aturZona(i.zonaWaktu);
+  }
+
+  function tampilBesar(p: Panggilan | null) {
+    el('kode').textContent = p?.kodeTampil ?? '–';
+    el('loket').textContent = p?.loket ?? akar.dataset.belumAda!;
+    el('layanan').textContent = p?.layanan ?? '';
+  }
+
+  // Colour per loket by its place on this monitor.
+  const warna = (i: number) => String(i);
+
+  // One row: a monitor shows at most 4 lokets (MAKS_LOKET_MONITOR).
+  const KOLOM = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'];
+  function renderLoket() {
+    const ul = el('daftar-loket');
+    const daftar = keadaan.loket;
+    const n = daftar.length;
+    ul.classList.remove(...KOLOM);
+    ul.classList.add(KOLOM[Math.min(Math.max(n, 1), 4) - 1]!);
+    ul.replaceChildren(
+      ...daftar.map((k, i) => {
+        const li = document.createElement('li');
+        li.className =
+          'kartu kartu-warna flex min-h-0 flex-col justify-center px-[1.5vw] py-[1.2vh] transition-colors';
+        li.dataset.warna = warna(i);
+        li.toggleAttribute('data-sorot', k.id === sorot);
+        const nama = document.createElement('p');
+        nama.className = 'truncate text-[2.8vh] font-semibold';
+        nama.toggleAttribute('data-nama', true);
+        nama.textContent = k.nama;
+        const kode = document.createElement('p');
+        kode.className = 'text-[9vh] leading-tight font-bold tabular-nums';
+        kode.toggleAttribute('data-kode', k.id === sorot);
+        kode.textContent = k.tiket?.kodeTampil ?? '–';
+        const info = document.createElement('p');
+        info.className = 'flex min-w-0 items-center gap-[0.8vw] text-[2.2vh] text-ink-muted';
+        info.toggleAttribute('data-info', true);
+        if (k.tiket) {
+          const status = document.createElement('span');
+          status.className = 'lencana';
+          status.dataset.status = k.tiket.status;
+          status.textContent = namaStatus[k.tiket.status]!;
+          const layanan = document.createElement('span');
+          layanan.className = 'truncate';
+          layanan.textContent = k.tiket.layanan;
+          info.append(status, layanan);
+        } else {
+          info.textContent = akar.dataset.kosong!;
+        }
+        li.append(nama, kode, info);
+        return li;
+      }),
+    );
+  }
+
+  function aturAntre() {
+    // The call on screen is not counted: only the ones still waiting their turn.
+    const lagi = Math.max(0, antre - 1);
+    el('antre').hidden = lagi === 0;
+    el('antre').textContent = akar.dataset.antre!.replace('{n}', String(lagi));
+  }
+
+  function render(k: KeadaanMonitor) {
+    keadaan = k;
+    aturInstansi(k.instansi);
+    // While calls are being announced, the big card belongs to the announcement queue.
+    if (antre === 0) tampilBesar(k.terakhir);
+    renderLoket();
+    if (el('berjalan').textContent !== k.teksBerjalan) el('berjalan').textContent = k.teksBerjalan;
+  }
+
+  // New call: the big card blinks softly for 3 s (a static border with reduced motion).
+  let kedipTimer: ReturnType<typeof setTimeout> | undefined;
+  function kedipkan() {
+    const utama = el('utama');
+    utama.classList.remove('panggilan-baru');
+    void utama.offsetWidth; // restart the animation
+    utama.classList.add('panggilan-baru');
+    clearTimeout(kedipTimer);
+    kedipTimer = setTimeout(() => utama.classList.remove('panggilan-baru'), 3000);
+  }
+
+  /*
+   * Several counters may call at the same moment. Each call waits its turn: the big card
+   * shows it and its loket card lights up while its sound plays, then the next one follows.
+   * The loket cards themselves always show the latest state at once.
+   */
+  const antri = antrianPutar();
+  function umumkan(p: Panggilan) {
+    antre++;
+    aturAntre();
+    void antri(async () => {
+      sorot = p.loketId;
+      tampilBesar(p);
+      renderLoket();
+      kedipkan();
+      try {
+        await Promise.all([
+          suara.panggil({ kode: p.kodeTampil, loket: p.nomorLoket }),
+          new Promise((r) => setTimeout(r, TAMPIL_MIN_MS)),
+        ]);
+      } finally {
+        antre--;
+        aturAntre();
+        if (antre === 0) {
+          sorot = null;
+          renderLoket();
+        }
+      }
+    });
+  }
+
+  let zona = '';
+  let fJam: Intl.DateTimeFormat;
+  let fTanggal: Intl.DateTimeFormat;
+  function aturZona(z: string) {
+    zona = z;
+    fJam = new Intl.DateTimeFormat('id-ID', { timeZone: z, hour: '2-digit', minute: '2-digit' });
+    fTanggal = new Intl.DateTimeFormat('id-ID', {
+      timeZone: z,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+  aturZona(awal.instansi.zonaWaktu);
+  const detik = () => {
+    const kini = new Date();
+    el('jam').textContent = fJam.format(kini);
+    el('tanggal').textContent = fTanggal.format(kini);
+  };
+  detik();
+  setInterval(detik, 1000);
+
+  render(awal);
+  sambungAliran(
+    `/api/stream?jenis=monitor&token=${encodeURIComponent(akar.dataset.token!)}`,
+    (_nama, data) => {
+      const k = data as KeadaanMonitor;
+      render(k);
+      if (k.baru) umumkan(k.baru);
+    },
+    (terhubung) => (el('offline').hidden = terhubung),
+  );
+
+  el('mulai').addEventListener('click', () => {
+    void suara.buka();
+    el('tirai').remove();
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+</script>
