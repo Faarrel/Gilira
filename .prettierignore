@@ -1,0 +1,6 @@
+dist
+.astro
+node_modules
+drizzle
+package-lock.json
+CLAUDE.md
