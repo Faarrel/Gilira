@@ -280,8 +280,8 @@ export const teks = {
       kolomUsername: 'Username',
       peran: 'Peran',
       bantuPeran:
-        'Operator memanggil antrian di loket. Supervisor juga memanggil dan melihat laporan. Admin hanya mengatur sistem, tidak memanggil antrian.',
-      namaPeran: { admin: 'Admin', supervisor: 'Supervisor', operator: 'Operator' },
+        'Operator memanggil antrian di loket. Admin mengatur sistem dan melihat laporan, tidak memanggil antrian.',
+      namaPeran: { admin: 'Admin', operator: 'Operator' },
       // One table per role, operators first: they are the accounts managed most often.
       kelompok: {
         operator: {
@@ -290,16 +290,11 @@ export const teks = {
           bantu: 'Memanggil antrian dari satu loket.',
           kosong: 'Belum ada operator.',
         },
-        supervisor: {
-          judul: 'Supervisor',
-          baru: 'Tambah supervisor',
-          bantu: 'Memanggil antrian dari loketnya dan melihat laporan.',
-          kosong: 'Belum ada supervisor.',
-        },
         admin: {
           judul: 'Admin',
           baru: 'Tambah admin',
-          bantu: 'Mengatur layanan, pengguna, perangkat, dan pengaturan. Tidak memanggil antrian.',
+          bantu:
+            'Mengatur layanan, pengguna, perangkat, dan pengaturan, serta melihat laporan. Tidak memanggil antrian.',
           kosong: 'Belum ada admin.',
         },
       },

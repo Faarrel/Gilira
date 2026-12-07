@@ -27,7 +27,7 @@ beforeAll(async () => {
   seed(db);
   repo.tambahInstansi(db, { slug: 'lain', nama: 'Instansi Lain' });
   const hash = await hashPassword('rahasia-123');
-  for (const peran of ['admin', 'supervisor', 'operator'] as const) {
+  for (const peran of ['admin', 'operator'] as const) {
     idPengguna[peran] = repo.tambahPengguna(db, {
       instansiId: 1,
       nama: peran,
@@ -73,13 +73,9 @@ describe('middleware', () => {
     ['admin', '/admin', 200],
     ['admin', '/operator', 302],
     ['admin', '/api/operator/aksi', 403],
-    ['supervisor', '/admin', 302],
-    ['supervisor', '/admin/reports', 200],
-    ['supervisor', '/api/admin/laporan/csv', 200],
-    ['supervisor', '/api/admin/laporan', 200],
-    ['supervisor', '/api/admin', 403],
+    ['admin', '/admin/reports', 200],
+    ['admin', '/api/admin/laporan', 200],
     ['operator', '/api/admin/laporan', 403],
-    ['supervisor', '/operator', 200],
     ['operator', '/operator', 200],
     ['operator', '/admin', 302],
     ['operator', '/admin/reports', 302],
@@ -93,7 +89,6 @@ describe('middleware', () => {
       (await lewat(konteks(pola, { token: tokenUntuk(peran) }))).headers.get('Location');
     expect(await ke('admin', '/operator')).toBe('/admin');
     expect(await ke('operator', '/admin')).toBe('/operator');
-    expect(await ke('supervisor', '/admin/users')).toBe('/operator');
   });
 
   it('menolak sesi dari instansi lain', async () => {
@@ -161,8 +156,8 @@ describe('POST /api/auth/masuk', () => {
   it('membatasi 5 percobaan per IP dan per akun', async () => {
     for (let i = 0; i < 5; i++) await coba('2.2.2.2', `x${i}`, 'salah');
     expect((await coba('2.2.2.2', 'operator', 'rahasia-123')).status).toBe(429);
-    for (let i = 0; i < 5; i++) await coba(`3.3.3.${i}`, 'supervisor', 'salah');
-    expect((await coba('3.3.3.9', 'supervisor', 'rahasia-123')).status).toBe(429);
+    for (let i = 0; i < 5; i++) await coba(`3.3.3.${i}`, 'admin', 'salah');
+    expect((await coba('3.3.3.9', 'admin', 'rahasia-123')).status).toBe(429);
   });
 });
 

@@ -17,7 +17,7 @@ const tp = t.pengguna;
 const pengguna = repo.semuaPengguna(db, instansi.id);
 const loket = repo.semuaLoket(db, instansi.id);
 const namaLoket = new Map(loket.map((l) => [l.id, l.nama]));
-const kelompok = (['operator', 'supervisor', 'admin'] as const).map((peran) => ({
+const kelompok = (['operator', 'admin'] as const).map((peran) => ({
   peran,
   teks: tp.kelompok[peran],
   daftar: pengguna.filter((p) => p.peran === peran),

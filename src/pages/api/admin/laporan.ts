@@ -7,7 +7,7 @@ import { json } from '../../../lib/http.ts';
 import { teks } from '../../../lib/teks.ts';
 import { waktuLokal } from '../../../lib/waktu.ts';
 
-/** Report as a PDF file. Admin and supervisor only (src/middleware.ts). */
+/** Report as a PDF file. Admin only (src/middleware.ts). */
 export const GET: APIRoute = async ({ url, locals }) => {
   const inst = repo.cariInstansiId(db, locals.pengguna!.instansiId)!;
   const f = bacaFilter(url.searchParams, waktuLokal(new Date(), inst.zonaWaktu).tanggal);

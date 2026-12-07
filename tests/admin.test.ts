@@ -308,11 +308,11 @@ describe('pengguna', () => {
       aksi: 'pengguna.tambah',
       nama: 'Cici',
       username: 'cici',
-      peran: 'supervisor',
+      peran: 'operator',
       password: 'rahasia-cici',
     });
     const { token } = buatSesi(db, id);
-    await jalankan({ aksi: 'pengguna.ubah', id, nama: 'Cici', peran: 'supervisor' });
+    await jalankan({ aksi: 'pengguna.ubah', id, nama: 'Cici', peran: 'operator' });
     expect(periksaSesi(db, token)).toBeNull();
 
     const diri = { aksi: 'pengguna.ubah', id: admin.penggunaId, nama: 'Admin' };
@@ -320,6 +320,17 @@ describe('pengguna', () => {
     await ditolak(jalankan({ ...diri, peran: 'admin' }), pesan);
     await ditolak(jalankan({ ...diri, peran: 'operator', aktif: 'on' }), pesan);
     await jalankan({ ...diri, nama: 'Admin Utama', peran: 'admin', aktif: 'on' });
+  });
+
+  it('hanya mengenal peran admin dan operator', () => {
+    const r = skemaAdmin.safeParse({
+      aksi: 'pengguna.tambah',
+      nama: 'Sup',
+      username: 'sup',
+      peran: 'supervisor',
+      password: 'rahasia-sup',
+    });
+    expect(r.success).toBe(false);
   });
 
   it('menautkan akun ke satu loket milik instansi ini', async () => {
