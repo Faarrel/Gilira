@@ -1,6 +1,8 @@
 ---
 import Admin from '../../../components/Admin.astro';
-import { g } from '../../../components/gaya-admin.ts';
+import Ikon from '../../../components/Ikon.astro';
+import Isian from '../../../components/Isian.astro';
+import Kartu from '../../../components/Kartu.astro';
 import { db } from '../../../lib/db/app.ts';
 import * as repo from '../../../lib/db/repo.ts';
 import { teks } from '../../../lib/teks.ts';
@@ -22,100 +24,170 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
 ---
 
 <Admin judul={tp.judul} instansi={instansi}>
-  <form data-aksi="instansi.simpan" class:list={[g.kartu, g.form]}>
-    <label class={g.label}>
-      {t.nama}
-      <input name="nama" required maxlength="100" value={instansi.nama} class={g.kolom} />
-    </label>
-    <label class={g.label}>
-      {tp.logo}
-      <input name="logoUrl" maxlength="500" value={instansi.logoUrl} class={g.kolom} />
-    </label>
-    <label class={g.label}>
-      {tp.warna}
-      <input
-        name="warnaUtama"
-        type="color"
-        value={instansi.warnaUtama}
-        class:list={[g.kolom, 'p-1']}
-      />
-    </label>
-    <label class={g.label}>
-      {tp.zona}
-      <select name="zonaWaktu" class={g.kolom}>
-        {zona.map((z) => (
-          <option selected={z === instansi.zonaWaktu}>{z}</option>
-        ))}
-      </select>
-    </label>
-    <label class={g.label}>
-      {tp.estimasi}
-      <input
-        name="waktuLayananMenit"
-        type="number"
-        min="1"
-        max="240"
-        required
-        value={Math.max(1, Math.round(instansi.waktuLayananDefaultDetik / 60))}
-        class={g.kolom}
-      />
-    </label>
-    <label class={g.label}>
-      {tp.maksUlang}
-      <input
-        name="maksPanggilUlang"
-        type="number"
-        min="1"
-        max="20"
-        required
-        value={instansi.maksPanggilUlang}
-        class={g.kolom}
-      />
-    </label>
-    <label class={g.centang}>
-      <input name="wajibNoHp" type="checkbox" checked={instansi.wajibNoHp} class={g.kotak} />
-      {tp.wajibNoHp}
-    </label>
-    <label class={g.centang}>
-      <input
-        name="prioritasAktif"
-        type="checkbox"
-        checked={instansi.prioritasAktif}
-        class={g.kotak}
-      />
-      {tp.prioritas}
-    </label>
-
-    <fieldset class="sm:col-span-2">
-      <legend class="mb-2 font-semibold">{tp.jam}</legend>
-      <div class="grid grid-cols-[auto_1fr_1fr_auto] items-center gap-x-3 gap-y-2">
-        {hari.map(([nama, j], i) => (
-          <>
-            <span>{nama}</span>
-            <label>
-              <span class="sr-only">
-                {tp.buka} {nama}
-              </span>
-              <input name={`jam.${i}.buka`} type="time" value={j.buka} class={g.kolom} />
-            </label>
-            <label>
-              <span class="sr-only">
-                {tp.tutup} {nama}
-              </span>
-              <input name={`jam.${i}.tutup`} type="time" value={j.tutup} class={g.kolom} />
-            </label>
-            <label class={g.centang}>
-              <input name={`jam.${i}.libur`} type="checkbox" checked={j.libur} class={g.kotak} />
-              {tp.libur}
-            </label>
-          </>
-        ))}
+  <form data-aksi="instansi.simpan" class="space-y-6">
+    <Kartu judul={tp.identitas}>
+      <div class="grid gap-4 p-5 sm:grid-cols-2">
+        <Isian label={t.nama}>
+          <input name="nama" required maxlength="100" value={instansi.nama} class="kolom" />
+        </Isian>
+        <Isian label={tp.logo} bantu={tp.bantuLogo}>
+          <input name="logoUrl" maxlength="500" value={instansi.logoUrl} class="kolom" />
+        </Isian>
+        <div>
+          <Isian label={tp.warna} bantu={tp.bantuWarna}>
+            <input
+              id="warna"
+              name="warnaUtama"
+              type="color"
+              value={instansi.warnaUtama}
+              class="kolom w-24 p-1"
+            />
+          </Isian>
+          <div
+            id="peringatan-warna"
+            hidden
+            role="status"
+            class="umpan umpan-peringatan mt-2"
+            data-teks={tp.kontrasRendah}
+          >
+            <Ikon nama="peringatan" />
+            <div>
+              <p data-isi></p>
+              <button type="button" id="pakai-gelap" class="mt-2 tombol tombol-sekunder">
+                <span class="size-4 rounded" data-contoh></span>
+                {tp.pakaiGelap}
+              </button>
+            </div>
+          </div>
+        </div>
+        <Isian label={tp.zona}>
+          <select name="zonaWaktu" class="kolom">
+            {zona.map((z) => (
+              <option selected={z === instansi.zonaWaktu}>{z}</option>
+            ))}
+          </select>
+        </Isian>
       </div>
-    </fieldset>
+    </Kartu>
 
-    <p data-pesan role="alert" class={g.pesan}></p>
-    <div>
-      <button class={g.tombol}>{t.simpan}</button>
+    <Kartu judul={tp.aturan}>
+      <div class="grid gap-4 p-5 sm:grid-cols-2">
+        <Isian label={tp.estimasi} bantu={tp.bantuEstimasi}>
+          <input
+            name="waktuLayananMenit"
+            type="number"
+            min="1"
+            max="240"
+            required
+            value={Math.max(1, Math.round(instansi.waktuLayananDefaultDetik / 60))}
+            class="kolom"
+          />
+        </Isian>
+        <Isian label={tp.maksUlang}>
+          <input
+            name="maksPanggilUlang"
+            type="number"
+            min="1"
+            max="20"
+            required
+            value={instansi.maksPanggilUlang}
+            class="kolom"
+          />
+        </Isian>
+        <label class="centang">
+          <input name="wajibNoHp" type="checkbox" checked={instansi.wajibNoHp} class="kotak" />
+          {tp.wajibNoHp}
+        </label>
+        <label class="centang">
+          <input
+            name="prioritasAktif"
+            type="checkbox"
+            checked={instansi.prioritasAktif}
+            class="kotak"
+          />
+          {tp.prioritas}
+        </label>
+      </div>
+    </Kartu>
+
+    <Kartu judul={tp.jam}>
+      <div class="overflow-x-auto">
+        <table class="tabel">
+          <thead>
+            <tr>
+              <th>{tp.kolomHari}</th>
+              <th>{tp.buka}</th>
+              <th>{tp.tutup}</th>
+              <th>{tp.libur}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hari.map(([nama, j], i) => (
+              <tr>
+                <td class="font-medium">{nama}</td>
+                <td>
+                  <label>
+                    <span class="sr-only">
+                      {tp.buka} {nama}
+                    </span>
+                    <input name={`jam.${i}.buka`} type="time" value={j.buka} class="kolom w-36" />
+                  </label>
+                </td>
+                <td>
+                  <label>
+                    <span class="sr-only">
+                      {tp.tutup} {nama}
+                    </span>
+                    <input name={`jam.${i}.tutup`} type="time" value={j.tutup} class="kolom w-36" />
+                  </label>
+                </td>
+                <td>
+                  <label class="centang">
+                    <input
+                      name={`jam.${i}.libur`}
+                      type="checkbox"
+                      checked={j.libur}
+                      class="kotak"
+                    />
+                    <span class="sr-only">
+                      {tp.libur} {nama}
+                    </span>
+                  </label>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Kartu>
+
+    <div class="flex items-center gap-4">
+      <button class="tombol tombol-utama">{t.simpan}</button>
+      <p data-pesan role="alert" class="galat"></p>
     </div>
   </form>
 </Admin>
+
+<script>
+  import { kontras, versiGelap } from '../../../lib/warna.ts';
+
+  // design.md §3.6: warn when white text on the chosen colour is below 4.5:1, offer a darker one.
+  const warna = document.querySelector<HTMLInputElement>('#warna')!;
+  const kotak = document.querySelector<HTMLElement>('#peringatan-warna')!;
+  function periksa() {
+    const rasio = kontras(warna.value, '#ffffff');
+    kotak.hidden = rasio >= 4.5;
+    if (kotak.hidden) return;
+    const gelap = versiGelap(warna.value);
+    kotak.querySelector('[data-isi]')!.textContent = kotak.dataset
+      .teks!.replace('{rasio}', rasio.toFixed(1).replace('.', ','))
+      .replace('{warna}', gelap);
+    kotak.querySelector<HTMLElement>('[data-contoh]')!.style.background = gelap;
+    kotak.querySelector<HTMLElement>('#pakai-gelap')!.onclick = () => {
+      warna.value = gelap;
+      periksa();
+    };
+  }
+  warna.addEventListener('input', periksa);
+  periksa();
+</script>

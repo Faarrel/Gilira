@@ -12,7 +12,8 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   const pengunjung = await halamanBaru(browser);
   await pengunjung.goto('/');
   await expect(pengunjung).toHaveURL(/\/contoh\/$/);
-  await pengunjung.getByRole('radio', { name: /Pendaftaran/ }).check();
+  // A service card opens the short form (a bottom sheet on phones).
+  await pengunjung.getByRole('button', { name: /Pendaftaran/ }).click();
   await pengunjung.getByRole('button', { name: 'Ambil nomor antrian' }).click();
   await expect(pengunjung).toHaveURL(/\/contoh\/tiket\/[a-z2-9]{10}$/);
   await expect(pengunjung.getByText('A001', { exact: true })).toBeVisible();
@@ -43,9 +44,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(operator).toHaveURL(/\/contoh\/admin$/);
   await operator.goto('/contoh/operator');
   await operator.getByRole('button', { name: 'Loket 1' }).click();
-  await expect(
-    operator.getByRole('heading', { name: /Menunggu: Pendaftaran \(1\)/ }),
-  ).toBeVisible();
+  await expect(operator.getByRole('heading', { name: 'Antrian menunggu (1)' })).toBeVisible();
 
   // Call: the monitor and the visitor's ticket update without a reload.
   await operator.keyboard.press('n');
@@ -81,7 +80,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect
     .poll(() =>
       monitor.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue('--warna'),
+        getComputedStyle(document.documentElement).getPropertyValue('--primary-600'),
       ),
     )
     .toBe('#b91c1c');

@@ -1,0 +1,92 @@
+---
+// Shell for staff pages: icon sidebar and top bar (design.md §5, §6).
+import { peranUntuk } from '../lib/auth/akses.ts';
+import type { Instansi } from '../lib/db/skema.ts';
+import type { NamaIkon } from '../lib/ikon.ts';
+import { teks } from '../lib/teks.ts';
+import Dasar from './Dasar.astro';
+import Ikon from './Ikon.astro';
+import Keluar from './Keluar.astro';
+
+interface Props {
+  judul: string;
+  instansi: Instansi;
+}
+const { judul, instansi } = Astro.props;
+const t = teks.admin;
+const pengguna = Astro.locals.pengguna!;
+// Only the pages this role may open.
+const menu = (
+  [
+    ['/operator', teks.operator.judul, 'operator'],
+    ['/admin', t.menu.layanan, 'layanan'],
+    ['/admin/pengguna', t.menu.pengguna, 'pengguna'],
+    ['/admin/monitor', t.menu.monitor, 'monitor'],
+    ['/admin/pengaturan', t.menu.pengaturan, 'pengaturan'],
+    ['/admin/qr', t.menu.qr, 'qr'],
+    ['/admin/laporan', t.menu.laporan, 'laporan'],
+    ['/admin/audit', t.menu.audit, 'audit'],
+  ] as const satisfies readonly (readonly [string, string, NamaIkon])[]
+)
+  .filter(([akhir]) => peranUntuk(`/[instansi]${akhir}`)?.includes(pengguna.peran))
+  .map(([akhir, label, ikon]) => [`/${instansi.slug}${akhir}`, label, ikon] as const);
+const kini = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<Dasar judul={judul} warna={instansi.warnaUtama}>
+  <div class="flex min-h-screen">
+    <nav
+      aria-label={t.navigasi}
+      class="sticky top-0 flex h-screen w-[72px] shrink-0 flex-col items-center gap-1 bg-primary-700 py-3 print:hidden"
+    >
+      <a
+        href={menu[0]?.[0]}
+        aria-label={instansi.nama}
+        data-tip={instansi.nama}
+        class="mb-3 flex size-12 items-center justify-center overflow-hidden rounded-xl bg-white text-lg font-bold text-primary-700"
+      >
+        {instansi.logoUrl ? (
+          <img src={instansi.logoUrl} alt="" class="size-full object-contain p-1" />
+        ) : (
+          instansi.nama.slice(0, 1).toUpperCase()
+        )}
+      </a>
+      {menu.map(([href, label, ikon]) => (
+        <a
+          href={href}
+          aria-label={label}
+          data-tip={label}
+          aria-current={kini === href ? 'page' : undefined}
+          class="relative flex size-12 items-center justify-center rounded-lg text-white/85 hover:bg-primary-600 hover:text-white aria-[current=page]:bg-primary-600 aria-[current=page]:text-white aria-[current=page]:before:absolute aria-[current=page]:before:-left-3 aria-[current=page]:before:h-6 aria-[current=page]:before:w-1 aria-[current=page]:before:rounded-r aria-[current=page]:before:bg-white"
+        >
+          <Ikon nama={ikon} class="size-6" />
+        </a>
+      ))}
+      <div class="mt-auto">
+        <Keluar slug={instansi.slug} />
+      </div>
+    </nav>
+
+    <div class="flex min-w-0 grow flex-col">
+      <header class="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 print:hidden">
+        <h1 class="truncate text-xl font-semibold">{judul}</h1>
+        <div class="flex items-center gap-3">
+          <slot name="kanan" />
+          <div class="text-right leading-tight">
+            <p class="font-medium">{pengguna.nama}</p>
+            <p class="text-xs text-ink-muted">{t.pengguna.namaPeran[pengguna.peran]}</p>
+          </div>
+          <span
+            aria-hidden="true"
+            class="flex size-10 items-center justify-center rounded-full bg-primary-100 font-semibold text-primary-700"
+          >
+            {pengguna.nama.slice(0, 1).toUpperCase()}
+          </span>
+        </div>
+      </header>
+      <main class="mx-auto w-full max-w-[1440px] grow p-4 sm:p-6 print:p-0">
+        <slot />
+      </main>
+    </div>
+  </div>
+</Dasar>

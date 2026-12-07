@@ -2,18 +2,22 @@
   import { onMount } from 'svelte';
   import { bolehDari, type JenisAksi } from '../lib/antrian/aturan.ts';
   import type { DataOperator } from '../lib/antrian/operator.ts';
+  import type { NamaIkon } from '../lib/ikon.ts';
   import { sambungAliran } from '../lib/sse-klien.ts';
   import { teks } from '../lib/teks.ts';
+  import Ikon from './Ikon.svelte';
 
   interface Props {
     slug: string;
+    nama: string;
     daftarLoket: { id: number; nama: string }[];
   }
-  let { slug, daftarLoket }: Props = $props();
+  let { slug, nama, daftarLoket }: Props = $props();
 
   const t = teks.operator;
   const kunciLoket = $derived(`gilira_loket_${slug}`);
   const JEDA_MS = 10_000;
+  const PER_HALAMAN = 10;
   const PINTASAN: Record<string, JenisAksi> = {
     n: 'berikutnya',
     r: 'ulang',
@@ -22,7 +26,20 @@
     l: 'lewati',
     t: 'tahan',
   };
-  const AKSI_UTAMA = ['berikutnya', 'ulang', 'mulai', 'selesai', 'lewati', 'tahan'] as const;
+  const IKON_AKSI: Record<JenisAksi, NamaIkon> = {
+    berikutnya: 'panggil',
+    panggil: 'panggil',
+    ulang: 'ulang',
+    mulai: 'mulai',
+    selesai: 'selesai',
+    lewati: 'lewati',
+    tahan: 'tahan',
+    transfer: 'transfer',
+  };
+  const kunciDari = (aksi: JenisAksi) =>
+    Object.keys(PINTASAN)
+      .find((k) => PINTASAN[k] === aksi)
+      ?.toUpperCase();
 
   let loketId = $state<number | null>(null);
   let data = $state<DataOperator | null>(null);
@@ -31,6 +48,8 @@
   let sibuk = $state(false);
   let kini = $state(Date.now());
   let tujuan = $state('');
+  let filter = $state<number | null>(null);
+  let halaman = $state(0);
   let dialogBantuan: HTMLDialogElement;
 
   const aktif = $derived(data?.aktif ?? null);
@@ -46,6 +65,43 @@
     const detik = Math.max(0, Math.floor((kini - sejak) / 1000));
     return `${Math.floor(detik / 60)}:${String(detik % 60).padStart(2, '0')}`;
   });
+  const salam = $derived.by(() => {
+    const jam = new Date(kini).getHours();
+    return jam < 11
+      ? t.salam.pagi
+      : jam < 15
+        ? t.salam.siang
+        : jam < 18
+          ? t.salam.sore
+          : t.salam.malam;
+  });
+
+  // Every waiting ticket for this counter, in queue order (priority first, then oldest).
+  const semuaMenunggu = $derived(
+    (data?.menunggu ?? [])
+      .flatMap((l) => l.tiket)
+      .sort((a, b) => b.prioritas - a.prioritas || a.id - b.id),
+  );
+  const tersaring = $derived(
+    filter === null ? semuaMenunggu : semuaMenunggu.filter((m) => m.layananId === filter),
+  );
+  const jumlahHalaman = $derived(Math.max(1, Math.ceil(tersaring.length / PER_HALAMAN)));
+  const baris = $derived(tersaring.slice(halaman * PER_HALAMAN, (halaman + 1) * PER_HALAMAN));
+  $effect(() => {
+    if (halaman >= jumlahHalaman) halaman = jumlahHalaman - 1;
+  });
+
+  const statistik = $derived([
+    { label: t.statistik.menunggu, nilai: data?.statistik.menunggu, ikon: 'antrian' as NamaIkon },
+    { label: t.statistik.dilayani, nilai: data?.statistik.dilayani, ikon: 'mulai' as NamaIkon },
+    { label: t.statistik.selesai, nilai: data?.statistik.selesai, ikon: 'selesai' as NamaIkon },
+  ]);
+  const saringan = $derived([
+    { id: null as number | null, nama: t.semua, jumlah: semuaMenunggu.length },
+    ...(data?.menunggu ?? []).map((l) => ({ id: l.id, nama: l.nama, jumlah: l.tiket.length })),
+  ]);
+
+  const fJam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
 
   function pilihLoket(id: number | null) {
     loketId = id;
@@ -142,171 +198,347 @@
 
 <svelte:window onkeydown={tombolKeyboard} />
 
-{#snippet daftarTiket(
+{#snippet tombolAksi(aksi: JenisAksi, utama: boolean, besar = false)}
+  <button
+    type="button"
+    class={[
+      'tombol w-full',
+      utama ? 'tombol-utama' : 'tombol-sekunder',
+      besar ? 'tombol-besar' : 'px-2',
+    ]}
+    disabled={!bisa(aksi)}
+    aria-keyshortcuts={kunciDari(aksi)}
+    onclick={() => jalankan(aksi)}
+  >
+    <Ikon nama={IKON_AKSI[aksi]} />
+    {t.aksi[aksi]}
+    <!-- Small buttons leave the key to the help dialog and aria-keyshortcuts. -->
+    {#if besar && kunciDari(aksi)}<kbd class="font-sans text-xs opacity-75">
+        {kunciDari(aksi)}
+      </kbd>{/if}
+  </button>
+{/snippet}
+
+{#snippet tombolPanggil(id: number, kode: string)}
+  <button
+    type="button"
+    class="tombol tombol-sekunder"
+    disabled={!bisa('panggil')}
+    title={aktif ? t.selesaikanDulu : undefined}
+    aria-label={`${t.aksi.panggil} ${kode}`}
+    onclick={() => jalankan('panggil', id)}
+  >
+    <Ikon nama="panggil" />
+    {t.aksi.panggil}
+  </button>
+{/snippet}
+
+{#snippet tabelRingkas(
   judul: string,
-  daftar: { id: number; kodeTampil: string; prioritas: number; layanan: string }[],
-  tampilkanLayanan: boolean,
+  status: 'ditahan' | 'dilewati',
+  daftar: DataOperator['ditahan'],
 )}
-  <section class="space-y-2">
-    <h3 class="font-semibold">{judul} ({daftar.length})</h3>
+  <section class="kartu min-w-0" aria-labelledby={`judul-${status}`}>
+    <h2 id={`judul-${status}`} class="border-b border-line px-5 py-3 text-base font-semibold">
+      {judul} ({daftar.length})
+    </h2>
     {#if daftar.length === 0}
-      <p class="text-slate-600">{t.tidakAda}</p>
+      <p class="px-5 py-4 text-ink-muted">{t.tidakAda}</p>
     {:else}
-      <ul class="max-h-64 space-y-1 overflow-y-auto">
-        {#each daftar as tiket (tiket.id)}
-          <li
-            class="flex items-center justify-between gap-2 rounded border border-slate-200 px-3 py-1"
-          >
-            <span>
-              <span class="font-mono text-lg font-bold">{tiket.kodeTampil}</span>
-              {#if tiket.prioritas}
-                <span class="ml-1 rounded bg-amber-200 px-1.5 text-sm text-amber-950">
-                  {t.prioritas}
-                </span>
-              {/if}
-              {#if tampilkanLayanan}<span class="ml-1 text-sm text-slate-600">
-                  {tiket.layanan}
-                </span>{/if}
-            </span>
-            <button
-              type="button"
-              class="min-h-11 rounded border border-slate-400 px-3 disabled:opacity-40"
-              disabled={!bisa('panggil')}
-              onclick={() => jalankan('panggil', tiket.id)}
-            >
-              {t.aksi.panggil}
-            </button>
-          </li>
-        {/each}
-      </ul>
+      <div class="max-h-80 overflow-auto">
+        <table class="tabel">
+          <tbody>
+            {#each daftar as tiket (tiket.id)}
+              <tr>
+                <td class="font-semibold tabular-nums">{tiket.kodeTampil}</td>
+                <td>{tiket.layanan}</td>
+                <td><span class="lencana" data-status={status}>{teks.status[status]}</span></td>
+                <td class="text-right">{@render tombolPanggil(tiket.id, tiket.kodeTampil)}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
     {/if}
   </section>
 {/snippet}
 
 {#if !loketId}
-  <section class="max-w-md space-y-3">
-    <h2 class="text-xl font-semibold">{t.pilihLoket}</h2>
-    {#each daftarLoket as l (l.id)}
-      <button
-        type="button"
-        class="block min-h-14 w-full rounded-lg border-2 border-slate-300 px-4 text-left text-lg font-semibold hover:border-(--warna)"
-        onclick={() => pilihLoket(l.id)}
-      >
-        {l.nama}
-      </button>
-    {:else}
-      <p>{t.tidakAdaLoket}</p>
-    {/each}
-  </section>
-{:else}
-  <div class="mb-4 flex flex-wrap items-center gap-3">
-    <h2 class="text-xl font-semibold">{data?.loket.nama ?? ''}</h2>
-    <button
-      type="button"
-      class="min-h-11 rounded border border-slate-400 px-3"
-      onclick={() => pilihLoket(null)}
-    >
-      {t.gantiLoket}
-    </button>
-    <button
-      type="button"
-      class="min-h-11 rounded border border-slate-400 px-3"
-      aria-keyshortcuts="?"
-      onclick={() => dialogBantuan.showModal()}
-    >
-      {t.bantuan}
-    </button>
-    {#if putus}<p role="status" class="text-red-700">{t.gagal}</p>{/if}
-  </div>
-
-  <div class="grid gap-6 md:grid-cols-[3fr_2fr]">
-    <section class="space-y-4" aria-labelledby="judul-aktif">
-      <h2 id="judul-aktif" class="sr-only">{t.tiketAktif}</h2>
-      <div class="rounded-xl bg-(--warna) p-6 text-(--warna-teks)" aria-live="polite">
-        {#if aktif}
-          <p class="text-lg">{aktif.layanan}{aktif.nama ? ` · ${aktif.nama}` : ''}</p>
-          <p class="text-7xl font-bold tracking-wider">{aktif.kodeTampil}</p>
-          <p class="mt-2 text-lg">
-            {teks.status[aktif.status]} · {t.dipanggilKali(aktif.jumlahDipanggil)}
-            {#if aktif.prioritas}· {t.prioritas}{/if}
-          </p>
-          <p class="text-lg">{t.lama}: <span class="font-mono" role="timer">{lama}</span></p>
-        {:else}
-          <p class="py-8 text-xl">{t.kosong}</p>
-        {/if}
-      </div>
-
-      {#if aktif?.batasUlang}
-        <p role="alert" class="rounded bg-amber-100 p-3 text-amber-950">{t.batasUlang}</p>
-      {/if}
-      <p role="alert" class="min-h-6 text-red-700">{pesan}</p>
-
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {#each AKSI_UTAMA as aksi (aksi)}
-          {@const kunci = Object.keys(PINTASAN).find((k) => PINTASAN[k] === aksi)!}
-          <button
-            type="button"
-            class={[
-              'min-h-14 rounded-lg px-3 text-lg font-semibold disabled:opacity-40',
-              aksi === 'berikutnya'
-                ? 'col-span-2 bg-(--warna) text-(--warna-teks) sm:col-span-3'
-                : 'border-2 border-slate-400',
-            ]}
-            disabled={!bisa(aksi)}
-            aria-keyshortcuts={kunci.toUpperCase()}
-            onclick={() => jalankan(aksi)}
-          >
-            {t.aksi[aksi]}
-            <span class="text-sm font-normal opacity-80">({kunci.toUpperCase()})</span>
-          </button>
-        {/each}
-      </div>
-
-      <div class="flex flex-wrap items-end gap-3">
-        <label class="grow">
-          {t.transferKe}
-          <select
-            bind:value={tujuan}
-            class="mt-1 block min-h-11 w-full rounded border border-slate-400 px-2"
-          >
-            <option value=""></option>
-            {#each data?.layananTujuan ?? [] as l (l.id)}
-              <option value={String(l.id)} disabled={l.id === aktif?.layananId}>{l.nama}</option>
-            {/each}
-          </select>
-        </label>
+  <section class="kartu mx-auto max-w-md p-6">
+    <h2 class="mb-1 text-xl font-semibold">{salam}, {nama}</h2>
+    <p class="mb-5 text-ink-muted">{t.pilihLoket}</p>
+    <div class="space-y-3">
+      {#each daftarLoket as l (l.id)}
         <button
           type="button"
-          class="min-h-11 rounded-lg border-2 border-slate-400 px-4 font-semibold disabled:opacity-40"
-          disabled={!bisa('transfer')}
-          onclick={() => jalankan('transfer')}
+          class="tombol tombol-sekunder tombol-besar w-full justify-between"
+          onclick={() => pilihLoket(l.id)}
         >
-          {t.aksi.transfer}
+          {l.nama}
+          <Ikon nama="kanan" />
         </button>
-      </div>
-    </section>
-
-    <aside class="space-y-6">
-      {#each data?.menunggu ?? [] as l (l.id)}
-        {@render daftarTiket(`${t.menunggu}: ${l.nama}`, l.tiket, false)}
+      {:else}
+        <p class="umpan umpan-info">{t.tidakAdaLoket}</p>
       {/each}
-      {@render daftarTiket(t.ditahan, data?.ditahan ?? [], true)}
-      {@render daftarTiket(t.dilewati, data?.dilewati ?? [], true)}
+    </div>
+  </section>
+{:else}
+  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+    <div class="min-w-0 space-y-6">
+      <section class="kartu flex flex-wrap items-center justify-between gap-4 p-6">
+        <div>
+          <p class="text-ink-muted">{salam}, {nama}</p>
+          <h2 class="text-xl font-semibold">{data?.loket.nama ?? ''}</h2>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button type="button" class="tombol tombol-hantu" onclick={() => pilihLoket(null)}>
+              {t.gantiLoket}
+            </button>
+            <button
+              type="button"
+              class="tombol tombol-hantu"
+              aria-keyshortcuts="?"
+              onclick={() => dialogBantuan.showModal()}
+            >
+              <Ikon nama="bantuan" />
+              {t.bantuan}
+            </button>
+          </div>
+        </div>
+        <div class="w-full sm:w-auto">
+          {@render tombolAksi('berikutnya', true, true)}
+          {#if aktif}<p class="bantu text-center">{t.selesaikanDulu}</p>{/if}
+        </div>
+      </section>
+
+      {#if putus}
+        <p role="status" class="umpan umpan-bahaya"><Ikon nama="terputus" />{t.gagal}</p>
+      {/if}
+
+      <dl class="grid gap-4 sm:grid-cols-3">
+        {#each statistik as { label, nilai, ikon } (label)}
+          <div class="kartu flex items-center gap-4 p-4">
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-700"
+            >
+              <Ikon nama={ikon} kelas="size-6" />
+            </span>
+            <div class="flex flex-col-reverse">
+              <dt class="text-xs text-ink-muted">{label}</dt>
+              <dd class="text-2xl font-bold tabular-nums">{nilai ?? '–'}</dd>
+            </div>
+          </div>
+        {/each}
+      </dl>
+
+      <section class="kartu min-w-0" aria-labelledby="judul-menunggu">
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3"
+        >
+          <h2 id="judul-menunggu" class="text-base font-semibold">
+            {t.antrianMenunggu} ({semuaMenunggu.length})
+          </h2>
+          <div class="flex flex-wrap gap-2" role="group" aria-label={t.saring}>
+            {#each saringan as pilihan (pilihan.id)}
+              <button
+                type="button"
+                aria-pressed={filter === pilihan.id}
+                class="tombol min-h-9 rounded-full border-line px-3 text-xs aria-pressed:border-primary-600 aria-pressed:bg-primary-600 aria-pressed:text-on-primary"
+                onclick={() => {
+                  filter = pilihan.id;
+                  halaman = 0;
+                }}
+              >
+                {pilihan.nama} ({pilihan.jumlah})
+              </button>
+            {/each}
+          </div>
+        </div>
+        {#if tersaring.length === 0}
+          <p class="px-5 py-8 text-center text-ink-muted">{t.tidakAda}</p>
+        {:else}
+          <div class="overflow-x-auto">
+            <table class="tabel">
+              <thead>
+                <tr>
+                  <th class="angka">{t.kolom.no}</th>
+                  <th>{t.kolom.kode}</th>
+                  <th>{t.kolom.layanan}</th>
+                  <th>{t.kolom.nama}</th>
+                  <th>{t.kolom.jenis}</th>
+                  <th>{t.kolom.status}</th>
+                  <th>{t.kolom.waktu}</th>
+                  <th><span class="sr-only">{t.kolom.aksi}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each baris as tiket, i (tiket.id)}
+                  <tr>
+                    <td class="angka text-ink-muted">{halaman * PER_HALAMAN + i + 1}</td>
+                    <td class="text-base font-semibold tabular-nums">{tiket.kodeTampil}</td>
+                    <td>{tiket.layanan}</td>
+                    <td>{tiket.nama ?? '–'}</td>
+                    <td>
+                      {#if tiket.prioritas}
+                        <span class="lencana" data-status="prioritas">{t.prioritas}</span>
+                      {:else}
+                        <span class="text-ink-muted">{t.biasa}</span>
+                      {/if}
+                    </td>
+                    <td>
+                      <span class="lencana" data-status="menunggu">{teks.status.menunggu}</span>
+                    </td>
+                    <td class="tabular-nums">{fJam.format(tiket.dibuatPada)}</td>
+                    <td class="text-right">{@render tombolPanggil(tiket.id, tiket.kodeTampil)}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+          {#if jumlahHalaman > 1}
+            <nav
+              class="flex items-center justify-end gap-2 border-t border-line px-5 py-2"
+              aria-label={t.halaman}
+            >
+              <span class="text-xs text-ink-muted">
+                {t.halamanDari(halaman + 1, jumlahHalaman)}
+              </span>
+              <button
+                type="button"
+                class="tombol tombol-hantu tombol-ikon"
+                aria-label={t.sebelumnya}
+                disabled={halaman === 0}
+                onclick={() => halaman--}
+              >
+                <Ikon nama="kembali" />
+              </button>
+              <button
+                type="button"
+                class="tombol tombol-hantu tombol-ikon"
+                aria-label={t.berikutnyaHalaman}
+                disabled={halaman >= jumlahHalaman - 1}
+                onclick={() => halaman++}
+              >
+                <Ikon nama="kanan" />
+              </button>
+            </nav>
+          {/if}
+        {/if}
+      </section>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        {@render tabelRingkas(t.ditahan, 'ditahan', data?.ditahan ?? [])}
+        {@render tabelRingkas(t.dilewati, 'dilewati', data?.dilewati ?? [])}
+      </div>
+    </div>
+
+    <aside class="min-w-0">
+      <section
+        class={[
+          'kartu sticky top-6 overflow-hidden',
+          aktif?.status === 'dipanggil' && 'border-accent-500',
+        ]}
+        aria-labelledby="judul-aktif"
+      >
+        <h2
+          id="judul-aktif"
+          class={[
+            'border-b px-5 py-3 text-base font-semibold',
+            aktif?.status === 'dipanggil'
+              ? 'border-accent-500 bg-accent-100 text-accent-ink'
+              : 'border-line',
+          ]}
+        >
+          {t.tiketAktif}
+        </h2>
+        <div class="space-y-5 p-5">
+          <div aria-live="polite">
+            {#if aktif}
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="lencana" data-status={aktif.status}>{teks.status[aktif.status]}</span>
+                {#if aktif.prioritas}
+                  <span class="lencana" data-status="prioritas">{t.prioritas}</span>
+                {/if}
+              </div>
+              <p class="mt-2 text-6xl font-bold tracking-wide tabular-nums">{aktif.kodeTampil}</p>
+              <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                <dt class="text-ink-muted">{t.kolom.layanan}</dt>
+                <dd class="font-medium">{aktif.layanan}</dd>
+                <dt class="text-ink-muted">{t.kolom.nama}</dt>
+                <dd class="font-medium">{aktif.nama ?? '–'}</dd>
+                <dt class="text-ink-muted">{t.dipanggil}</dt>
+                <dd class="font-medium">{t.dipanggilKali(aktif.jumlahDipanggil)}</dd>
+                <dt class="text-ink-muted">{t.lama}</dt>
+                <dd class="font-medium tabular-nums" role="timer">{lama}</dd>
+              </dl>
+            {:else}
+              <div class="flex flex-col items-center gap-2 py-6 text-center text-ink-muted">
+                <Ikon nama="antrian" kelas="size-10" />
+                <p>{t.kosong}</p>
+                <p class="bantu">{t.petunjukKosong}</p>
+              </div>
+            {/if}
+          </div>
+
+          {#if aktif?.batasUlang}
+            <p role="alert" class="umpan umpan-peringatan">
+              <Ikon nama="peringatan" />{t.batasUlang}
+            </p>
+          {/if}
+          {#if pesan}
+            <p role="alert" class="umpan umpan-bahaya"><Ikon nama="info" />{pesan}</p>
+          {/if}
+
+          <div class="grid grid-cols-2 gap-3">
+            {@render tombolAksi('mulai', aktif?.status === 'dipanggil', true)}
+            {@render tombolAksi('selesai', aktif?.status === 'dilayani', true)}
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            {@render tombolAksi('ulang', false)}
+            {@render tombolAksi('lewati', false)}
+            {@render tombolAksi('tahan', false)}
+          </div>
+
+          <div class="space-y-2 border-t border-line pt-4">
+            <label class="block">
+              <span class="label">{t.transferKe}</span>
+              <select bind:value={tujuan} class="kolom" disabled={!aktif}>
+                <option value=""></option>
+                {#each data?.layananTujuan ?? [] as l (l.id)}
+                  <option value={String(l.id)} disabled={l.id === aktif?.layananId}>
+                    {l.nama}
+                  </option>
+                {/each}
+              </select>
+            </label>
+            {@render tombolAksi('transfer', false)}
+          </div>
+        </div>
+      </section>
     </aside>
   </div>
 {/if}
 
-<dialog bind:this={dialogBantuan} class="m-auto rounded-xl p-6 backdrop:bg-black/40">
-  <h2 class="mb-4 text-xl font-semibold">{t.bantuan}</h2>
-  <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+<dialog bind:this={dialogBantuan} class="modal max-w-sm" aria-labelledby="judul-bantuan">
+  <div class="modal-kepala">
+    <h2 id="judul-bantuan" class="text-base font-semibold">{t.bantuan}</h2>
+    <form method="dialog">
+      <button class="tombol tombol-hantu tombol-ikon" aria-label={t.tutup}>
+        <Ikon nama="tutup" />
+      </button>
+    </form>
+  </div>
+  <dl class="modal-isi grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3">
     {#each Object.entries(PINTASAN) as [kunci, aksi] (kunci)}
-      <dt><kbd class="rounded border px-2 font-mono">{kunci.toUpperCase()}</kbd></dt>
+      <dt>
+        <kbd class="rounded-md border border-line-strong px-2 py-0.5 font-sans font-semibold">
+          {kunci.toUpperCase()}
+        </kbd>
+      </dt>
       <dd>{t.aksi[aksi]}</dd>
     {/each}
-    <dt><kbd class="rounded border px-2 font-mono">?</kbd></dt>
+    <dt>
+      <kbd class="rounded-md border border-line-strong px-2 py-0.5 font-sans font-semibold">?</kbd>
+    </dt>
     <dd>{t.bantuan}</dd>
   </dl>
-  <form method="dialog" class="mt-6">
-    <button class="min-h-11 rounded border border-slate-400 px-4">{t.tutup}</button>
-  </form>
 </dialog>

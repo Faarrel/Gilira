@@ -158,7 +158,12 @@ export function dataOperator(q: Kueri, instansiId: number, loketId: number, kini
   const { tanggal } = waktuLokal(kini, inst.zonaWaktu);
   const aktif = repo.tiketDiLoket(q, loket.id, tanggal);
   const layananAktif = aktif && repo.cariLayanan(q, instansiId, aktif.layananId);
-  const menunggu = repo.tiketUntukLoket(q, loket.id, tanggal, ['menunggu']);
+  // Dates as epoch ms: this object is sent as JSON.
+  const daftar = (status: StatusTiket[]) =>
+    repo
+      .tiketUntukLoket(q, loket.id, tanggal, status)
+      .map((t) => ({ ...t, dibuatPada: t.dibuatPada.getTime() }));
+  const menunggu = daftar(['menunggu']);
 
   return {
     loket: { id: loket.id, nama: loket.nama },
@@ -180,8 +185,13 @@ export function dataOperator(q: Kueri, instansiId: number, loketId: number, kini
       ...l,
       tiket: menunggu.filter((m) => m.layananId === l.id),
     })),
-    ditahan: repo.tiketUntukLoket(q, loket.id, tanggal, ['ditahan']),
-    dilewati: repo.tiketUntukLoket(q, loket.id, tanggal, ['dilewati']),
+    ditahan: daftar(['ditahan']),
+    dilewati: daftar(['dilewati']),
+    statistik: {
+      menunggu: menunggu.length,
+      dilayani: daftar(['dipanggil', 'dilayani']).length,
+      selesai: repo.hitungSelesaiLoket(q, loket.id, tanggal),
+    },
     layananTujuan: repo.daftarLayananAktif(q, instansiId).map((l) => ({ id: l.id, nama: l.nama })),
   };
 }

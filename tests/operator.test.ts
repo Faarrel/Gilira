@@ -151,6 +151,21 @@ describe('aksi pada tiket aktif', () => {
     expect(jenis).toEqual(['baru', 'ulang', 'ulang', 'ulang', 'ulang']);
   });
 
+  it('menghitung statistik loket: menunggu, sedang dipanggil atau dilayani, selesai hari ini', () => {
+    const a = ambil({}, senin('09:00'));
+    ambil({ layananId: 2 }, senin('09:01'));
+    ambil({}, senin('09:02'));
+    aksi({ aksi: 'berikutnya' });
+    aksi({ aksi: 'mulai', tiketId: a.id });
+    aksi({ aksi: 'selesai', tiketId: a.id });
+    aksi({ aksi: 'berikutnya' }, 2); // the other counter's call counts as "being served" here too
+    const d = dataOperator(db, 1, 1, senin('09:10'))!;
+    expect(d.statistik).toEqual({ menunggu: 1, dilayani: 1, selesai: 1 });
+    // Sent as JSON: creation time as epoch ms.
+    expect(d.menunggu.flatMap((l) => l.tiket)[0]!.dibuatPada).toBe(senin('09:02').getTime());
+    expect(dataOperator(db, 1, 2, senin('09:10'))!.statistik.selesai).toBe(0);
+  });
+
   it('menolak aksi atas tiket yang sedang di loket lain', () => {
     const a = ambil();
     aksi({ aksi: 'berikutnya' }, 2);

@@ -143,6 +143,41 @@
 - Jadwal backup harian lewat timer systemd (23.30). Untuk Docker, jadwal diserahkan ke cron host.
 - Yang diuji di mesin ini (Windows, tanpa Docker dan Linux): clone bersih, `npm ci`, build, migrasi, buat-admin, `npm start`, login, header SSE, dan backup. Dockerfile, compose, unit systemd, nginx, dan Caddy belum dijalankan sungguhan.
 
+## Desain (design.md)
+
+- Token warna dari `design.md` §3 ada di `src/styles/global.css` lalu dipetakan ke Tailwind (`@theme inline`). Palet bawaan Tailwind dihapus (`--color-*: initial`), jadi kelas seperti `bg-slate-100` tidak lagi menghasilkan warna. Komponen hanya memakai nama token, tidak menulis hex.
+- Komponen bersama ditulis sebagai kelas CSS (`.tombol`, `.kartu`, `.kolom`, `.lencana`, `.tabel`, `.modal`, `.umpan`, `.galat`). Dengan begitu Astro dan Svelte tampil sama.
+- Font Poppins 400–700 subset latin, sekitar 8 KB per berat, disalin sekali dari paket npm `@fontsource/poppins` 5.3.1 ke `public/fonts/` bersama lisensi OFL. Tidak ada dependency baru.
+- Ikon digambar sendiri sebagai SVG inline (`src/lib/ikon.ts`), tanpa CDN atau font ikon. Ikon lencana status memakai CSS `mask` dengan data URI (CSP `img-src` sudah mengizinkan `data:`), sehingga JS cukup mengganti `data-status`.
+- Tinggi tombol staf 44 px, bukan 40 px seperti di `design.md`. Alasannya CLAUDE.md §11 dan `design.md` §8 mewajibkan target sentuh minimal 44 px.
+- Warna instansi:
+  - Warna bawaan teal memakai token persis dari `design.md`. Warna lain menurunkan `primary-50/100/500/700/900` lewat `color-mix`.
+  - Halaman Pengaturan memperingatkan bila kontras teks putih di bawah 4,5:1 dan menawarkan versi yang lebih gelap.
+  - Gaya per instansi memakai `:root:root`, karena di mode dev CSS global dimuat setelahnya.
+- Warna bawaan instansi pindah dari biru `#1d4ed8` ke teal `#0f766e`:
+  - Default SQL kolom tetap biru. Mengubahnya membuat drizzle-kit membangun ulang tabel `instansi`, dan `DROP TABLE` di dalam transaksi migrasi bisa merusak relasi karena `PRAGMA foreign_keys=OFF` tidak berlaku di dalam transaksi.
+  - Sebagai gantinya, `repo.tambahInstansi` dan seed mengisi teal secara eksplisit. Migrasi `0002` mengubah baris yang masih memakai biru bawaan lama.
+- Admin: daftar `<details>` diganti tabel, dan tombol Tambah/Ubah membuka modal `<dialog>`.
+  - Simpan nonaktif sampai kolom wajib terisi.
+  - Setelah tersimpan, halaman dimuat ulang lalu menampilkan dialog sukses (Tutup, dan "Tambah lagi" untuk formulir tambah), tanpa tutup otomatis.
+- Operator:
+  - Kartu sapaan dengan tombol Panggil berikutnya, lalu tiga kartu statistik (`dataOperator().statistik`).
+  - Tabel antrian menunggu dengan saringan per layanan dan 10 baris per halaman, ditambah tabel ditahan dan dilewati.
+  - Panel tiket aktif di kanan, bertanda amber saat dipanggil. Pilihan loket ada di kartu sapaan, bukan di bilah atas, karena bilah atas dirender Astro, sedangkan loket dipilih di island Svelte.
+- Daftar: kartu layanan membuka formulir singkat, berupa lembar bawah di ponsel dan modal di layar lebar. Kiosk tanpa isian wajib langsung mengambil nomor. `?layanan=ID` langsung membuka formulir layanan itu.
+- Monitor:
+  - Selalu tema gelap, dengan pembagian 65/35 dan bilah bawah berisi teks berjalan dan jam.
+  - Panggilan baru berkedip 3 detik. Dengan `prefers-reduced-motion`, kedip diganti latar statis selama 3 detik.
+- Grafik laporan berupa batang SVG dengan label nilai, karena CSP memblokir atribut `style` inline.
+- Belum dibuat. Ini fitur baru di `design.md` yang tidak ada di spesifikasi CLAUDE.md, jadi menunggu keputusan:
+  - tambah tiket manual
+  - pencarian dengan saran otomatis
+  - kotak centang dan aksi massal di tabel
+  - notifikasi di bilah atas
+  - panel detail untuk tiket yang dipilih
+  - menu gerigi
+- Sidebar staf tetap 72 px di ponsel. Halaman staf dirancang untuk layar lebar dan tablet.
+
 ## Dependency
 
 | Paket                                                                                      | Alasan                                                   |

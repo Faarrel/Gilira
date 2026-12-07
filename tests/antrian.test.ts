@@ -9,7 +9,7 @@ import * as repo from '../src/lib/db/repo.ts';
 import { seed } from '../src/lib/db/seed.ts';
 import * as s from '../src/lib/db/skema.ts';
 import { waktuLokal } from '../src/lib/waktu.ts';
-import { warnaAman, warnaTeks } from '../src/lib/warna.ts';
+import { kontras, tokenWarna, versiGelap, warnaAman, warnaTeks } from '../src/lib/warna.ts';
 
 let db: Db;
 let inst: s.Instansi;
@@ -93,7 +93,24 @@ describe('waktu dan format', () => {
   it('memilih warna teks yang kontras dan menolak warna yang bukan hex', () => {
     expect(warnaTeks('#ffff00')).toBe('#000000');
     expect(warnaTeks('#1d4ed8')).toBe('#ffffff');
-    expect(warnaAman('red;}body{x')).toBe('#1d4ed8');
+    expect(warnaAman('red;}body{x')).toBe('#0f766e');
+  });
+
+  it('menghitung kontras WCAG dan menawarkan versi gelap yang lolos 4,5:1', () => {
+    expect(kontras('#ffffff', '#000000')).toBeCloseTo(21);
+    expect(kontras('#0f766e', '#ffffff')).toBeGreaterThan(4.5);
+    const gelap = versiGelap('#fbbf24');
+    expect(kontras(gelap, '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(versiGelap('#0f766e')).toBe('#0f766e'); // already fine: unchanged
+  });
+
+  it('memakai token teal persis untuk warna bawaan dan menurunkan token dari warna lain', () => {
+    expect(tokenWarna('#0f766e')).toEqual([['--on-primary', '#ffffff']]);
+    const merah = new Map(tokenWarna('#b91c1c'));
+    expect(merah.get('--primary-600')).toBe('#b91c1c');
+    expect(merah.get('--primary-50')).toBe('color-mix(in srgb, #b91c1c 6%, white)');
+    // Unsafe input never reaches the CSS.
+    expect(tokenWarna('red;}x')).toEqual([['--on-primary', '#ffffff']]);
   });
 });
 

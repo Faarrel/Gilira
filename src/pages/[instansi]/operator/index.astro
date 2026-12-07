@@ -1,8 +1,7 @@
 ---
 // Access is enforced in src/middleware.ts.
-import Dasar from '../../../components/Dasar.astro';
-import Keluar from '../../../components/Keluar.astro';
 import Operator from '../../../components/Operator.svelte';
+import Staf from '../../../components/Staf.astro';
 import { db } from '../../../lib/db/app.ts';
 import { cariInstansi, daftarLoketAktif } from '../../../lib/db/repo.ts';
 import { teks } from '../../../lib/teks.ts';
@@ -11,22 +10,11 @@ const pengguna = Astro.locals.pengguna!;
 const instansi = cariInstansi(db, Astro.params.instansi!)!;
 ---
 
-<Dasar judul={teks.operator.judul} warna={instansi.warnaUtama} lebar>
-  <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold">{teks.operator.judul}</h1>
-    <div class="flex items-center gap-3">
-      {pengguna.peran !== 'operator' && (
-        <a href={`/${instansi.slug}/admin/laporan`} class="flex min-h-11 items-center underline">
-          {teks.admin.menu.laporan}
-        </a>
-      )}
-      <span>{pengguna.nama}</span>
-      <Keluar slug={instansi.slug} />
-    </div>
-  </header>
+<Staf judul={teks.operator.judul} instansi={instansi}>
   <Operator
     client:load
     slug={instansi.slug}
+    nama={pengguna.nama}
     daftarLoket={daftarLoketAktif(db, pengguna.instansiId)}
   />
-</Dasar>
+</Staf>

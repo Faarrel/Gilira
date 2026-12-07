@@ -9,35 +9,44 @@ if (!instansi) return new Response('404', { status: 404 });
 const t = teks.masuk;
 ---
 
-<Dasar judul={t.judul} warna={instansi.warnaUtama}>
-  <h1 class="mb-6 text-2xl font-bold">{t.judul}</h1>
-  <p class="mb-4">{instansi.nama}</p>
-  <!-- method="post" keeps the password out of the URL if the script fails to load. -->
-  <form id="masuk" method="post" class="space-y-4" data-slug={instansi.slug} data-gagal={t.gagal}>
-    <label class="block">
-      {t.username}
-      <input
-        name="username"
-        autocomplete="username"
-        required
-        class="mt-1 block min-h-11 w-full rounded border border-slate-400 px-3"
-      />
-    </label>
-    <label class="block">
-      {t.password}
-      <input
-        name="password"
-        type="password"
-        autocomplete="current-password"
-        required
-        class="mt-1 block min-h-11 w-full rounded border border-slate-400 px-3"
-      />
-    </label>
-    <p id="pesan" role="alert" class="text-red-700"></p>
-    <button class="min-h-11 w-full rounded bg-(--warna) font-semibold text-(--warna-teks)">
-      {t.tombol}
-    </button>
-  </form>
+<Dasar judul={t.judul} warna={instansi.warnaUtama} class="flex items-center justify-center p-4">
+  <main class="kartu w-full max-w-sm p-8">
+    <div class="mb-6 flex flex-col items-center gap-3 text-center">
+      {instansi.logoUrl ? (
+        <img src={instansi.logoUrl} alt="" class="size-14 rounded-xl object-contain" />
+      ) : (
+        <span
+          aria-hidden="true"
+          class="flex size-14 items-center justify-center rounded-xl bg-primary-600 text-2xl font-bold text-on-primary"
+        >
+          {instansi.nama.slice(0, 1).toUpperCase()}
+        </span>
+      )}
+      <div>
+        <h1 class="text-xl font-semibold">{t.judul}</h1>
+        <p class="text-ink-muted">{instansi.nama}</p>
+      </div>
+    </div>
+    <!-- method="post" keeps the password out of the URL if the script fails to load. -->
+    <form id="masuk" method="post" class="space-y-4" data-slug={instansi.slug} data-gagal={t.gagal}>
+      <label class="block">
+        <span class="label">{t.username}</span>
+        <input name="username" autocomplete="username" required class="kolom" />
+      </label>
+      <label class="block">
+        <span class="label">{t.password}</span>
+        <input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          class="kolom"
+        />
+      </label>
+      <p id="pesan" role="alert" class="galat"></p>
+      <button class="tombol tombol-utama w-full">{t.tombol}</button>
+    </form>
+  </main>
 </Dasar>
 
 <script>

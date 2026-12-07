@@ -1,7 +1,10 @@
 ---
 import { renderSVG } from 'uqr';
 import Admin from '../../../components/Admin.astro';
-import { g } from '../../../components/gaya-admin.ts';
+import Ikon from '../../../components/Ikon.astro';
+import Isian from '../../../components/Isian.astro';
+import Kartu from '../../../components/Kartu.astro';
+import ModalForm from '../../../components/ModalForm.astro';
 import { db } from '../../../lib/db/app.ts';
 import * as repo from '../../../lib/db/repo.ts';
 import { alamatPublik } from '../../../lib/http.ts';
@@ -12,109 +15,146 @@ const t = teks.admin;
 const tm = t.monitor;
 const layanan = repo.semuaLayanan(db, instansi.id);
 const perangkat = repo.semuaPerangkatMonitor(db, instansi.id);
+const aktif = perangkat.filter((p) => p.aktif);
+const dicabut = perangkat.filter((p) => !p.aktif);
 const atur = repo.cariPengaturanMonitor(db, instansi.id);
 const alamat = (token: string) =>
   `${alamatPublik(Astro.url)}/${instansi.slug}/monitor/${encodeURIComponent(token)}`;
+const namaLayanan = (ids: number[]) =>
+  ids.length
+    ? layanan
+        .filter((l) => ids.includes(l.id))
+        .map((l) => l.nama)
+        .join(', ')
+    : tm.semua;
 ---
 
 <Admin judul={tm.judul} instansi={instansi}>
-  <div class="space-y-3">
-    {[...perangkat, undefined].map((p) => (
-      <details class={g.kartu}>
-        <summary class={g.ringkas}>
-          {p ? p.nama : `+ ${tm.baru}`}
-          {p && !p.aktif && <span class={g.lencana}>{tm.labelDicabut}</span>}
-        </summary>
-        {p?.aktif && (
-          <div class="mt-3 flex flex-wrap items-center gap-4">
-            <div class="w-40 shrink-0" aria-hidden="true" set:html={renderSVG(alamat(p.token))} />
-            <div class="min-w-0">
-              <p>{tm.alamat}</p>
-              <a href={alamat(p.token)} class="break-all underline">
-                {alamat(p.token)}
-              </a>
+  <Kartu judul={tm.judul}>
+    <button slot="aksi" type="button" data-buka="monitor-baru" class="tombol tombol-utama">
+      <Ikon nama="tambah" />
+      {tm.baru}
+    </button>
+    <div class="grid gap-4 p-5 lg:grid-cols-2">
+      {aktif.map((p) => (
+        <article class="flex gap-4 rounded-xl border border-line p-4">
+          <div class="w-28 shrink-0" aria-hidden="true" set:html={renderSVG(alamat(p.token))} />
+          <div class="min-w-0 grow space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-semibold">{p.nama}</h3>
+              <span class="lencana" data-status="aktif">
+                {t.aktif}
+              </span>
+            </div>
+            <p class="text-ink-muted">
+              {tm.menampilkan}: {namaLayanan(p.layananDitampilkan)}
+            </p>
+            <p class="bantu">{tm.alamat}</p>
+            <a href={alamat(p.token)} class="block text-xs break-all text-primary-700 underline">
+              {alamat(p.token)}
+            </a>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" data-buka={`monitor-${p.id}`} class="tombol tombol-sekunder">
+                <Ikon nama="ubah" />
+                {t.ubah}
+              </button>
+              <button type="button" data-buka={`cabut-${p.id}`} class="tombol tombol-hantu">
+                <Ikon nama="tutup" />
+                {tm.cabut}
+              </button>
             </div>
           </div>
-        )}
-        {(!p || p.aktif) && (
-          <form data-aksi="monitor.simpan" class={g.form}>
-            {p && <input type="hidden" name="id" value={p.id} />}
-            <label class={g.label}>
-              {t.nama}
-              <input name="nama" required maxlength="100" value={p?.nama} class={g.kolom} />
-            </label>
-            <fieldset class="sm:col-span-2">
-              <legend>{tm.tampilkan}</legend>
-              <div class="flex flex-wrap gap-x-6">
-                {layanan.map((l) => (
-                  <label class={g.centang}>
-                    <input
-                      name="layananIds[]"
-                      type="checkbox"
-                      value={l.id}
-                      checked={p?.layananDitampilkan.includes(l.id)}
-                      class={g.kotak}
-                    />
-                    {l.nama}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <p data-pesan role="alert" class={g.pesan} />
-            <div>
-              <button class={g.tombol}>{t.simpan}</button>
-            </div>
-          </form>
-        )}
-        {p?.aktif && (
-          <form
-            data-aksi="monitor.cabut"
-            data-konfirmasi={tm.konfirmasiCabut}
-            class="mt-4 border-t border-slate-200 pt-4"
-          >
-            <input type="hidden" name="id" value={p.id} />
-            <button class={g.tombolBahaya}>{tm.cabut}</button>
-            <p data-pesan role="alert" />
-          </form>
-        )}
-      </details>
-    ))}
-  </div>
-
-  <h2 class={g.judulBagian}>{tm.tampilan}</h2>
-  <form data-aksi="tampilan.simpan" class:list={[g.kartu, g.form]}>
-    <label class:list={[g.label, 'sm:col-span-2']}>
-      {tm.teksBerjalan}
-      <textarea
-        name="teksBerjalan"
-        maxlength="500"
-        rows="2"
-        class:list={[g.kolom, 'py-2']}
-      >{atur?.teksBerjalan}</textarea>
-    </label>
-    <label class={g.label}>
-      {tm.riwayat}
-      <input
-        name="tampilkanRiwayat"
-        type="number"
-        min="0"
-        max="10"
-        required
-        value={atur?.tampilkanRiwayat ?? 5}
-        class={g.kolom}
-      />
-    </label>
-    <label class:list={[g.label, 'sm:col-span-2']}>
-      {tm.media}
-      <textarea
-        name="media"
-        rows="4"
-        class:list={[g.kolom, 'py-2 font-mono text-sm']}
-      >{atur?.mediaSamping.map((m) => m.url).join('\n')}</textarea>
-    </label>
-    <p data-pesan role="alert" class={g.pesan}></p>
-    <div>
-      <button class={g.tombol}>{t.simpan}</button>
+        </article>
+      ))}
+      {aktif.length === 0 && <p class="text-ink-muted">{t.kosong}</p>}
     </div>
-  </form>
+    {dicabut.length > 0 && (
+      <p class="border-t border-line px-5 py-3 text-ink-muted">
+        {tm.labelDicabut}: {dicabut.map((p) => p.nama).join(', ')}
+      </p>
+    )}
+  </Kartu>
+
+  <Kartu judul={tm.tampilan}>
+    <form data-aksi="tampilan.simpan" class="grid gap-4 p-5 sm:grid-cols-2">
+      <Isian label={tm.teksBerjalan} lebar>
+        <textarea
+          name="teksBerjalan"
+          maxlength="500"
+          rows="2"
+          class="kolom"
+        >{atur?.teksBerjalan}</textarea>
+      </Isian>
+      <Isian label={tm.riwayat}>
+        <input
+          name="tampilkanRiwayat"
+          type="number"
+          min="0"
+          max="10"
+          required
+          value={atur?.tampilkanRiwayat ?? 5}
+          class="kolom"
+        />
+      </Isian>
+      <Isian label={tm.media} bantu={tm.bantuMedia} lebar>
+        <textarea
+          name="media"
+          rows="4"
+          class="kolom font-mono text-xs"
+        >{atur?.mediaSamping.map((m) => m.url).join('\n')}</textarea>
+      </Isian>
+      <p data-pesan role="alert" class="galat sm:col-span-2"></p>
+      <div>
+        <button class="tombol tombol-utama">{t.simpan}</button>
+      </div>
+    </form>
+  </Kartu>
+
+  {[...aktif, undefined].map((p) => (
+    <ModalForm
+      id={p ? `monitor-${p.id}` : 'monitor-baru'}
+      judul={p ? `${t.ubah} ${p.nama}` : tm.baru}
+      aksi="monitor.simpan"
+      tambah={!p}
+    >
+      {p && <input type="hidden" name="id" value={p.id} />}
+      <Isian label={t.nama} lebar>
+        <input name="nama" required maxlength="100" value={p?.nama} class="kolom" />
+      </Isian>
+      <fieldset class="sm:col-span-2">
+        <legend class="label">{tm.tampilkan}</legend>
+        <div class="flex flex-wrap gap-x-6">
+          {layanan.map((l) => (
+            <label class="centang">
+              <input
+                name="layananIds[]"
+                type="checkbox"
+                value={l.id}
+                checked={p?.layananDitampilkan.includes(l.id)}
+                class="kotak"
+              />
+              {l.nama}
+            </label>
+          ))}
+        </div>
+        <p class="bantu">{tm.bantuTampilkan}</p>
+      </fieldset>
+    </ModalForm>
+  ))}
+
+  {aktif.map((p) => (
+    <ModalForm
+      id={`cabut-${p.id}`}
+      judul={`${tm.cabut}: ${p.nama}`}
+      aksi="monitor.cabut"
+      tombol={tm.cabut}
+      bahaya
+    >
+      <input type="hidden" name="id" value={p.id} />
+      <p class="umpan umpan-peringatan sm:col-span-2">
+        <Ikon nama="peringatan" />
+        {tm.konfirmasiCabut}
+      </p>
+    </ModalForm>
+  ))}
 </Admin>

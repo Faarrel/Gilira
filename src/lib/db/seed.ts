@@ -1,3 +1,4 @@
+import { WARNA_BAWAAN } from '../warna.ts';
 import type { Db } from './index.ts';
 import { randomBytes } from 'node:crypto';
 import {
@@ -18,7 +19,7 @@ export function seed(db: Db): boolean {
 
       const { id: instansiId } = tx
         .insert(instansi)
-        .values({ slug: 'contoh', nama: 'Klinik Contoh' })
+        .values({ slug: 'contoh', nama: 'Klinik Contoh', warnaUtama: WARNA_BAWAAN })
         .returning()
         .get();
 

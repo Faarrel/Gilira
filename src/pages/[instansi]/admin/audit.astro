@@ -1,5 +1,6 @@
 ---
 import Admin from '../../../components/Admin.astro';
+import Kartu from '../../../components/Kartu.astro';
 import { db } from '../../../lib/db/app.ts';
 import * as repo from '../../../lib/db/repo.ts';
 import { teks } from '../../../lib/teks.ts';
@@ -14,33 +15,35 @@ const waktu = new Intl.DateTimeFormat('id-ID', {
   dateStyle: 'medium',
   timeStyle: 'medium',
 });
-const sel = 'border-b border-slate-200 px-2 py-2 text-left align-top';
 ---
 
 <Admin judul={ta.judul} instansi={instansi}>
-  <p class="mb-3 text-slate-700">{ta.batas(BATAS)}</p>
-  <div class="overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead>
-        <tr>
-          <th class={sel}>{ta.waktu}</th>
-          <th class={sel}>{ta.pengguna}</th>
-          <th class={sel}>{ta.aksi}</th>
-          <th class={sel}>{ta.detail}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {log.map((l) => (
+  <Kartu>
+    <p class="border-b border-line px-5 py-3 text-ink-muted">{ta.batas(BATAS)}</p>
+    <div class="overflow-x-auto">
+      <table class="tabel">
+        <thead>
           <tr>
-            <td class:list={[sel, 'whitespace-nowrap']}>{waktu.format(l.dibuatPada)}</td>
-            <td class={sel}>{l.pengguna ?? '–'}</td>
-            <td class={sel}>{ta.nama[l.aksi] ?? l.aksi}</td>
-            <td class:list={[sel, 'font-mono break-all']}>
-              {l.detail ? JSON.stringify(l.detail) : ''}
-            </td>
+            <th>{ta.waktu}</th>
+            <th>{ta.pengguna}</th>
+            <th>{ta.aksi}</th>
+            <th>{ta.detail}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          {log.map((l) => (
+            <tr>
+              <td class="whitespace-nowrap tabular-nums">{waktu.format(l.dibuatPada)}</td>
+              <td>{l.pengguna ?? '–'}</td>
+              <td class="font-medium">{ta.nama[l.aksi] ?? l.aksi}</td>
+              <td class="font-mono text-xs break-all text-ink-muted">
+                {l.detail ? JSON.stringify(l.detail) : ''}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {log.length === 0 && <p class="p-5 text-ink-muted">{teks.admin.kosong}</p>}
+    </div>
+  </Kartu>
 </Admin>

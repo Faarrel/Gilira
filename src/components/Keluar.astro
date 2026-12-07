@@ -1,5 +1,6 @@
 ---
 import { teks } from '../lib/teks.ts';
+import Ikon from './Ikon.astro';
 
 interface Props {
   slug: string;
@@ -10,9 +11,11 @@ interface Props {
   id="keluar"
   type="button"
   data-slug={Astro.props.slug}
-  class="min-h-11 rounded border border-slate-400 px-4"
+  aria-label={teks.keluar}
+  data-tip={teks.keluar}
+  class="flex size-12 items-center justify-center rounded-lg text-white/85 hover:bg-primary-600 hover:text-white"
 >
-  {teks.keluar}
+  <Ikon nama="keluar" class="size-6" />
 </button>
 
 <script>

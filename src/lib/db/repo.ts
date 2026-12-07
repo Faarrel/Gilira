@@ -15,6 +15,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
+import { WARNA_BAWAAN } from '../warna.ts';
 import type { Kueri } from './index.ts';
 import {
   instansi,
@@ -42,7 +43,11 @@ export const cariInstansi = (q: Kueri, slug: string) =>
   q.select().from(instansi).where(eq(instansi.slug, slug)).get();
 
 export const tambahInstansi = (q: Kueri, data: typeof instansi.$inferInsert) =>
-  q.insert(instansi).values(data).returning().get();
+  q
+    .insert(instansi)
+    .values({ warnaUtama: WARNA_BAWAAN, ...data })
+    .returning()
+    .get();
 
 export const cariPengguna = (q: Kueri, instansiId: number, username: string) =>
   q
@@ -309,6 +314,8 @@ export const tiketUntukLoket = (
       layanan: layanan.nama,
       prioritas: tiket.prioritas,
       status: tiket.status,
+      nama: tiket.namaPengunjung,
+      dibuatPada: tiket.dibuatPada,
     })
     .from(tiket)
     .innerJoin(layanan, eq(tiket.layananId, layanan.id))
@@ -320,6 +327,20 @@ export const tiketUntukLoket = (
     .orderBy(desc(tiket.prioritas), asc(tiket.id))
     .limit(batas)
     .all();
+
+/** Tickets this counter finished today. */
+export const hitungSelesaiLoket = (q: Kueri, loketId: number, tanggal: string) =>
+  q
+    .select({ n: count() })
+    .from(tiket)
+    .where(
+      and(
+        eq(tiket.loketId, loketId),
+        eq(tiket.tanggalAntrian, tanggal),
+        eq(tiket.status, 'selesai'),
+      ),
+    )
+    .get()!.n;
 
 export const tambahPanggilan = (q: Kueri, data: typeof panggilan.$inferInsert) =>
   q.insert(panggilan).values(data).run();

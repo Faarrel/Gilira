@@ -1,5 +1,6 @@
 ---
 import Dasar from '../../../components/Dasar.astro';
+import Ikon from '../../../components/Ikon.astro';
 import { keadaanMonitor } from '../../../lib/antrian/monitor.ts';
 import { db } from '../../../lib/db/app.ts';
 import { cariInstansi, cariPerangkatMonitor } from '../../../lib/db/repo.ts';
@@ -13,86 +14,93 @@ if (!instansi || !awal || perangkat.instansiId !== instansi.id) {
 }
 Astro.response.headers.set('Cache-Control', 'no-store');
 const t = teks.monitor;
-const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
+const judulBagian = 'mb-[1.5vh] text-[2.2vh] font-semibold tracking-wide text-ink-muted uppercase';
 ---
 
-<Dasar judul={`${t.judul} · ${instansi.nama}`} warna={instansi.warnaUtama} layar>
+<Dasar
+  judul={`${t.judul} · ${instansi.nama}`}
+  warna={instansi.warnaUtama}
+  monitor
+  class="h-screen overflow-hidden"
+>
   <div
     id="monitor"
-    class="grid h-screen grid-rows-[auto_1fr_auto]"
+    class="grid h-screen grid-rows-[1fr_auto]"
     data-token={perangkat.token}
     data-awal={JSON.stringify(awal)}
     data-belum-ada={t.belumAda}
   >
-    <header class="flex items-center justify-between gap-[2vw] bg-(--warna) px-[2vw] py-[1.2vh] text-(--warna-teks)">
-      <div class="flex items-center gap-[1.5vw]">
-        <img
-          id="logo"
-          src={instansi.logoUrl}
-          hidden={!instansi.logoUrl}
-          alt=""
-          class="h-[6vh] w-auto rounded bg-white p-1"
-        />
-        <h1 id="nama" class="text-[2.6vw] font-bold">
-          {instansi.nama}
-        </h1>
-      </div>
-      <p
-        id="offline"
-        role="status"
-        hidden
-        class="rounded bg-red-700 px-[1vw] py-[0.5vh] text-[1.4vw] font-semibold text-white"
-      >
-        {t.offline}
-      </p>
-      <div class="text-right">
-        <p id="jam" class="font-mono text-[2.6vw] font-bold tabular-nums"></p>
-        <p id="tanggal" class="text-[1.2vw]"></p>
-      </div>
-    </header>
-
-    <main class="grid min-h-0 grid-cols-[3fr_2fr] gap-[1.5vw] p-[1.5vw]">
-      <section
-        id="utama"
-        aria-live="assertive"
-        class="flex flex-col items-center justify-center rounded-[1vw] border-[0.4vw] border-(--warna) bg-slate-900 text-center"
-      >
-        <p class="text-[2.4vw] text-slate-300">{t.nomor}</p>
-        <p id="kode" class="text-[14vw] leading-none font-black tracking-wider tabular-nums"></p>
-        <p id="loket" class="mt-[2vh] text-[5vw] font-bold"></p>
-        <p id="layanan" class="text-[2vw] text-slate-300"></p>
+    <div class="grid min-h-0 grid-cols-[65fr_35fr]">
+      <section class="flex min-h-0 flex-col px-[3vw] py-[3vh]">
+        <div class="flex items-center gap-[1vw]">
+          <img
+            id="logo"
+            src={instansi.logoUrl}
+            hidden={!instansi.logoUrl}
+            alt=""
+            class="h-[6vh] w-auto rounded-lg bg-white p-1"
+          />
+          <h1 id="nama" class="text-[3.4vh] font-semibold">
+            {instansi.nama}
+          </h1>
+        </div>
+        <div
+          id="utama"
+          aria-live="assertive"
+          class="mt-[2vh] flex grow flex-col items-center justify-center rounded-[2vh] text-center transition-colors"
+        >
+          <p class="text-[3.5vh] font-medium text-ink-muted">{t.sedangDipanggil}</p>
+          <p
+            id="kode"
+            class="text-[22vh] leading-none font-bold tracking-wide text-call tabular-nums"
+          ></p>
+          <p id="loket" class="mt-[3vh] text-[6.7vh] font-semibold"></p>
+          <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
+        </div>
       </section>
 
-      <aside class="grid min-h-0 grid-rows-[auto_auto_1fr] gap-[1.5vw]">
+      <aside class="grid min-h-0 grid-rows-[auto_auto_1fr] gap-[2.5vh] border-l border-line bg-surface px-[2vw] py-[3vh]">
         <section>
           <h2 class={judulBagian}>{t.riwayat}</h2>
-          <ol id="riwayat" class="space-y-[0.6vh] text-[2vw]"></ol>
+          <ol id="riwayat" class="text-[3.6vh]"></ol>
         </section>
         <section>
           <h2 class={judulBagian}>{t.menunggu}</h2>
-          <ul id="menunggu" class="space-y-[0.6vh] text-[1.6vw]"></ul>
+          <ul id="menunggu" class="text-[2.8vh]"></ul>
         </section>
-        <section id="media" class="min-h-0 overflow-hidden rounded-[1vw]"></section>
+        <section id="media" class="min-h-0 overflow-hidden rounded-[1.5vh]"></section>
       </aside>
-    </main>
+    </div>
 
-    <footer class="overflow-hidden bg-(--warna) py-[1vh] text-(--warna-teks)">
-      <p id="berjalan" class="berjalan inline-block text-[2.2vw] whitespace-nowrap"></p>
+    <footer class="flex items-center border-t border-line bg-surface">
+      <div class="min-w-0 grow overflow-hidden py-[1.5vh]">
+        <p id="berjalan" class="berjalan inline-block text-[3.2vh] whitespace-nowrap"></p>
+      </div>
+      <div class="shrink-0 border-l border-line px-[2vw] py-[1vh] text-right">
+        <p id="jam" class="text-[4.4vh] leading-tight font-bold tabular-nums"></p>
+        <p id="tanggal" class="text-[1.8vh] text-ink-muted"></p>
+      </div>
     </footer>
   </div>
 
+  <p
+    id="offline"
+    role="status"
+    hidden
+    class="fixed top-[2vh] right-[2vh] flex items-center gap-[0.6vh] rounded-full bg-danger px-[1.6vh] py-[0.6vh] text-[1.8vh] font-medium text-white"
+  >
+    <Ikon nama="terputus" />
+    {t.offline}
+  </p>
+
   <div
     id="tirai"
-    class="fixed inset-0 flex flex-col items-center justify-center gap-[3vh] bg-slate-950/90"
+    class="fixed inset-0 flex flex-col items-center justify-center gap-[3vh] bg-bg/95"
   >
-    <button
-      id="mulai"
-      type="button"
-      class="rounded-[1vw] bg-(--warna) px-[5vw] py-[3vh] text-[4vw] font-bold text-(--warna-teks)"
-    >
+    <button id="mulai" type="button" class="tombol tombol-utama px-[5vw] py-[3vh] text-[5vh]">
       {t.mulai}
     </button>
-    <p class="text-[1.6vw]">{t.petunjukMulai}</p>
+    <p class="text-[2.6vh] text-ink-muted">{t.petunjukMulai}</p>
   </div>
 </Dasar>
 
@@ -100,7 +108,7 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
   import type { KeadaanMonitor } from '../../../lib/antrian/monitor.ts';
   import { buatAudioCaller } from '../../../lib/audio/audio-caller.ts';
   import { sambungAliran } from '../../../lib/sse-klien.ts';
-  import { warnaAman, warnaTeks } from '../../../lib/warna.ts';
+  import { tokenWarna } from '../../../lib/warna.ts';
 
   const suara = buatAudioCaller(); // starts loading the clips now
   navigator.serviceWorker
@@ -116,11 +124,12 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
     ul.replaceChildren(
       ...baris.map(([kiri, kanan]) => {
         const li = document.createElement('li');
-        li.className = 'flex justify-between gap-[1vw] border-b border-slate-800 pb-[0.4vh]';
+        li.className = 'flex justify-between gap-[1vw] border-b border-line py-[0.8vh]';
         const a = document.createElement('span');
-        a.className = 'font-bold tabular-nums';
+        a.className = 'font-semibold tabular-nums';
         a.textContent = kiri;
         const b = document.createElement('span');
+        b.className = 'text-ink-muted tabular-nums';
         b.textContent = kanan;
         li.append(a, b);
         return li;
@@ -161,9 +170,7 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
     const logo = el('logo') as HTMLImageElement;
     logo.hidden = !i.logoUrl;
     if (i.logoUrl && logo.getAttribute('src') !== i.logoUrl) logo.src = i.logoUrl;
-    const warna = warnaAman(i.warnaUtama);
-    document.documentElement.style.setProperty('--warna', warna);
-    document.documentElement.style.setProperty('--warna-teks', warnaTeks(warna));
+    for (const [k, v] of tokenWarna(i.warnaUtama)) document.documentElement.style.setProperty(k, v);
     if (i.zonaWaktu !== zona) aturZona(i.zonaWaktu);
   }
 
@@ -185,11 +192,15 @@ const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
     aturMedia(k.media);
   }
 
+  // New call: the number blinks softly for 3 s (a static background with reduced motion).
+  let kedipTimer: ReturnType<typeof setTimeout> | undefined;
   function kedipkan() {
     const utama = el('utama');
-    utama.classList.remove('kedip');
+    utama.classList.remove('panggilan-baru');
     void utama.offsetWidth; // restart the animation
-    utama.classList.add('kedip');
+    utama.classList.add('panggilan-baru');
+    clearTimeout(kedipTimer);
+    kedipTimer = setTimeout(() => utama.classList.remove('panggilan-baru'), 3000);
   }
 
   let zona = '';

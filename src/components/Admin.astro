@@ -1,9 +1,8 @@
 ---
-import { peranUntuk } from '../lib/auth/akses.ts';
 import type { Instansi } from '../lib/db/skema.ts';
 import { teks } from '../lib/teks.ts';
-import Dasar from './Dasar.astro';
-import Keluar from './Keluar.astro';
+import Ikon from './Ikon.astro';
+import Staf from './Staf.astro';
 
 interface Props {
   judul: string;
@@ -11,51 +10,31 @@ interface Props {
 }
 const { judul, instansi } = Astro.props;
 const t = teks.admin;
-const peran = Astro.locals.pengguna!.peran;
-// Only the pages this role may open (a supervisor sees just the report).
-const menu = (
-  [
-    ['', t.menu.layanan],
-    ['/pengguna', t.menu.pengguna],
-    ['/monitor', t.menu.monitor],
-    ['/pengaturan', t.menu.pengaturan],
-    ['/qr', t.menu.qr],
-    ['/laporan', t.menu.laporan],
-    ['/audit', t.menu.audit],
-  ] as const
-)
-  .filter(([akhir]) => peranUntuk(`/[instansi]/admin${akhir}`)?.includes(peran))
-  .map(([akhir, label]) => [`/${instansi.slug}/admin${akhir}`, label] as const);
-const kini = Astro.url.pathname.replace(/\/$/, '');
 ---
 
-<Dasar judul={`${judul} · ${t.judul}`} warna={instansi.warnaUtama} lebar>
-  <header class="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-    <p class="text-lg font-bold">
-      {instansi.nama} · {t.judul}
-    </p>
-    <div class="flex items-center gap-3">
-      <span>{Astro.locals.pengguna!.nama}</span>
-      <Keluar slug={instansi.slug} />
-    </div>
-  </header>
-  <nav class="mb-6 flex flex-wrap gap-2 border-b border-slate-300 pb-3 print:hidden">
-    {menu.map(([href, label]) => (
-      <a
-        href={href}
-        aria-current={kini === href ? 'page' : undefined}
-        class="flex min-h-11 items-center rounded px-3 hover:bg-slate-100 aria-[current=page]:bg-(--warna) aria-[current=page]:text-(--warna-teks)"
-      >
-        {label}
-      </a>
-    ))}
-  </nav>
-  <h1 class="mb-4 text-2xl font-bold print:hidden">{judul}</h1>
-  <p id="pesan-admin" role="status" class="mb-4"></p>
-  <div id="admin" data-gagal={t.gagal}>
+<Staf judul={judul} instansi={instansi}>
+  <div id="admin" data-gagal={t.gagal} class="flex flex-col gap-6">
     <slot />
   </div>
-</Dasar>
+
+  <!-- Success dialog after a save (design.md §6): no auto-close, so the message is not missed. -->
+  <dialog id="dialog-sukses" class="modal max-w-sm" aria-labelledby="pesan-sukses">
+    <div class="flex flex-col items-center gap-3 p-8 text-center">
+      <span class="flex size-14 items-center justify-center rounded-full bg-success-bg text-success">
+        <Ikon nama="sukses" class="size-8" />
+      </span>
+      <p id="pesan-sukses" role="status" class="text-base font-medium"></p>
+    </div>
+    <div class="modal-kaki justify-center">
+      <button type="button" data-tutup class="tombol tombol-sekunder">
+        {t.tutup}
+      </button>
+      <button type="button" id="tambah-lagi" hidden class="tombol tombol-utama">
+        {t.tambahLagi}
+      </button>
+    </div>
+  </dialog>
+</Staf>
 
 <script>
   import { pasangFormAdmin } from '../lib/form-admin.ts';

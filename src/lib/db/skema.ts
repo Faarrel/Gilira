@@ -47,6 +47,8 @@ export const instansi = sqliteTable('instansi', {
   slug: text('slug').notNull().unique(),
   nama: text('nama').notNull(),
   logoUrl: text('logo_url'),
+  // The SQL default is the old blue: changing it rebuilds the table. repo.tambahInstansi and the
+  // seed set teal (WARNA_BAWAAN), and migration 0002 moved rows still on the old default.
   warnaUtama: text('warna_utama').notNull().default('#1d4ed8'),
   zonaWaktu: text('zona_waktu').notNull().default('Asia/Jakarta'),
   waktuLayananDefaultDetik: integer('waktu_layanan_default_detik').notNull().default(300),

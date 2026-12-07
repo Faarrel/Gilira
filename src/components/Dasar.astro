@@ -1,43 +1,41 @@
 ---
 import { createHash } from 'node:crypto';
-import { warnaAman, warnaTeks } from '../lib/warna.ts';
+import { tokenWarna } from '../lib/warna.ts';
 import '../styles/global.css';
 
 interface Props {
   judul: string;
-  /** Instansi main colour, exposed as --warna and --warna-teks. */
+  /** Instansi main colour: replaces the primary-* tokens. */
   warna?: string | null;
-  /** Wide layout for staff screens. */
-  lebar?: boolean;
-  /** Full-screen dark page with no container (TV monitor). */
-  layar?: boolean;
+  /** Dark TV theme (design.md §3.5). */
+  monitor?: boolean;
   /** Touch kiosk: everything scaled up by enlarging the root font size. */
   kiosk?: boolean;
+  class?: string;
 }
-const { judul, lebar = false, layar = false, kiosk = false } = Astro.props;
-const warna = warnaAman(Astro.props.warna);
-const css = `:root{--warna:${warna};--warna-teks:${warnaTeks(warna)}}`;
+const { judul, monitor = false, kiosk = false, class: kelas } = Astro.props;
+const css = `:root:root{${tokenWarna(Astro.props.warna ?? '')
+  .map(([k, v]) => `${k}:${v}`)
+  .join(';')}}`;
 // The CSS differs per instansi, so its CSP hash is added at request time.
 Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('base64')}`);
 ---
 
 <!doctype html>
-<html lang="id" class:list={[kiosk && 'text-[150%] print:text-base']}>
+<html
+  lang="id"
+  data-tema={monitor ? 'monitor' : undefined}
+  class:list={[kiosk && 'text-[150%] print:text-base']}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{judul} · Gilira</title>
+    <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={css} />
   </head>
-  {layar ? (
-    <body class="h-screen overflow-hidden bg-slate-950 text-white">
-      <slot />
-    </body>
-  ) : (
-    <body class="min-h-screen bg-white text-slate-900">
-      <main class:list={['mx-auto p-6 print:p-0', lebar ? 'max-w-6xl' : 'max-w-md']}>
-        <slot />
-      </main>
-    </body>
-  )}
+  <body class:list={['min-h-screen bg-bg text-ink', kelas]}>
+    <slot />
+  </body>
 </html>

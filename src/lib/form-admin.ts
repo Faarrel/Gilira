@@ -1,5 +1,6 @@
 // Browser side of the admin pages: every <form data-aksi> posts its fields as JSON to /api/admin.
 // Field names: `a.b` nests, a numeric part makes an array (`jam.0.buka`), `x[]` collects values.
+// Modals: a [data-buka="id"] button opens <dialog id>, a [data-tutup] button closes its dialog.
 
 const KUNCI_PESAN = 'gilira_admin_pesan';
 
@@ -31,10 +32,32 @@ export function isiForm(aksi: string, fd: FormData): Obj {
   return data;
 }
 
-function tampilkan(el: Element | null, pesan: string, baik: boolean) {
-  if (!el) return;
-  el.textContent = pesan;
-  el.className = baik ? 'text-green-800' : 'text-red-700';
+const kirimForm = (form: HTMLFormElement) =>
+  form.querySelector<HTMLButtonElement>('button:not([type]), button[type="submit"]');
+
+function bukaDialog(id: string) {
+  const dialog = document.getElementById(id) as HTMLDialogElement | null;
+  if (!dialog) return;
+  for (const form of dialog.querySelectorAll('form')) {
+    form.reset();
+    const pesan = form.querySelector('[data-pesan]');
+    if (pesan) pesan.textContent = '';
+    const tombol = kirimForm(form);
+    if (tombol) tombol.disabled = !form.checkValidity();
+  }
+  dialog.showModal();
+}
+
+function tampilkanSukses(pesan: string, tambah?: string) {
+  const dialog = document.querySelector<HTMLDialogElement>('#dialog-sukses')!;
+  dialog.querySelector('#pesan-sukses')!.textContent = pesan;
+  const lagi = dialog.querySelector<HTMLButtonElement>('#tambah-lagi')!;
+  lagi.hidden = !tambah || !document.getElementById(tambah);
+  lagi.onclick = () => {
+    dialog.close();
+    bukaDialog(tambah!);
+  };
+  dialog.showModal();
 }
 
 export function pasangFormAdmin(gagal: string) {
@@ -42,16 +65,30 @@ export function pasangFormAdmin(gagal: string) {
   const tersimpan = sessionStorage.getItem(KUNCI_PESAN);
   if (tersimpan) {
     sessionStorage.removeItem(KUNCI_PESAN);
-    tampilkan(document.querySelector('#pesan-admin'), tersimpan, true);
+    const { pesan, tambah } = JSON.parse(tersimpan) as { pesan: string; tambah?: string };
+    tampilkanSukses(pesan, tambah);
   }
 
+  document.addEventListener('click', (e) => {
+    const el = e.target instanceof Element ? e.target : null;
+    const buka = el?.closest<HTMLElement>('[data-buka]');
+    if (buka) bukaDialog(buka.dataset.buka!);
+    if (el?.closest('[data-tutup]')) el.closest('dialog')?.close();
+  });
+
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-aksi]')) {
+    const tombol = kirimForm(form);
+    const pesan = form.querySelector('[data-pesan]');
+    // Save stays disabled until every required field is filled (design.md §6).
+    const periksa = () => tombol && (tombol.disabled = !form.checkValidity());
+    form.addEventListener('input', periksa);
+    periksa();
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (form.dataset.konfirmasi && !confirm(form.dataset.konfirmasi)) return;
-      const tombol = form.querySelector('button');
-      const pesan = form.querySelector('[data-pesan]');
       tombol?.setAttribute('disabled', '');
+      if (pesan) pesan.textContent = '';
       try {
         const res = await fetch('/api/admin', {
           method: 'POST',
@@ -60,13 +97,14 @@ export function pasangFormAdmin(gagal: string) {
         });
         const hasil = (await res.json()) as { pesan: string };
         if (res.ok) {
-          sessionStorage.setItem(KUNCI_PESAN, hasil.pesan);
+          const tambah = form.closest<HTMLElement>('dialog[data-tambah]')?.id;
+          sessionStorage.setItem(KUNCI_PESAN, JSON.stringify({ pesan: hasil.pesan, tambah }));
           location.reload(); // lists and links come from the server
           return;
         }
-        tampilkan(pesan, hasil.pesan, false);
+        if (pesan) pesan.textContent = hasil.pesan;
       } catch {
-        tampilkan(pesan, gagal, false);
+        if (pesan) pesan.textContent = gagal;
       }
       tombol?.removeAttribute('disabled');
     });
