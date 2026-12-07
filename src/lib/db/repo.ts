@@ -31,6 +31,7 @@ import {
   sesi,
   STATUS_AKTIF,
   tiket,
+  type JenisLayar,
   type StatusTiket,
 } from './skema.ts';
 
@@ -363,8 +364,13 @@ export const tambahPanggilan = (q: Kueri, data: typeof panggilan.$inferInsert) =
 
 // --- monitor
 
-export const cariPerangkatMonitor = (q: Kueri, token: string) =>
-  q.select().from(perangkatMonitor).where(eq(perangkatMonitor.token, token)).get();
+/** A screen by token; a QR screen's token does not open a call monitor and vice versa. */
+export const cariPerangkatMonitor = (q: Kueri, token: string, jenis: JenisLayar = 'panggilan') =>
+  q
+    .select()
+    .from(perangkatMonitor)
+    .where(and(eq(perangkatMonitor.token, token), eq(perangkatMonitor.jenis, jenis)))
+    .get();
 
 export const tambahPerangkatMonitor = (q: Kueri, data: typeof perangkatMonitor.$inferInsert) =>
   q.insert(perangkatMonitor).values(data).returning().get();
@@ -512,11 +518,15 @@ export const ubahPengguna = (
 export const hapusSesiPengguna = (q: Kueri, penggunaId: number) =>
   q.delete(sesi).where(eq(sesi.penggunaId, penggunaId)).run();
 
-export const semuaPerangkatMonitor = (q: Kueri, instansiId: number) =>
+export const semuaPerangkatMonitor = (
+  q: Kueri,
+  instansiId: number,
+  jenis: JenisLayar = 'panggilan',
+) =>
   q
     .select()
     .from(perangkatMonitor)
-    .where(eq(perangkatMonitor.instansiId, instansiId))
+    .where(and(eq(perangkatMonitor.instansiId, instansiId), eq(perangkatMonitor.jenis, jenis)))
     .orderBy(desc(perangkatMonitor.aktif), asc(perangkatMonitor.id))
     .all();
 

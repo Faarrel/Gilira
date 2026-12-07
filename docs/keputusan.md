@@ -261,6 +261,14 @@
   - Admin menandai titik dengan mengklik peta (Leaflet dengan ubin OpenStreetMap), bukan mengetik lintang dan bujur. Lingkaran radius tampil di peta, dan klik pertama dari jauh langsung memperbesar ke titik itu. Ubin peta hanya dimuat di halaman Pengaturan admin, tidak pernah di halaman pengunjung.
   - Ubin OSM meminta header Referer, sedangkan situs memakai `Referrer-Policy: same-origin`. Karena itu lapisan peta memakai `referrerPolicy: 'strict-origin-when-cross-origin'`, yang hanya mengirim asal situs. Untuk lalu lintas besar, kebijakan OSM menyarankan penyedia ubin sendiri. Satu halaman admin jauh di bawah batas itu.
 - Tombol keluar pindah dari bawah sidebar ke menu profil di kanan atas (`Profil.astro`, berbasis `<details>`). Keluar selalu meminta konfirmasi lewat dialog, supaya satu klik yang tidak sengaja tidak mengakhiri sesi petugas.
+- Layar QR berganti (menu admin **Layar QR**, rute publik `/qr/<token>`, migrasi 0008: `instansi.wajib_qr`, `perangkat_monitor.jenis`).
+  - Layar QR memakai tabel `perangkat_monitor` dengan `jenis = 'qr'`, bukan tabel baru: token, cabut, dan nama sama persis dengan monitor panggilan. Daftar layanannya disimpan di `layanan_ditampilkan`. Token monitor panggilan tidak membuka layar QR, dan sebaliknya.
+  - Satu layar menampilkan 1–4 layanan. Admin memilih sendiri: satu QR per layar, atau satu layar untuk beberapa layanan. Tata letak menyesuaikan jumlahnya (1 penuh, 2–3 berdampingan, 4 dalam kisi 2×2).
+  - Isi QR: `/<layanan>?t=<token>`. Token = nomor jendela 30 detik + HMAC-SHA256 atas layanan dan jendela, berlaku 3 jendela (sampai 90 detik) agar pindaian tepat sebelum berganti tetap sah. Tidak ada yang disimpan di database.
+  - Saat dibuka, token ditukar dengan cookie izin `gilira_izin` (HttpOnly, 10 menit, untuk satu layanan), lalu alamat dialihkan ke versi bersih tanpa `t`. Tautan di address bar jadi tidak berguna bila dibagikan.
+  - Toggle **Wajib pindai QR berganti** (bawaan mati). Saat menyala, halaman layanan menampilkan ajakan memindai, dan `POST /api/tiket` menolak (403) tanpa izin yang sah. QR cetak di menu Alamat & QR ikut berhenti berlaku, dan halaman itu menampilkan peringatan. IP di `IP_KIOSK` dibebaskan.
+  - Layar mengambil QR baru dari `GET /api/layar-qr` tepat setelah jendela berganti (polling 30 detik, bukan SSE: QR berubah karena waktu, bukan karena event).
+  - Batasan: kunci HMAC dibuat acak saat server mulai. Restart membatalkan izin yang sedang berjalan (pengunjung cukup memindai lagi), dan beberapa proses server tidak saling menerima token. Pindahkan kunci ke environment variable bila nanti berjalan lebih dari satu proses. Orang di lokasi tetap bisa memotret QR dan mengirimnya, tetapi foto itu basi dalam 90 detik.
 
 ## Dependency
 

@@ -25,6 +25,17 @@ const staf = [
 ---
 
 <Admin judul={tq.judul} instansi={instansi}>
+  {instansi.wajibQr && (
+    <p class="umpan umpan-peringatan print:hidden">
+      <Ikon nama="peringatan" />
+      <span>
+        {tq.wajibQrAktif}{' '}
+        <a href="/admin/qr-screens" class="underline">
+          {teks.admin.menu.layarQr}
+        </a>
+      </span>
+    </p>
+  )}
   <Kartu judul={tq.staf} class="print:hidden">
     <dl class="divide-y divide-line">
       {staf.map(([label, url]) => (

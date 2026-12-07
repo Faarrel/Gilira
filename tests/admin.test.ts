@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { jalankanAdmin, pesanSalah, skemaAdmin } from '../src/lib/admin/aksi.ts';
 import { sedangBuka } from '../src/lib/antrian/ambil.ts';
 import { Ditolak } from '../src/lib/antrian/galat.ts';
+import { keadaanLayarQr } from '../src/lib/antrian/layar-qr.ts';
 import { keadaanMonitor } from '../src/lib/antrian/monitor.ts';
 import { cocokPassword } from '../src/lib/auth/password.ts';
 import { buatSesi, periksaSesi } from '../src/lib/auth/sesi.ts';
@@ -418,6 +419,53 @@ describe('monitor', () => {
       loketIds: ['1', '2', '3', '4', '5'],
     });
     expect(pesanSalah(r.error!)).toBe('Satu monitor paling banyak menampilkan 4 loket.');
+  });
+});
+
+describe('layar QR', () => {
+  it('membuat layar 1–4 layanan dengan QR berganti, terpisah dari monitor panggilan', async () => {
+    const { id } = await jalankan({
+      aksi: 'layarQr.simpan',
+      nama: 'Pintu',
+      layananIds: ['2', '1'],
+    });
+    const layar = repo.semuaPerangkatMonitor(db, 1, 'qr').find((p) => p.id === id)!;
+    expect(repo.semuaPerangkatMonitor(db, 1).some((p) => p.id === id)).toBe(false);
+    expect(keadaanMonitor(db, layar.token)).toBeNull();
+
+    repo.ubahInstansi(db, 1, { modePendaftaran: 'buka' });
+    const k = keadaanLayarQr(db, layar.token, 'https://antre.test')!;
+    expect(k.layanan.map((l) => l.id)).toEqual([2, 1]);
+    expect(k.layanan[0]!.svg).toContain('<svg');
+    expect(k.sisaMs).toBeGreaterThan(0);
+
+    await jalankan({ aksi: 'layarQr.simpan', id: String(id), nama: 'Pintu', layananIds: ['1'] });
+    expect(keadaanLayarQr(db, layar.token, '')!.layanan.map((l) => l.id)).toEqual([1]);
+
+    // Closed: no QR to scan.
+    repo.ubahInstansi(db, 1, { modePendaftaran: 'tutup' });
+    expect(keadaanLayarQr(db, layar.token, '')!.layanan[0]!.svg).toBeNull();
+
+    await jalankan({ aksi: 'monitor.cabut', id });
+    expect(keadaanLayarQr(db, layar.token, '')).toBeNull();
+  });
+
+  it('menolak 0 atau lebih dari 4 layanan, dan layanan instansi lain', async () => {
+    for (const layananIds of [[], ['1', '2', '1', '2', '1']]) {
+      const r = skemaAdmin.safeParse({ aksi: 'layarQr.simpan', nama: 'X', layananIds });
+      expect(pesanSalah(r.error!)).toBe('Pilih 1 sampai 4 layanan.');
+    }
+    await ditolak(
+      jalankan({ aksi: 'layarQr.simpan', nama: 'X', layananIds: ['99'] }),
+      'Data tidak ditemukan.',
+    );
+  });
+
+  it('toggle wajib QR tersimpan di instansi', async () => {
+    await jalankan({ aksi: 'qr.atur', wajibQr: 'on' });
+    expect(repo.cariInstansiId(db, 1)!.wajibQr).toBe(true);
+    await jalankan({ aksi: 'qr.atur' });
+    expect(repo.cariInstansiId(db, 1)!.wajibQr).toBe(false);
   });
 });
 

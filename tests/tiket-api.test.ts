@@ -3,14 +3,17 @@ import { beforeAll, expect, it } from 'vitest';
 import { migrasi } from '../src/lib/db/index.ts';
 import * as repo from '../src/lib/db/repo.ts';
 import { seed } from '../src/lib/db/seed.ts';
+import { COOKIE_IZIN, izinBaru } from '../src/lib/antrian/qr-berganti.ts';
 
 process.env.DATABASE_PATH = ':memory:';
 process.env.IP_KIOSK = '10.0.0.5, 10.0.0.6';
 
 let POST: typeof import('../src/pages/api/tiket/index.ts').POST;
 
+let db: typeof import('../src/lib/db/app.ts').db;
+
 beforeAll(async () => {
-  const { db } = await import('../src/lib/db/app.ts');
+  ({ db } = await import('../src/lib/db/app.ts'));
   ({ POST } = await import('../src/pages/api/tiket/index.ts'));
   migrasi(db);
   seed(db);
@@ -18,12 +21,15 @@ beforeAll(async () => {
 });
 
 /** One ticket request from `ip`, each with a fresh visitor (no cookie). */
-const ambil = async (ip: string, layananId = 1) => {
+const ambil = async (ip: string, layananId = 1, izin?: string) => {
   const request = new Request('http://localhost/api/tiket', {
     method: 'POST',
     body: JSON.stringify({ instansi: 'contoh', layananId }),
   });
-  const cookies = { get: () => undefined, set: () => {} };
+  const cookies = {
+    get: (n: string) => (n === COOKIE_IZIN && izin ? { value: izin } : undefined),
+    set: () => {},
+  };
   const respons = await POST({ request, cookies, clientAddress: ip } as unknown as APIContext);
   return respons.status;
 };
@@ -35,4 +41,16 @@ it('membatasi 3 nomor per menit per IP, kecuali IP kiosk', async () => {
   expect(await ambil('1.1.1.1')).toBe(429);
   expect(await ambil('2.2.2.2')).toBe(201); // another address is not affected
   for (let i = 0; i < 5; i++) expect(await ambil('10.0.0.5')).toBe(201);
+});
+
+it('wajib QR: tanpa izin pindaian ditolak, izin layanan lain ditolak, kiosk bebas', async () => {
+  repo.ubahInstansi(db, 1, { wajibQr: true });
+  try {
+    expect(await ambil('3.3.3.1')).toBe(403);
+    expect(await ambil('3.3.3.2', 1, izinBaru(2))).toBe(403);
+    expect(await ambil('3.3.3.3', 1, izinBaru(1))).toBe(201);
+    expect(await ambil('10.0.0.6')).toBe(201);
+  } finally {
+    repo.ubahInstansi(db, 1, { wajibQr: false });
+  }
 });

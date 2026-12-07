@@ -7,6 +7,14 @@ import { sedangBuka } from '../lib/antrian/ambil.ts';
 import { formatEstimasi } from '../lib/antrian/format.ts';
 import { infoLayanan } from '../lib/antrian/info.ts';
 import { idPengunjung } from '../lib/antrian/pengunjung.ts';
+import {
+  COOKIE_IZIN,
+  izinBaru,
+  izinSah,
+  tokenQrSah,
+  UMUR_IZIN_MS,
+} from '../lib/antrian/qr-berganti.ts';
+import { ipKiosk, ipKlien, opsiCookie } from '../lib/http.ts';
 import { db } from '../lib/db/app.ts';
 import { instansiUtama, cariLayananSlug } from '../lib/db/repo.ts';
 import { teks } from '../lib/teks.ts';
@@ -17,6 +25,19 @@ const t = teks.daftar;
 const dicari = cariLayananSlug(db, instansi.id, Astro.params.layanan!);
 // An empty 404 renders src/pages/404.astro: this route catches every unknown top-level path.
 if (!dicari) return new Response(null, { status: 404 });
+
+// Arriving from a rotating QR: trade the token for a short permit, then drop it from the
+// address, so the link in the address bar is worth nothing when shared.
+const tokenQr = Astro.url.searchParams.get('t');
+if (tokenQr !== null) {
+  if (tokenQrSah(tokenQr, dicari.id)) {
+    const habis = new Date(Date.now() + UMUR_IZIN_MS);
+    Astro.cookies.set(COOKIE_IZIN, izinBaru(dicari.id), opsiCookie(habis));
+  }
+  const bersih = new URLSearchParams(Astro.url.search);
+  bersih.delete('t');
+  return Astro.redirect(`/${dicari.slug}${bersih.size ? `?${bersih}` : ''}`, 303);
+}
 const l = dicari && infoLayanan(db, instansi, dicari.id, idPengunjung(Astro.cookies));
 if (!l) Astro.response.status = 404;
 Astro.response.headers.set('Cache-Control', 'no-store');
@@ -29,7 +50,11 @@ const buka = sedangBuka(db, instansi, new Date());
 const tanyaNama = !kiosk;
 const tanyaHp = !kiosk || instansi.wajibNoHp;
 const adaIsian = tanyaNama || tanyaHp;
-const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
+const perluQr =
+  instansi.wajibQr &&
+  !ipKiosk(ipKlien(Astro)) &&
+  !izinSah(Astro.cookies.get(COOKIE_IZIN)?.value, dicari.id);
+const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
 ---
 
 <Publik judul={l?.nama ?? instansi.nama} instansi={instansi} kiosk={kiosk}>
@@ -104,6 +129,14 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
           <Ikon nama="peringatan" />
           {teks.ambil.kuotaHabis}
         </p>
+      ) : perluQr ? (
+        <section class="kartu flex flex-col items-center gap-3 p-6 text-center">
+          <span class="flex size-14 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+            <Ikon nama="qr" class="size-7" />
+          </span>
+          <h2 class="text-lg font-semibold">{t.pindaiLayarJudul}</h2>
+          <p class="text-ink-muted">{t.pindaiLayar}</p>
+        </section>
       ) : null}
 
       {bisaAmbil && (

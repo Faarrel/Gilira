@@ -18,6 +18,16 @@ export const json = (data: unknown, status = 200, headers?: HeadersInit) =>
   Response.json(data, { status, headers });
 
 /** Client IP. X-Forwarded-For counts only behind our own reverse proxy (TRUST_PROXY=1). */
+// Kiosks and guest Wi-Fi shared by many visitors (IP_KIOSK): no per-IP limit, and they are on
+// site by definition, so the location and QR checks do not apply.
+const IP_KIOSK = new Set(
+  (process.env.IP_KIOSK ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+);
+export const ipKiosk = (ip: string) => IP_KIOSK.has(ip);
+
 export function ipKlien(context: { request: Request; clientAddress: string }) {
   if (process.env.TRUST_PROXY === '1') {
     // The last entry is the one our proxy appended; earlier ones come from the client.

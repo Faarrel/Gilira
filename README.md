@@ -144,8 +144,9 @@ Contoh compose memakai port `127.0.0.1:4321`, jadi hanya bisa dibuka lewat rever
 2. **Layanan & loket**: tambah layanan (awalan 1–2 huruf, misalnya A), tambah loket, lalu centang layanan yang dilayani tiap loket.
 3. **Pengguna**: buat akun operator untuk petugas loket dan pilih loketnya. Satu akun hanya memanggil dari satu loket; operator tidak bisa berganti loket sendiri. Supervisor bisa melihat laporan.
 4. **Pengaturan**: nama, logo untuk monitor (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional. Halaman lain selalu memakai logo Gilira. Nyalakan **Batas lokasi pendaftaran** bila nomor hanya boleh diambil di tempat: klik tempat pendaftaran di peta (atau tekan "Pakai lokasi perangkat ini" saat berada di sana), atur radiusnya (minimal 50 m), lalu simpan. Fitur ini butuh HTTPS. Kiosk yang IP-nya ada di `IP_KIOSK` tidak diperiksa.
-5. **Monitor**: buat token untuk tiap TV. Buka alamatnya di browser TV, lalu tekan **Mulai** sekali untuk mengaktifkan suara dan layar penuh. Kalau token bocor, cabut lalu buat yang baru.
-6. **Alamat & QR**: semua alamat ada di sini. Cetak QR tiap layanan lalu tempel di lokasinya. Pengunjung tidak punya halaman daftar semua layanan: mereka masuk lewat QR atau alamat layanan.
+5. **Layar QR**: tambah layar, pilih 1–4 layanan, lalu buka alamat `/qr/<token>` di TV atau tablet di lokasi. QR berganti tiap 30 detik. Nyalakan **Wajib pindai QR berganti** agar nomor hanya bisa diambil setelah memindai QR itu; tautan yang dibagikan dan QR cetak tidak lagi berlaku. Kiosk di `IP_KIOSK` tetap bebas.
+6. **Monitor**: buat token untuk tiap TV. Buka alamatnya di browser TV, lalu tekan **Mulai** sekali untuk mengaktifkan suara dan layar penuh. Kalau token bocor, cabut lalu buat yang baru.
+7. **Alamat & QR**: semua alamat ada di sini. Cetak QR tiap layanan lalu tempel di lokasinya. Pengunjung tidak punya halaman daftar semua layanan: mereka masuk lewat QR atau alamat layanan.
 
 ### Daftar alamat
 
@@ -154,6 +155,7 @@ Contoh compose memakai port `127.0.0.1:4321`, jadi hanya bisa dibuka lewat rever
 | `/<layanan>`       | Ambil nomor untuk satu layanan, misalnya `/bpjs`              |
 | `/ticket/<kode>`   | Status tiket pengunjung (dibuka otomatis setelah ambil nomor) |
 | `/monitor/<token>` | Layar TV. Token rahasia, dibuat di menu Perangkat monitor     |
+| `/qr/<token>`      | Layar QR berganti. Token rahasia, dibuat di menu Layar QR     |
 | `/login`           | Login petugas                                                 |
 | `/operator`        | Halaman panggil untuk operator                                |
 | `/admin`           | Halaman admin                                                 |

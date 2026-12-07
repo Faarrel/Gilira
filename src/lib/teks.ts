@@ -43,6 +43,9 @@ export const teks = {
     sudahPunya: (kode: string) => `Anda sudah punya nomor ${kode} di layanan ini.`,
     tidakAda: 'Layanan ini tidak ditemukan atau sedang tidak dibuka.',
     siap: 'Tekan tombol di bawah untuk mengambil nomor.',
+    pindaiLayarJudul: 'Pindai QR di lokasi',
+    pindaiLayar:
+      'Untuk mengambil nomor, pindai kode QR yang tampil di layar lokasi. Kode itu berganti tiap 30 detik, jadi tautan dari orang lain tidak bisa dipakai.',
   },
   ambil: {
     layananTidakAda: 'Layanan tidak ditemukan atau sedang ditutup.',
@@ -57,6 +60,8 @@ export const teks = {
       'Terlalu banyak nomor diambil dari jaringan ini. Coba lagi nanti atau minta bantuan petugas.',
     tiketTidakAda: 'Tiket tidak ditemukan.',
     tidakBisaBatal: 'Tiket hanya bisa dibatalkan selama masih menunggu.',
+    perluQr:
+      'Nomor hanya bisa diambil setelah memindai QR di layar lokasi. Pindai QR itu, lalu coba lagi.',
     perluLokasi:
       'Nomor hanya bisa diambil di lokasi. Izinkan akses lokasi di browser Anda, lalu coba lagi.',
     diluarRadius: (m: number) =>
@@ -97,6 +102,15 @@ export const teks = {
     offline: 'Terputus. Menyambung ulang…',
     mulai: 'Mulai',
     petunjukMulai: 'Tekan untuk mengaktifkan suara dan layar penuh.',
+  },
+  layarQr: {
+    judul: 'QR pendaftaran',
+    ajakan: 'Pindai untuk ambil nomor antrian',
+    berganti: (d: number) => `Kode berganti dalam ${d} detik`,
+    ditutup: 'Pendaftaran sedang ditutup',
+    kosong: 'Belum ada layanan untuk layar ini. Atur di menu Layar QR.',
+    dicabut: 'Layar ini sudah dicabut oleh admin.',
+    offline: 'Terputus. Menyambung ulang…',
   },
   // Spoken by speechSynthesis when a recorded clip is missing.
   suara: {
@@ -191,6 +205,7 @@ export const teks = {
       monitor: 'Monitor',
       pengaturan: 'Pengaturan',
       qr: 'Alamat & QR',
+      layarQr: 'Layar QR',
       audit: 'Log audit',
       laporan: 'Laporan',
     },
@@ -337,6 +352,23 @@ export const teks = {
       ajakan: 'Pindai untuk mengambil nomor antrian',
       cetak: 'Cetak',
       petunjuk: 'Cetak lalu tempel di ruang tunggu. Pengunjung memindai untuk mengambil nomor.',
+      wajibQrAktif:
+        'Wajib pindai QR berganti sedang aktif: QR cetak dan alamat di halaman ini tidak bisa dipakai untuk mengambil nomor. Pakai menu Layar QR.',
+    },
+    layarQr: {
+      judul: 'Layar QR',
+      wajib: 'Wajib pindai QR berganti',
+      bantuWajib:
+        'Bila aktif, nomor hanya bisa diambil setelah memindai QR di layar QR. QR berganti tiap 30 detik dan izin dari satu pindaian berlaku 10 menit, jadi tautan yang dibagikan tidak bisa dipakai. QR cetak ikut berhenti berlaku. Kiosk yang IP-nya ada di IP_KIOSK tidak diperiksa.',
+      tanpaLayar: 'Belum ada layar QR. Tambahkan dulu agar pengunjung masih bisa mengambil nomor.',
+      daftar: 'Perangkat layar QR',
+      baru: 'Tambah layar QR',
+      layanan: 'Layanan yang ditampilkan (maks. 4)',
+      bantuLayanan:
+        'Satu layar bisa menampilkan 1–4 QR; ukurannya menyesuaikan jumlahnya. Untuk satu QR per layar, pilih satu layanan.',
+      menampilkan: 'Menampilkan',
+      alamat: 'Buka alamat ini di browser layar (TV, tablet, atau monitor), atau pindai QR-nya.',
+      konfirmasiCabut: 'Cabut token layar QR ini? Layar yang memakainya akan berhenti.',
     },
     audit: {
       judul: 'Log audit',
@@ -364,12 +396,15 @@ export const teks = {
         'pengguna.hapus': 'Hapus pengguna',
         'logo.simpan': 'Ganti logo',
         'logo.hapus': 'Hapus logo',
+        'layarQr.simpan': 'Simpan layar QR',
+        'qr.atur': 'Ubah wajib pindai QR',
       } as Record<string, string>,
     },
     galat: {
       tidakAda: 'Data tidak ditemukan.',
       awalan: 'Awalan harus 1 atau 2 huruf.',
       maksLoket: 'Satu monitor paling banyak menampilkan 4 loket.',
+      layananQr: 'Pilih 1 sampai 4 layanan.',
       awalanDipakai: 'Awalan itu sudah dipakai layanan lain.',
       slug: 'Alamat hanya boleh huruf kecil, angka, dan tanda hubung (-).',
       slugTerpakai: 'Alamat itu dipakai halaman lain. Pilih alamat lain.',

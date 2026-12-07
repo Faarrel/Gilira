@@ -11,6 +11,7 @@ export const SLUG_TERPAKAI = [
   'logo',
   'monitor',
   'operator',
+  'qr',
   'ticket',
   'unggahan',
 ];

@@ -14,6 +14,9 @@ import {
 export const PERAN = ['admin', 'supervisor', 'operator'] as const;
 export const MODE_PENDAFTARAN = ['jadwal', 'buka', 'tutup'] as const;
 export type ModePendaftaran = (typeof MODE_PENDAFTARAN)[number];
+/** panggilan: the TV with called numbers; qr: a screen with rotating registration QR codes. */
+export const JENIS_LAYAR = ['panggilan', 'qr'] as const;
+export type JenisLayar = (typeof JENIS_LAYAR)[number];
 export const STATUS_TIKET = [
   'menunggu',
   'dipanggil',
@@ -70,6 +73,8 @@ export const instansi = sqliteTable('instansi', {
   lokasiLat: real('lokasi_lat'),
   lokasiLng: real('lokasi_lng'),
   radiusMeter: integer('radius_meter').notNull().default(150),
+  // Numbers only after scanning a rotating QR from a QR screen (links and printed QR stop working).
+  wajibQr: bool('wajib_qr').notNull().default(false),
 });
 
 export const jamOperasional = sqliteTable(
@@ -219,10 +224,12 @@ export const perangkatMonitor = sqliteTable('perangkat_monitor', {
   instansiId: instansiId(),
   nama: text('nama').notNull(),
   token: text('token').notNull().unique(),
+  jenis: text('jenis', { enum: JENIS_LAYAR }).notNull().default('panggilan'),
+  /** QR screens: the layanan whose QR they show (1 to MAKS_QR_LAYAR). Unused by call monitors. */
   layananDitampilkan: text('layanan_ditampilkan', { mode: 'json' })
     .$type<number[]>()
     .notNull()
-    .default([]), // unused since monitors pick lokets; kept to avoid a table rebuild
+    .default([]),
   /** At most MAKS_LOKET_MONITOR; empty = the first active lokets. */
   loketDitampilkan: text('loket_ditampilkan', { mode: 'json' })
     .$type<number[]>()
