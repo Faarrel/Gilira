@@ -269,6 +269,19 @@
   - Toggle **Wajib pindai QR berganti** (bawaan mati). Saat menyala, halaman layanan menampilkan ajakan memindai, dan `POST /api/tiket` menolak (403) tanpa izin yang sah. QR cetak di menu Alamat & QR ikut berhenti berlaku, dan halaman itu menampilkan peringatan. IP di `IP_KIOSK` dibebaskan.
   - Layar mengambil QR baru dari `GET /api/layar-qr` tepat setelah jendela berganti (polling 30 detik, bukan SSE: QR berubah karena waktu, bukan karena event).
   - Batasan: kunci HMAC dibuat acak saat server mulai. Restart membatalkan izin yang sedang berjalan (pengunjung cukup memindai lagi), dan beberapa proses server tidak saling menerima token. Pindahkan kunci ke environment variable bila nanti berjalan lebih dari satu proses. Orang di lokasi tetap bisa memotret QR dan mengirimnya, tetapi foto itu basi dalam 90 detik.
+- Kiosk hanya bisa dibuat admin (menu **Perangkat**, `perangkat_monitor.jenis = 'kiosk'`, tanpa migrasi karena kolom `jenis` berupa teks).
+  - Mode kiosk kini memakai token rahasia (`/kiosk/<token>`, lalu `/<layanan>?kiosk=<token>`), bukan `?kiosk=1`. Server memeriksa token di halaman layanan, halaman tiket, dan `POST /api/tiket`, jadi pengunjung tidak bisa menyalakan mode kiosk sendiri untuk melewati batas per IP, wajib QR, atau batas lokasi.
+  - Satu kiosk bisa menawarkan 1–4 layanan. Satu layanan: langsung ke formulirnya. Lebih dari satu: layar pilih layanan, dan halaman layanan punya tombol "Pilih layanan lain". Tanpa sentuhan selama 60 detik, kiosk kembali ke layar awalnya.
+  - `IP_KIOSK` tetap berlaku seperti sebelumnya (bebas batas per IP, lokasi, dan QR) untuk jaringan bersama yang sudah ada di lokasi.
+- Menu admin disusun ulang menurut tugas:
+  - **Pendaftaran** (`/admin/registration`, menggantikan "Alamat & QR"): buka/tutup pendaftaran (pindah dari halaman Layanan), wajib pindai QR, batas lokasi (pindah dari Pengaturan), QR cetak, dan alamat petugas. QR cetak tampil redup dan tombol cetaknya mati selama wajib QR menyala, dengan alasan yang jelas.
+  - **Perangkat** (`/admin/devices`, menggantikan "Layar monitor"): satu kartu per jenis (monitor panggilan, layar QR, kiosk), masing-masing dengan penjelasan singkat dan tombol tambah sendiri.
+- Perilaku simpan di admin:
+  - Hasil simpan tampil sebagai toast di kanan atas yang hilang sendiri (5 detik, 10 detik bila ada "Tambah lagi"), menggantikan dialog sukses yang harus ditutup.
+  - Setelah simpan, halaman dimuat ulang di posisi gulir yang sama.
+  - Formulir di halaman (bukan modal) baru bisa disimpan setelah ada perubahan, dan browser memperingatkan bila halaman ditinggal dengan perubahan yang belum disimpan.
+  - Pilihan tunggal yang langsung berlaku (wajib pindai QR) memakai saklar yang tersimpan begitu diubah. Bila gagal, saklar kembali ke posisi semula dan pesannya tampil.
+- Halaman layanan tanpa izin pindai (wajib QR menyala) hanya menampilkan nama layanan dan ajakan memindai, tanpa angka antrian. Halaman yang sedang terbuka memuat ulang sendiri saat aturan ini diubah (aliran `jenis=daftar` kini juga mengirim `qr`).
 
 ## Dependency
 

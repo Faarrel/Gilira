@@ -6,9 +6,7 @@ import Isian from '../../components/Isian.astro';
 import Kartu from '../../components/Kartu.astro';
 import TombolHapus from '../../components/TombolHapus.astro';
 import ModalForm from '../../components/ModalForm.astro';
-import { sedangBuka } from '../../lib/antrian/ambil.ts';
 import { db } from '../../lib/db/app.ts';
-import { MODE_PENDAFTARAN } from '../../lib/db/skema.ts';
 import * as repo from '../../lib/db/repo.ts';
 import { teks } from '../../lib/teks.ts';
 
@@ -21,42 +19,9 @@ const melayani = (loketId?: number) =>
   new Set(relasi.filter((r) => r.loketId === loketId).map((r) => r.layananId));
 const namaLayanan = new Map(layanan.map((l) => [l.id, l.nama]));
 const status = (aktif: boolean) => (aktif ? 'aktif' : 'nonaktif');
-const buka = sedangBuka(db, instansi, new Date());
-const tp = t.pendaftaran;
 ---
 
 <Admin judul={t.menu.layanan} instansi={instansi}>
-  <Kartu judul={tp.judul}>
-    <span slot="aksi" class="flex items-center gap-2 text-ink-muted">
-      {tp.saatIni}
-      <span id="status-pendaftaran" class="lencana" data-status={status(buka)}>
-        {buka ? tp.buka : tp.tutup}
-      </span>
-    </span>
-    <form data-aksi="pendaftaran.atur" class="space-y-4 p-5">
-      <fieldset class="grid gap-3 sm:grid-cols-3">
-        <legend class="sr-only">{tp.judul}</legend>
-        {MODE_PENDAFTARAN.map((m) => (
-          <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-checked:border-primary-600 has-checked:bg-primary-50">
-            <input
-              type="radio"
-              name="mode"
-              value={m}
-              checked={instansi.modePendaftaran === m}
-              class="kotak mt-0.5"
-            />
-            <span>
-              <span class="block font-medium">{tp.mode[m]}</span>
-              <span class="bantu">{tp.bantu[m]}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      <p data-pesan role="alert" class="galat"></p>
-      <button class="tombol tombol-utama">{t.simpan}</button>
-    </form>
-  </Kartu>
-
   <Kartu judul={t.layanan.judul}>
     <button slot="aksi" type="button" data-buka="layanan-baru" class="tombol tombol-utama">
       <Ikon nama="tambah" />

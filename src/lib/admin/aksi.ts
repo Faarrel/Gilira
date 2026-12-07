@@ -94,12 +94,14 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
     loketIds: z.array(id).max(MAKS_LOKET_MONITOR, t.maksLoket).default([]),
   }),
   z.object({ aksi: z.literal('monitor.cabut'), id }),
-  z.object({
-    aksi: z.literal('layarQr.simpan'),
-    id: idBaru,
-    nama,
-    layananIds: z.array(id).min(1, t.layananQr).max(MAKS_QR_LAYAR, t.layananQr),
-  }),
+  ...(['layarQr.simpan', 'kiosk.simpan'] as const).map((aksi) =>
+    z.object({
+      aksi: z.literal(aksi),
+      id: idBaru,
+      nama,
+      layananIds: z.array(id).min(1, t.layananQr).max(MAKS_QR_LAYAR, t.layananQr),
+    }),
+  ),
   z.object({ aksi: z.literal('qr.atur'), wajibQr: centang }),
   z.object({ aksi: z.literal('layanan.hapus'), id }),
   z.object({ aksi: z.literal('loket.hapus'), id }),
@@ -288,16 +290,17 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
     }
     case 'monitor.cabut': {
       const { id } = ada(repo.ubahPerangkatMonitor(q, instansiId, a.id, { aktif: false }));
-      return { pesan: teks.admin.monitor.dicabut, id };
+      return { pesan: teks.admin.perangkat.dicabut, id };
     }
-    case 'layarQr.simpan': {
+    case 'layarQr.simpan':
+    case 'kiosk.simpan': {
       const data = { nama: a.nama, layananDitampilkan: layananMilik(q, instansiId, a.layananIds) };
       const { id } = a.id
         ? ada(repo.ubahPerangkatMonitor(q, instansiId, a.id, data))
         : repo.tambahPerangkatMonitor(q, {
             ...data,
             instansiId,
-            jenis: 'qr',
+            jenis: a.aksi === 'kiosk.simpan' ? 'kiosk' : 'qr',
             token: tokenMonitorBaru(),
           });
       return { pesan: p, id };

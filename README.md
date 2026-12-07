@@ -68,15 +68,15 @@ chmod 600 .env
 
 Isian penting:
 
-| Variabel                      | Isi                                                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_PATH`               | Biarkan `./data/gilira.db`.                                                                                                                                                           |
-| `HOST`, `PORT`                | `127.0.0.1` dan `4321` bila memakai reverse proxy di mesin yang sama. `0.0.0.0` bila TV dan loket membuka server ini langsung dari jaringan lokal.                                    |
-| `TRUST_PROXY`                 | `1` hanya bila berada di belakang reverse proxy sendiri. Tanpa proxy, biarkan kosong.                                                                                                 |
-| `COOKIE_SECURE`               | Biarkan kosong bila memakai HTTPS. Isi `0` hanya untuk jaringan lokal tanpa HTTPS (`http://192.168.x.x:4321`). Tanpa itu, login akan gagal. Cookie sesi bisa disadap di jaringan itu. |
-| `ALAMAT_PUBLIK`               | Alamat yang dicetak di QR, misalnya `https://antrian.klinik.id`. Wajib bila memakai reverse proxy.                                                                                    |
-| `IP_KIOSK`                    | IP kiosk atau Wi-Fi tamu yang dipakai banyak pengunjung, dipisah koma. Pengambilan nomor dari IP lain dibatasi 3 per menit dan 10 per jam (anti-spam).                                |
-| `BACKUP_DIR`, `BACKUP_SIMPAN` | Folder backup dan jumlah backup yang disimpan (bawaan `./data/backup` dan 14).                                                                                                        |
+| Variabel                      | Isi                                                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_PATH`               | Biarkan `./data/gilira.db`.                                                                                                                                                                             |
+| `HOST`, `PORT`                | `127.0.0.1` dan `4321` bila memakai reverse proxy di mesin yang sama. `0.0.0.0` bila TV dan loket membuka server ini langsung dari jaringan lokal.                                                      |
+| `TRUST_PROXY`                 | `1` hanya bila berada di belakang reverse proxy sendiri. Tanpa proxy, biarkan kosong.                                                                                                                   |
+| `COOKIE_SECURE`               | Biarkan kosong bila memakai HTTPS. Isi `0` hanya untuk jaringan lokal tanpa HTTPS (`http://192.168.x.x:4321`). Tanpa itu, login akan gagal. Cookie sesi bisa disadap di jaringan itu.                   |
+| `ALAMAT_PUBLIK`               | Alamat yang dicetak di QR, misalnya `https://antrian.klinik.id`. Wajib bila memakai reverse proxy.                                                                                                      |
+| `IP_KIOSK`                    | IP Wi-Fi tamu yang dipakai banyak pengunjung, dipisah koma. Kiosk tidak perlu didaftarkan di sini karena memakai token. Pengambilan nomor dari IP lain dibatasi 3 per menit dan 10 per jam (anti-spam). |
+| `BACKUP_DIR`, `BACKUP_SIMPAN` | Folder backup dan jumlah backup yang disimpan (bawaan `./data/backup` dan 14).                                                                                                                          |
 
 ### 4. Siapkan database dan admin pertama
 
@@ -143,30 +143,39 @@ Contoh compose memakai port `127.0.0.1:4321`, jadi hanya bisa dibuka lewat rever
 1. Masuk di `https://<domain>/login` dengan akun admin.
 2. **Layanan & loket**: tambah layanan (awalan 1–2 huruf, misalnya A), tambah loket, lalu centang layanan yang dilayani tiap loket.
 3. **Pengguna**: buat akun operator untuk petugas loket dan pilih loketnya. Satu akun hanya memanggil dari satu loket; operator tidak bisa berganti loket sendiri. Supervisor bisa melihat laporan.
-4. **Pengaturan**: nama, logo untuk monitor (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional. Halaman lain selalu memakai logo Gilira. Nyalakan **Batas lokasi pendaftaran** bila nomor hanya boleh diambil di tempat: klik tempat pendaftaran di peta (atau tekan "Pakai lokasi perangkat ini" saat berada di sana), atur radiusnya (minimal 50 m), lalu simpan. Fitur ini butuh HTTPS. Kiosk yang IP-nya ada di `IP_KIOSK` tidak diperiksa.
-5. **Layar monitor**: semua layar ada di sini. **Monitor panggilan** menampilkan nomor yang dipanggil (maks. 4 loket); buka alamatnya di browser TV, lalu tekan **Mulai** sekali untuk mengaktifkan suara dan layar penuh. **Layar QR** menampilkan QR pendaftaran untuk 1–4 layanan; buka alamat `/qr/<token>` di TV atau tablet di lokasi. QR berganti tiap 30 detik. Nyalakan **Wajib pindai QR berganti** agar nomor hanya bisa diambil setelah memindai QR itu; tautan yang dibagikan dan QR cetak tidak lagi berlaku. Kiosk di `IP_KIOSK` tetap bebas. Kalau token layar bocor, cabut lalu buat yang baru.
-6. **Alamat & QR**: semua alamat ada di sini. Cetak QR tiap layanan lalu tempel di lokasinya. Pengunjung tidak punya halaman daftar semua layanan: mereka masuk lewat QR atau alamat layanan.
+4. **Pengaturan**: nama, logo untuk monitor (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional. Halaman lain selalu memakai logo Gilira.
+5. **Pendaftaran**: semua aturan cara pengunjung mengambil nomor.
+   - Buka atau tutup pendaftaran (ikut jam operasional, buka sekarang, atau tutup sekarang).
+   - **Wajib pindai QR berganti**: saklar yang langsung tersimpan. Saat menyala, nomor hanya bisa diambil setelah memindai layar QR (lihat Perangkat); tautan yang dibagikan dan QR cetak tidak berlaku. Halaman layanan yang sedang terbuka ikut terkunci seketika.
+   - **Batas lokasi pendaftaran**: klik tempat pendaftaran di peta (atau tekan "Pakai lokasi perangkat ini"), atur radius (minimal 50 m), lalu simpan. Butuh HTTPS.
+   - QR cetak per layanan dan alamat untuk petugas.
+6. **Perangkat**: monitor panggilan, layar QR pendaftaran, dan kiosk, masing-masing dengan token rahasia. Buka alamat monitor di browser TV, lalu tekan **Mulai** sekali untuk suara dan layar penuh. Layar QR menampilkan 1–4 layanan dan berganti tiap 30 detik. Kalau token bocor, cabut lalu buat yang baru.
+
+Di semua halaman admin, tombol **Simpan** baru aktif setelah ada yang diubah, dan hasil simpan muncul sebagai notifikasi kecil di kanan atas.
 
 ### Daftar alamat
 
-| Alamat             | Untuk                                                          |
-| ------------------ | -------------------------------------------------------------- |
-| `/<layanan>`       | Ambil nomor untuk satu layanan, misalnya `/bpjs`               |
-| `/ticket/<kode>`   | Status tiket pengunjung (dibuka otomatis setelah ambil nomor)  |
-| `/monitor/<token>` | Layar TV. Token rahasia, dibuat di menu Layar monitor          |
-| `/qr/<token>`      | Layar QR berganti. Token rahasia, dibuat di menu Layar monitor |
-| `/login`           | Login petugas                                                  |
-| `/operator`        | Halaman panggil untuk operator                                 |
-| `/admin`           | Halaman admin                                                  |
+| Alamat             | Untuk                                                         |
+| ------------------ | ------------------------------------------------------------- |
+| `/<layanan>`       | Ambil nomor untuk satu layanan, misalnya `/bpjs`              |
+| `/ticket/<kode>`   | Status tiket pengunjung (dibuka otomatis setelah ambil nomor) |
+| `/monitor/<token>` | Layar TV. Token rahasia, dibuat di menu Perangkat             |
+| `/qr/<token>`      | Layar QR berganti. Token rahasia, dibuat di menu Perangkat    |
+| `/kiosk/<token>`   | Kiosk layar sentuh. Token rahasia, dibuat di menu Perangkat   |
+| `/login`           | Login petugas                                                 |
+| `/operator`        | Halaman panggil untuk operator                                |
+| `/admin`           | Halaman admin                                                 |
 
-Alamat layanan (`bpjs`) dibuat dari nama layanan dan bisa diubah di Layanan & loket. Mengganti nama layanan tidak mengubah alamatnya, jadi QR yang sudah dicetak tetap berlaku. 7. **Suara**: klip di `public/audio/id/` masih placeholder senyap. Rekam suara asli dengan panduan di [public/audio/id/README.md](public/audio/id/README.md). Selama klip asli belum ada, monitor memakai suara bahasa Indonesia bawaan browser, kalau tersedia.
+Alamat layanan (`bpjs`) dibuat dari nama layanan dan bisa diubah di Layanan & loket. Mengganti nama layanan tidak mengubah alamatnya, jadi QR yang sudah dicetak tetap berlaku.
+
+**Suara**: klip di `public/audio/id/` masih placeholder senyap. Rekam suara asli dengan panduan di [public/audio/id/README.md](public/audio/id/README.md). Selama klip asli belum ada, monitor memakai suara bahasa Indonesia bawaan browser, kalau tersedia.
 
 ### Kiosk layar sentuh
 
-Satu kiosk melayani satu layanan. Buka `https://<domain>/<layanan>?kiosk=1` di layar sentuh. Untuk printer thermal 58 mm, pakai `?kiosk=1&kertas=58`. Masukkan IP kiosk ke `IP_KIOSK` agar tidak terkena batas pengambilan nomor. Agar tiket langsung tercetak tanpa dialog, jalankan Chrome atau Chromium dalam mode kiosk dengan printer thermal sebagai printer bawaan:
+Hanya admin yang bisa membuat kiosk: buka menu **Perangkat**, tekan **Tambah kiosk**, lalu pilih 1–4 layanan. Kiosk dengan satu layanan langsung membuka formulirnya; dengan beberapa layanan, pengunjung memilih dulu. Buka alamat `/kiosk/<token>` di layar sentuh. Untuk printer thermal 58 mm, tambahkan `?kertas=58`. Mode kiosk hanya aktif dengan token itu, jadi pengunjung tidak bisa menyalakannya sendiri dari ponsel. Kiosk tidak terkena batas per IP, wajib pindai QR, maupun batas lokasi. Agar tiket langsung tercetak tanpa dialog, jalankan Chrome atau Chromium dalam mode kiosk dengan printer thermal sebagai printer bawaan:
 
 ```sh
-chromium --kiosk --kiosk-printing "https://antrian.contoh.id/klinik-sehat/bpjs?kiosk=1&kertas=80"
+chromium --kiosk --kiosk-printing "https://antrian.contoh.id/kiosk/<token>"
 ```
 
 ## Backup dan pemulihan

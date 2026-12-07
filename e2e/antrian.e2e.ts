@@ -76,7 +76,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await admin.goto('/operator');
   await expect(admin).toHaveURL(/\/admin$/); // sent back to their own area
 
-  await admin.goto('/admin/monitors');
+  await admin.goto('/admin/devices');
   const teksBerjalan = admin.getByLabel('Teks berjalan');
   await teksBerjalan.fill('Pengumuman dari admin');
   await admin
@@ -97,7 +97,17 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   // registration page follows by itself.
   await pengunjung.goto('/pendaftaran');
   await expect(pengunjung.getByRole('button', { name: 'Ambil nomor antrian' })).toBeVisible();
-  await admin.goto('/admin');
+  await admin.goto('/admin/registration');
+  // Requiring the rotating QR locks an open page at once: a shared link is no use.
+  await admin.getByRole('switch').click();
+  await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
+  await expect(pengunjung.getByText('Pindai QR di lokasi')).toBeVisible(REALTIME);
+  await expect(pengunjung.getByRole('button', { name: 'Ambil nomor antrian' })).toBeHidden();
+  await admin.getByRole('switch').click();
+  await expect(admin.getByRole('switch')).not.toBeChecked();
+  await expect(pengunjung.getByRole('button', { name: 'Ambil nomor antrian' })).toBeVisible(
+    REALTIME,
+  );
   await admin.getByLabel('Tutup sekarang').check();
   await admin.getByRole('button', { name: 'Simpan' }).first().click();
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
@@ -106,7 +116,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   );
 
   // Logging out sits in the account menu and asks first.
-  await admin.goto('/admin'); // closes the save confirmation still on screen
+  await admin.goto('/admin');
   await admin.getByLabel('Menu akun').click();
   await admin.getByRole('button', { name: 'Keluar' }).click();
   await expect(admin.getByRole('heading', { name: 'Keluar dari akun?' })).toBeVisible();

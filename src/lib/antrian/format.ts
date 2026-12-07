@@ -7,6 +7,7 @@ export const SLUG_TERPAKAI = [
   'api',
   'audio',
   'fonts',
+  'kiosk',
   'login',
   'logo',
   'monitor',

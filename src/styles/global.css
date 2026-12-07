@@ -235,6 +235,43 @@
     flex-shrink: 0;
     accent-color: var(--primary-600);
   }
+  /* On/off switch for settings that apply at once (form-admin.ts saves on change). */
+  .saklar {
+    position: relative;
+    width: 2.75rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    appearance: none;
+    cursor: pointer;
+    border-radius: 9999px;
+    background: var(--border-strong);
+    transition: background-color 0.15s;
+  }
+  .saklar::after {
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 9999px;
+    background: #fff;
+    content: '';
+    transition: transform 0.15s;
+  }
+  .saklar:checked {
+    background: var(--primary-600);
+  }
+  .saklar:checked::after {
+    transform: translateX(1.25rem);
+  }
+  .saklar:focus-visible {
+    outline: 2px solid var(--primary-600);
+    outline-offset: 2px;
+  }
+  .saklar:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
   .centang {
     display: flex;
     min-height: 2.75rem;

@@ -14,8 +14,11 @@ import {
 export const PERAN = ['admin', 'supervisor', 'operator'] as const;
 export const MODE_PENDAFTARAN = ['jadwal', 'buka', 'tutup'] as const;
 export type ModePendaftaran = (typeof MODE_PENDAFTARAN)[number];
-/** panggilan: the TV with called numbers; qr: a screen with rotating registration QR codes. */
-export const JENIS_LAYAR = ['panggilan', 'qr'] as const;
+/**
+ * panggilan: the TV with called numbers; qr: a screen with rotating registration QR codes;
+ * kiosk: a touch screen where visitors take numbers.
+ */
+export const JENIS_LAYAR = ['panggilan', 'qr', 'kiosk'] as const;
 export type JenisLayar = (typeof JENIS_LAYAR)[number];
 export const STATUS_TIKET = [
   'menunggu',
@@ -225,7 +228,7 @@ export const perangkatMonitor = sqliteTable('perangkat_monitor', {
   nama: text('nama').notNull(),
   token: text('token').notNull().unique(),
   jenis: text('jenis', { enum: JENIS_LAYAR }).notNull().default('panggilan'),
-  /** QR screens: the layanan whose QR they show (1 to MAKS_QR_LAYAR). Unused by call monitors. */
+  /** QR screens and kiosks: the layanan they offer (1 to MAKS_QR_LAYAR). Unused by call monitors. */
   layananDitampilkan: text('layanan_ditampilkan', { mode: 'json' })
     .$type<number[]>()
     .notNull()

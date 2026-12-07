@@ -3,6 +3,7 @@ import { renderSVG } from 'uqr';
 import Ikon from '../../components/Ikon.astro';
 import Publik from '../../components/Publik.astro';
 import { statusTiket } from '../../lib/antrian/info.ts';
+import { berandaKiosk, kioskSah } from '../../lib/antrian/kiosk.ts';
 import { idPengunjung } from '../../lib/antrian/pengunjung.ts';
 import { tampilanTiket } from '../../lib/antrian/tampilan.ts';
 import { db } from '../../lib/db/app.ts';
@@ -20,8 +21,10 @@ const v = tampilanTiket(status);
 const t = teks.tiket;
 
 // Kiosk: printable ticket with a QR to this page, then back to the start after 15 s.
-const kiosk = Astro.url.searchParams.get('kiosk') === '1';
+const tokenKiosk = Astro.url.searchParams.get('kiosk');
+const kiosk = !!kioskSah(db, tokenKiosk);
 const kertas = Astro.url.searchParams.get('kertas') === '58' ? '58' : '80';
+const beranda = kiosk ? berandaKiosk(tokenKiosk!, kertas) : '';
 const qr = kiosk ? renderSVG(`${alamatPublik(Astro.url)}/ticket/${status.kode}`) : '';
 const diambil = new Intl.DateTimeFormat('id-ID', {
   timeZone: instansi.zonaWaktu,
@@ -90,21 +93,13 @@ const diambil = new Intl.DateTimeFormat('id-ID', {
 
     {/* Kiosk controls first, so they are on screen without scrolling. */}
     {kiosk && (
-      <div
-        id="kiosk"
-        class="space-y-4"
-        data-beranda={`/${status.layananSlug}?kiosk=1&kertas=${kertas}`}
-        data-teks={t.kembali}
-      >
+      <div id="kiosk" class="space-y-4" data-beranda={beranda} data-teks={t.kembali}>
         <div class="grid grid-cols-2 gap-4">
           <button id="cetak" type="button" class="tombol tombol-utama tombol-besar">
             <Ikon nama="cetak" />
             {t.cetak}
           </button>
-          <a
-            href={`/${status.layananSlug}?kiosk=1&kertas=${kertas}`}
-            class="tombol tombol-sekunder tombol-besar"
-          >
+          <a href={beranda} class="tombol tombol-sekunder tombol-besar">
             {t.selesai}
           </a>
         </div>

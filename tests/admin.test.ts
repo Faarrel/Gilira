@@ -3,6 +3,7 @@ import { jalankanAdmin, pesanSalah, skemaAdmin } from '../src/lib/admin/aksi.ts'
 import { sedangBuka } from '../src/lib/antrian/ambil.ts';
 import { Ditolak } from '../src/lib/antrian/galat.ts';
 import { keadaanLayarQr } from '../src/lib/antrian/layar-qr.ts';
+import { kioskSah } from '../src/lib/antrian/kiosk.ts';
 import { keadaanMonitor } from '../src/lib/antrian/monitor.ts';
 import { cocokPassword } from '../src/lib/auth/password.ts';
 import { buatSesi, periksaSesi } from '../src/lib/auth/sesi.ts';
@@ -459,6 +460,17 @@ describe('layar QR', () => {
       jalankan({ aksi: 'layarQr.simpan', nama: 'X', layananIds: ['99'] }),
       'Data tidak ditemukan.',
     );
+  });
+
+  it('kiosk dibuat admin dengan token acak, terpisah dari layar lain', async () => {
+    const { id } = await jalankan({ aksi: 'kiosk.simpan', nama: 'Lobi', layananIds: ['1', '2'] });
+    const kiosk = repo.semuaPerangkatMonitor(db, 1, 'kiosk').find((p) => p.id === id)!;
+    expect(kiosk.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(kioskSah(db, kiosk.token, 2)?.id).toBe(id);
+    expect(keadaanLayarQr(db, kiosk.token, '')).toBeNull();
+    expect(keadaanMonitor(db, kiosk.token)).toBeNull();
+    await jalankan({ aksi: 'monitor.cabut', id });
+    expect(kioskSah(db, kiosk.token)).toBeNull();
   });
 
   it('toggle wajib QR tersimpan di instansi', async () => {

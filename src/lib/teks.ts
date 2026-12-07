@@ -43,6 +43,9 @@ export const teks = {
     sudahPunya: (kode: string) => `Anda sudah punya nomor ${kode} di layanan ini.`,
     tidakAda: 'Layanan ini tidak ditemukan atau sedang tidak dibuka.',
     siap: 'Tekan tombol di bawah untuk mengambil nomor.',
+    pilihLayananLain: 'Pilih layanan lain',
+    pilihLayanan: 'Pilih layanan',
+    sentuhLayanan: 'Sentuh layanan yang Anda tuju untuk mengambil nomor antrian.',
     pindaiLayarJudul: 'Pindai QR di lokasi',
     pindaiLayar:
       'Untuk mengambil nomor, pindai kode QR yang tampil di layar lokasi. Kode itu berganti tiap 30 detik, jadi tautan dari orang lain tidak bisa dipakai.',
@@ -114,7 +117,7 @@ export const teks = {
     ],
     berganti: (d: number) => `Kode berganti dalam ${d} detik`,
     ditutup: 'Pendaftaran sedang ditutup',
-    kosong: 'Belum ada layanan untuk layar ini. Atur di menu Layar monitor.',
+    kosong: 'Belum ada layanan untuk layar ini. Atur di menu Perangkat.',
     dicabut: 'Layar ini sudah dicabut oleh admin.',
     offline: 'Terputus. Menyambung ulang…',
   },
@@ -208,9 +211,9 @@ export const teks = {
     menu: {
       layanan: 'Layanan & loket',
       pengguna: 'Pengguna',
-      monitor: 'Layar monitor',
+      pendaftaran: 'Pendaftaran',
+      perangkat: 'Perangkat',
       pengaturan: 'Pengaturan',
-      qr: 'Alamat & QR',
       audit: 'Log audit',
       laporan: 'Laporan',
     },
@@ -234,7 +237,7 @@ export const teks = {
     gagal: 'Gagal menyimpan. Periksa koneksi lalu coba lagi.',
     kosong: 'Belum ada data.',
     pendaftaran: {
-      judul: 'Pendaftaran',
+      judul: 'Buka atau tutup pendaftaran',
       saatIni: 'Saat ini',
       buka: 'Buka',
       tutup: 'Tutup',
@@ -293,22 +296,53 @@ export const teks = {
       direset: 'Password diganti. Pengguna harus masuk lagi.',
       anda: '(Anda)',
     },
-    monitor: {
-      judul: 'Layar monitor',
-      baru: 'Tambah monitor panggilan',
-      jenis: { panggilan: 'Panggilan antrian', qr: 'QR pendaftaran' },
-      tampilkan: 'Loket yang ditampilkan (maks. 4)',
-      bantuTampilkan:
-        'Paling banyak 4 loket agar tulisan tetap besar. Kosongkan untuk menampilkan 4 loket aktif pertama.',
+    perangkat: {
+      judul: 'Perangkat',
       menampilkan: 'Menampilkan',
-      semua: '4 loket aktif pertama',
-      alamat: 'Buka alamat ini di browser TV atau tablet, atau pindai QR-nya.',
+      layanan: 'Layanan (maks. 4)',
       cabut: 'Cabut token',
-      konfirmasiCabut: 'Cabut token layar ini? Layar yang memakainya akan berhenti.',
+      konfirmasiCabut:
+        'Cabut token perangkat ini? Layar yang memakainya langsung berhenti dan alamatnya tidak bisa dipakai lagi.',
       dicabut: 'Token dicabut.',
       labelDicabut: 'Dicabut',
-      tampilan: 'Tampilan monitor',
+      tampilan: 'Teks berjalan di monitor',
       teksBerjalan: 'Teks berjalan',
+      panggilan: {
+        judul: 'Monitor panggilan',
+        baru: 'Tambah monitor',
+        bantu:
+          'TV di ruang tunggu yang menampilkan dan menyuarakan nomor yang dipanggil. Tekan "Mulai" sekali di TV untuk menyalakan suara.',
+        kosong: 'Belum ada monitor panggilan.',
+        contohNama: 'Misalnya: TV ruang tunggu',
+        alamat: 'Buka alamat ini di browser TV, atau pindai QR-nya dengan TV atau tablet.',
+        tampilkan: 'Loket yang ditampilkan (maks. 4)',
+        bantuTampilkan:
+          'Paling banyak 4 loket agar tulisan tetap besar. Kosongkan untuk menampilkan 4 loket aktif pertama.',
+        semua: '4 loket aktif pertama',
+      },
+      qr: {
+        judul: 'Layar QR pendaftaran',
+        baru: 'Tambah layar QR',
+        bantu:
+          'Layar di pintu masuk yang menampilkan QR untuk mengambil nomor. QR berganti tiap 30 detik. Wajib dipasang bila "Wajib pindai QR" di menu Pendaftaran menyala.',
+        kosong: 'Belum ada layar QR.',
+        contohNama: 'Misalnya: Layar pintu masuk',
+        alamat: 'Buka alamat ini di browser TV atau tablet di lokasi.',
+        bantuLayanan:
+          'Satu layar bisa menampilkan 1–4 QR; ukurannya menyesuaikan. Untuk satu QR per layar, pilih satu layanan.',
+      },
+      kiosk: {
+        judul: 'Kiosk',
+        baru: 'Tambah kiosk',
+        bantu:
+          'Layar sentuh tempat pengunjung mengambil dan mencetak nomor. Hanya alamat dari sini yang membuka mode kiosk. Kiosk tidak terkena batas per IP, wajib pindai QR, maupun batas lokasi.',
+        kosong: 'Belum ada kiosk.',
+        contohNama: 'Misalnya: Kiosk lobi',
+        alamat:
+          'Buka alamat ini di browser kiosk (sebaiknya mode kiosk Chrome). Untuk printer 58 mm, tambahkan ?kertas=58 di akhir alamat.',
+        bantuLayanan:
+          'Satu layanan: kiosk langsung membuka formulirnya. Lebih dari satu: pengunjung memilih layanan dulu.',
+      },
     },
     pengaturan: {
       judul: 'Pengaturan instansi',
@@ -343,33 +377,29 @@ export const teks = {
       pakaiLokasi: 'Pakai lokasi perangkat ini',
       lokasiGagal: 'Lokasi perangkat ini tidak bisa dibaca. Izinkan akses lokasi lalu coba lagi.',
     },
-    qr: {
-      judul: 'Alamat & QR',
-      pendaftaran: 'Pendaftaran pengunjung',
-      kiosk: 'Mode kiosk (layar sentuh)',
-      staf: 'Alamat untuk petugas',
-      bantuStaf: 'Simpan alamat ini untuk petugas. Tidak ikut dicetak.',
-      masuk: 'Masuk petugas',
-      operator: 'Halaman panggil (operator)',
-      admin: 'Halaman admin',
-      monitor: 'Layar monitor TV',
-      bantuMonitor: 'Setiap monitor punya alamat rahasia sendiri. Lihat di menu Layar monitor.',
+    daftar: {
+      judul: 'Pendaftaran',
+      wajib: 'Wajib pindai QR berganti',
+      bantuWajib:
+        'Nomor hanya bisa diambil setelah memindai QR di layar QR pendaftaran. QR berganti tiap 30 detik dan satu pindaian berlaku 10 menit, jadi tautan yang dibagikan tidak bisa dipakai. QR cetak di bawah ikut tidak berlaku.',
+      wajibNyala: 'Menyala',
+      wajibMati: 'Mati',
+      tanpaLayar:
+        'Belum ada layar QR, jadi pengunjung tidak bisa mengambil nomor. Tambahkan layar QR dulu.',
+      jumlahLayar: (n: number) => `${n} layar QR aktif.`,
+      aturLayar: 'Atur layar QR',
+      cetakJudul: 'QR cetak per layanan',
+      petunjuk: 'Cetak lalu tempel di lokasi. Pengunjung memindai untuk membuka halaman layanan.',
+      cetakMati:
+        'QR cetak tidak berlaku selama "Wajib pindai QR berganti" menyala: pengunjung harus memindai layar QR. Matikan pilihan itu bila ingin memakai QR cetak.',
       kosong: 'Belum ada layanan aktif.',
       ajakan: 'Pindai untuk mengambil nomor antrian',
       cetak: 'Cetak',
-      petunjuk: 'Cetak lalu tempel di ruang tunggu. Pengunjung memindai untuk mengambil nomor.',
-      wajibQrAktif:
-        'Wajib pindai QR berganti sedang aktif: QR cetak dan alamat di halaman ini tidak bisa dipakai untuk mengambil nomor. Pakai layar QR di menu Layar monitor.',
-    },
-    layarQr: {
-      wajib: 'Wajib pindai QR berganti',
-      bantuWajib:
-        'Bila aktif, nomor hanya bisa diambil setelah memindai QR di layar QR. QR berganti tiap 30 detik dan izin dari satu pindaian berlaku 10 menit, jadi tautan yang dibagikan tidak bisa dipakai. QR cetak ikut berhenti berlaku. Kiosk yang IP-nya ada di IP_KIOSK tidak diperiksa.',
-      tanpaLayar: 'Belum ada layar QR. Tambahkan dulu agar pengunjung masih bisa mengambil nomor.',
-      baru: 'Tambah layar QR',
-      layanan: 'Layanan yang ditampilkan (maks. 4)',
-      bantuLayanan:
-        'Satu layar bisa menampilkan 1–4 QR; ukurannya menyesuaikan jumlahnya. Untuk satu QR per layar, pilih satu layanan.',
+      staf: 'Alamat untuk petugas',
+      bantuStaf: 'Bagikan ke petugas. Tidak ikut dicetak.',
+      masuk: 'Masuk petugas',
+      operator: 'Halaman panggil (operator)',
+      admin: 'Halaman admin',
     },
     audit: {
       judul: 'Log audit',
@@ -398,6 +428,7 @@ export const teks = {
         'logo.simpan': 'Ganti logo',
         'logo.hapus': 'Hapus logo',
         'layarQr.simpan': 'Simpan layar QR',
+        'kiosk.simpan': 'Simpan kiosk',
         'qr.atur': 'Ubah wajib pindai QR',
       } as Record<string, string>,
     },

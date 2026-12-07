@@ -6,6 +6,7 @@ import Publik from '../components/Publik.astro';
 import { sedangBuka } from '../lib/antrian/ambil.ts';
 import { formatEstimasi } from '../lib/antrian/format.ts';
 import { infoLayanan } from '../lib/antrian/info.ts';
+import { akhiranKiosk as akhiran, berandaKiosk, kioskSah } from '../lib/antrian/kiosk.ts';
 import { idPengunjung } from '../lib/antrian/pengunjung.ts';
 import {
   COOKIE_IZIN,
@@ -42,9 +43,14 @@ const l = dicari && infoLayanan(db, instansi, dicari.id, idPengunjung(Astro.cook
 if (!l) Astro.response.status = 404;
 Astro.response.headers.set('Cache-Control', 'no-store');
 
-const kiosk = Astro.url.searchParams.get('kiosk') === '1';
-const kertas = Astro.url.searchParams.get('kertas') === '58' ? '58' : '80';
-const akhiranKiosk = kiosk ? `?kiosk=1&kertas=${kertas}` : '';
+// Kiosk mode only with the token of a kiosk an admin created for this layanan.
+const tokenKiosk = Astro.url.searchParams.get('kiosk');
+const perangkatKiosk = kioskSah(db, tokenKiosk, dicari.id);
+const kiosk = !!perangkatKiosk;
+const kertas = Astro.url.searchParams.get('kertas');
+const akhiranKiosk = kiosk ? akhiran(tokenKiosk!, kertas) : '';
+const beranda = kiosk ? berandaKiosk(tokenKiosk!, kertas) : '';
+const banyakLayanan = (perangkatKiosk?.layananDitampilkan.length ?? 0) > 1;
 const buka = sedangBuka(db, instansi, new Date());
 // A kiosk asks only for what is required, to keep the line moving.
 const tanyaNama = !kiosk;
@@ -52,16 +58,20 @@ const tanyaHp = !kiosk || instansi.wajibNoHp;
 const adaIsian = tanyaNama || tanyaHp;
 const perluQr =
   instansi.wajibQr &&
+  !kiosk &&
   !ipKiosk(ipKlien(Astro)) &&
   !izinSah(Astro.cookies.get(COOKIE_IZIN)?.value, dicari.id);
 const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
+// Not scanned yet: the page shows only what the layanan is and how to get in.
+const terkunci = perluQr && !l?.tiketSaya;
 ---
 
 <Publik judul={l?.nama ?? instansi.nama} instansi={instansi} kiosk={kiosk}>
   <div
     id="halaman"
     hidden
-    data-kiosk={kiosk ? '' : undefined}
+    data-kiosk={kiosk ? beranda : undefined}
+    data-qr={String(instansi.wajibQr)}
     data-slug={instansi.slug}
     data-buka={String(buka)}
     data-lokasi={String(instansi.batasLokasi)}
@@ -74,6 +84,12 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
     </p>
   ) : (
     <div class="space-y-4">
+      {banyakLayanan && (
+        <a href={beranda} class="tombol tombol-sekunder">
+          <Ikon nama="kembali" />
+          {t.pilihLayananLain}
+        </a>
+      )}
       <section class="kartu overflow-hidden">
         <div class="flex items-center gap-4 p-5">
           <span
@@ -88,7 +104,10 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
             <p class="text-ink-muted">{t.awalan(l.awalan)}</p>
           </div>
         </div>
-        <dl class="grid grid-cols-3 divide-x divide-line border-t border-line text-center">
+        <dl
+          hidden={terkunci}
+          class="grid grid-cols-3 divide-x divide-line border-t border-line text-center"
+        >
           <div class="p-3">
             <dt class="text-xs text-ink-muted">{t.labelMenunggu}</dt>
             <dd class="text-xl font-bold tabular-nums">{l.menunggu}</dd>
@@ -225,7 +244,7 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
             layananId: form.dataset.layanan, // fixed by the page, not chosen in the form
             nama: data.get('nama') ?? undefined,
             noHp: data.get('noHp') ?? undefined,
-            kiosk: !!form.dataset.kiosk,
+            kiosk: new URLSearchParams(location.search).get('kiosk') ?? undefined,
             lokasi,
           }),
         });
@@ -246,14 +265,16 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
     });
   }
 
-  // A kiosk stays on this page all day: reload after a minute without input so the waiting
-  // count and the open/closed state stay current.
-  if (document.querySelector('#halaman[data-kiosk]')) {
-    let jeda = setTimeout(() => location.reload(), 60_000);
+  // A kiosk stays up all day: back to its start screen after a minute without input, so the
+  // waiting count and the open/closed state stay current.
+  const berandaKiosk = document.querySelector<HTMLElement>('#halaman')?.dataset.kiosk;
+  if (berandaKiosk) {
+    const pulang = () => location.assign(berandaKiosk);
+    let jeda = setTimeout(pulang, 60_000);
     for (const jenis of ['pointerdown', 'keydown']) {
       addEventListener(jenis, () => {
         clearTimeout(jeda);
-        jeda = setTimeout(() => location.reload(), 60_000);
+        jeda = setTimeout(pulang, 60_000);
       });
     }
   }
