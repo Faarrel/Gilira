@@ -62,6 +62,8 @@ export const POST: APIRoute = async (context) => {
       idPengunjung: modeKiosk ? idPengunjungBaru() : pastikanPengunjung(context.cookies),
       bebasLokasi: kiosk,
     });
+    // One scan, one number: the permit is spent, so the next number needs a fresh scan.
+    if (instansi.wajibQr && !kiosk) context.cookies.delete(COOKIE_IZIN, { path: '/' });
     kabarkan(instansi.id, 'tiket.dibuat', { tiketId: tiket.id, layananId: tiket.layananId });
     return json({ kode: tiket.kodePublik, url: `/ticket/${tiket.kodePublik}` }, 201);
   } catch (e) {

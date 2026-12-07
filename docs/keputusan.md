@@ -282,6 +282,9 @@
   - Formulir di halaman (bukan modal) baru bisa disimpan setelah ada perubahan, dan browser memperingatkan bila halaman ditinggal dengan perubahan yang belum disimpan.
   - Pilihan tunggal yang langsung berlaku (wajib pindai QR) memakai saklar yang tersimpan begitu diubah. Bila gagal, saklar kembali ke posisi semula dan pesannya tampil.
 - Halaman layanan tanpa izin pindai (wajib QR menyala) hanya menampilkan nama layanan dan ajakan memindai, tanpa angka antrian. Halaman yang sedang terbuka memuat ulang sendiri saat aturan ini diubah (aliran `jenis=daftar` kini juga mengirim `qr`).
+- Izin QR diperketat:
+  - Membuka tautan QR yang basi atau palsu saat wajib QR menyala langsung mencabut izin yang masih tersimpan di browser itu, dan halaman menjelaskan bahwa kodenya kedaluwarsa. Sebelumnya, browser yang baru memindai QR segar masih bisa memakai tautan lama selama izin 10 menitnya berlaku.
+  - Satu pindaian berlaku untuk satu nomor: izin dihapus begitu nomor berhasil diambil.
 
 ## Dependency
 

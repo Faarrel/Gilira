@@ -20,6 +20,8 @@ beforeAll(async () => {
   repo.ubahInstansi(db, 1, { modePendaftaran: 'buka' });
 });
 
+const dihapus: string[] = [];
+
 /** One ticket request from `ip`, each with a fresh visitor (no cookie). */
 const ambil = async (ip: string, layananId = 1, izin?: string, kiosk?: unknown) => {
   const request = new Request('http://localhost/api/tiket', {
@@ -29,6 +31,7 @@ const ambil = async (ip: string, layananId = 1, izin?: string, kiosk?: unknown) 
   const cookies = {
     get: (n: string) => (n === COOKIE_IZIN && izin ? { value: izin } : undefined),
     set: () => {},
+    delete: (n: string) => dihapus.push(n),
   };
   const respons = await POST({ request, cookies, clientAddress: ip } as unknown as APIContext);
   return respons.status;
@@ -48,7 +51,9 @@ it('wajib QR: tanpa izin pindaian ditolak, izin layanan lain ditolak, kiosk beba
   try {
     expect(await ambil('3.3.3.1')).toBe(403);
     expect(await ambil('3.3.3.2', 1, izinBaru(2))).toBe(403);
+    dihapus.length = 0;
     expect(await ambil('3.3.3.3', 1, izinBaru(1))).toBe(201);
+    expect(dihapus).toEqual([COOKIE_IZIN]); // one scan, one number
     expect(await ambil('10.0.0.6')).toBe(201);
   } finally {
     repo.ubahInstansi(db, 1, { wajibQr: false });

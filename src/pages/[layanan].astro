@@ -28,10 +28,15 @@ const dicari = cariLayananSlug(db, instansi.id, Astro.params.layanan!);
 if (!dicari) return new Response(null, { status: 404 });
 
 // Arriving from a rotating QR: trade the token for a short permit, then drop it from the
-// address, so the link in the address bar is worth nothing when shared.
+// address, so the link in the address bar is worth nothing when shared. A stale or forged
+// token while the QR rule is on also voids any permit this browser still holds: an old link
+// must not work just because the same phone scanned a fresh code a few minutes earlier.
 const tokenQr = Astro.url.searchParams.get('t');
-if (tokenQr !== null) {
-  if (tokenQrSah(tokenQr, dicari.id)) {
+const qrSah = tokenQr !== null && tokenQrSah(tokenQr, dicari.id);
+const qrBasi = tokenQr !== null && !qrSah && instansi.wajibQr;
+if (qrBasi) Astro.cookies.delete(COOKIE_IZIN, { path: '/' });
+else if (tokenQr !== null) {
+  if (qrSah) {
     const habis = new Date(Date.now() + UMUR_IZIN_MS);
     Astro.cookies.set(COOKIE_IZIN, izinBaru(dicari.id), opsiCookie(habis));
   }
@@ -60,7 +65,7 @@ const perluQr =
   instansi.wajibQr &&
   !kiosk &&
   !ipKiosk(ipKlien(Astro)) &&
-  !izinSah(Astro.cookies.get(COOKIE_IZIN)?.value, dicari.id);
+  (qrBasi || !izinSah(Astro.cookies.get(COOKIE_IZIN)?.value, dicari.id));
 const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
 // Not scanned yet: the page shows only what the layanan is and how to get in.
 const terkunci = perluQr && !l?.tiketSaya;
@@ -153,8 +158,8 @@ const terkunci = perluQr && !l?.tiketSaya;
           <span class="flex size-14 items-center justify-center rounded-full bg-primary-100 text-primary-700">
             <Ikon nama="qr" class="size-7" />
           </span>
-          <h2 class="text-lg font-semibold">{t.pindaiLayarJudul}</h2>
-          <p class="text-ink-muted">{t.pindaiLayar}</p>
+          <h2 class="text-lg font-semibold">{qrBasi ? t.qrBasiJudul : t.pindaiLayarJudul}</h2>
+          <p class="text-ink-muted">{qrBasi ? t.qrBasi : t.pindaiLayar}</p>
         </section>
       ) : null}
 

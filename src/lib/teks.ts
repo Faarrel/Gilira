@@ -47,6 +47,9 @@ export const teks = {
     pilihLayanan: 'Pilih layanan',
     sentuhLayanan: 'Sentuh layanan yang Anda tuju untuk mengambil nomor antrian.',
     pindaiLayarJudul: 'Pindai QR di lokasi',
+    qrBasiJudul: 'Kode QR sudah kedaluwarsa',
+    qrBasi:
+      'Tautan ini berasal dari kode QR lama. Kode berganti tiap 30 detik, jadi pindai lagi QR yang sedang tampil di layar lokasi.',
     pindaiLayar:
       'Untuk mengambil nomor, pindai kode QR yang tampil di layar lokasi. Kode itu berganti tiap 30 detik, jadi tautan dari orang lain tidak bisa dipakai.',
   },
@@ -381,7 +384,7 @@ export const teks = {
       judul: 'Pendaftaran',
       wajib: 'Wajib pindai QR berganti',
       bantuWajib:
-        'Nomor hanya bisa diambil setelah memindai QR di layar QR pendaftaran. QR berganti tiap 30 detik dan satu pindaian berlaku 10 menit, jadi tautan yang dibagikan tidak bisa dipakai. QR cetak di bawah ikut tidak berlaku.',
+        'Nomor hanya bisa diambil setelah memindai QR di layar QR pendaftaran. QR berganti tiap 30 detik, dan satu pindaian hanya berlaku untuk satu nomor dalam 10 menit, jadi tautan yang dibagikan tidak bisa dipakai. QR cetak di bawah ikut tidak berlaku.',
       wajibNyala: 'Menyala',
       wajibMati: 'Mati',
       tanpaLayar:
