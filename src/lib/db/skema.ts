@@ -1,0 +1,206 @@
+import { sql } from 'drizzle-orm';
+import { check, index, integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
+
+export const PERAN = ['admin', 'supervisor', 'operator'] as const;
+export const STATUS_TIKET = [
+  'menunggu',
+  'dipanggil',
+  'dilayani',
+  'selesai',
+  'dilewati',
+  'ditahan',
+  'dibatalkan',
+] as const;
+export const JENIS_PANGGILAN = ['baru', 'ulang'] as const;
+
+const waktu = (nama: string) => integer(nama, { mode: 'timestamp_ms' });
+const bool = (nama: string) => integer(nama, { mode: 'boolean' });
+const oneOf = (kolom: string, nilai: readonly string[]) =>
+  sql.raw(`${kolom} in (${nilai.map((n) => `'${n}'`).join(', ')})`);
+
+const dasar = () => ({
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  dibuatPada: waktu('dibuat_pada')
+    .notNull()
+    .$defaultFn(() => new Date()),
+  diubahPada: waktu('diubah_pada')
+    .notNull()
+    .$defaultFn(() => new Date())
+    .$onUpdateFn(() => new Date()),
+});
+
+const instansiId = () =>
+  integer('instansi_id')
+    .notNull()
+    .references(() => instansi.id);
+
+export const instansi = sqliteTable('instansi', {
+  ...dasar(),
+  slug: text('slug').notNull().unique(),
+  nama: text('nama').notNull(),
+  logoUrl: text('logo_url'),
+  warnaUtama: text('warna_utama').notNull().default('#1d4ed8'),
+  zonaWaktu: text('zona_waktu').notNull().default('Asia/Jakarta'),
+  waktuLayananDefaultDetik: integer('waktu_layanan_default_detik').notNull().default(300),
+  maksPanggilUlang: integer('maks_panggil_ulang').notNull().default(3),
+  wajibNoHp: bool('wajib_no_hp').notNull().default(false),
+  prioritasAktif: bool('prioritas_aktif').notNull().default(false),
+});
+
+export const jamOperasional = sqliteTable(
+  'jam_operasional',
+  {
+    ...dasar(),
+    instansiId: instansiId(),
+    hari: integer('hari').notNull(), // 0 = Minggu, same as Date#getDay
+    buka: text('buka').notNull(), // HH:MM, instansi time zone
+    tutup: text('tutup').notNull(),
+    libur: bool('libur').notNull().default(false),
+  },
+  (t) => [unique().on(t.instansiId, t.hari), check('hari_valid', sql`hari between 0 and 6`)],
+);
+
+export const pengguna = sqliteTable(
+  'pengguna',
+  {
+    ...dasar(),
+    instansiId: instansiId(),
+    nama: text('nama').notNull(),
+    username: text('username').notNull(), // may hold an email
+    hashPassword: text('hash_password').notNull(),
+    peran: text('peran', { enum: PERAN }).notNull(),
+    aktif: bool('aktif').notNull().default(true),
+  },
+  (t) => [unique().on(t.instansiId, t.username), check('peran_valid', oneOf('peran', PERAN))],
+);
+
+export const sesi = sqliteTable('sesi', {
+  ...dasar(),
+  penggunaId: integer('pengguna_id')
+    .notNull()
+    .references(() => pengguna.id, { onDelete: 'cascade' }),
+  hashIdSesi: text('hash_id_sesi').notNull().unique(),
+  kedaluwarsaPada: waktu('kedaluwarsa_pada').notNull(),
+});
+
+export const layanan = sqliteTable(
+  'layanan',
+  {
+    ...dasar(),
+    instansiId: instansiId(),
+    nama: text('nama').notNull(),
+    awalan: text('awalan').notNull(),
+    kuotaHarian: integer('kuota_harian'),
+    aktif: bool('aktif').notNull().default(true),
+    urutanTampil: integer('urutan_tampil').notNull().default(0),
+  },
+  (t) => [
+    unique().on(t.instansiId, t.awalan),
+    check('awalan_valid', sql`length(awalan) between 1 and 2`),
+  ],
+);
+
+export const loket = sqliteTable('loket', {
+  ...dasar(),
+  instansiId: instansiId(),
+  nama: text('nama').notNull(),
+  nomorTampil: integer('nomor_tampil').notNull(),
+  aktif: bool('aktif').notNull().default(true),
+});
+
+export const loketLayanan = sqliteTable(
+  'loket_layanan',
+  {
+    ...dasar(),
+    loketId: integer('loket_id')
+      .notNull()
+      .references(() => loket.id, { onDelete: 'cascade' }),
+    layananId: integer('layanan_id')
+      .notNull()
+      .references(() => layanan.id, { onDelete: 'cascade' }),
+  },
+  (t) => [unique().on(t.loketId, t.layananId)],
+);
+
+export const tiket = sqliteTable(
+  'tiket',
+  {
+    ...dasar(),
+    instansiId: instansiId(),
+    layananId: integer('layanan_id')
+      .notNull()
+      .references(() => layanan.id),
+    tanggalAntrian: text('tanggal_antrian').notNull(), // YYYY-MM-DD, instansi time zone
+    nomorUrut: integer('nomor_urut').notNull(),
+    kodeTampil: text('kode_tampil').notNull(),
+    kodePublik: text('kode_publik').notNull().unique(),
+    status: text('status', { enum: STATUS_TIKET }).notNull().default('menunggu'),
+    prioritas: integer('prioritas').notNull().default(0),
+    namaPengunjung: text('nama_pengunjung'),
+    noHp: text('no_hp'),
+    idPengunjung: text('id_pengunjung').notNull(),
+    loketId: integer('loket_id').references(() => loket.id),
+    jumlahDipanggil: integer('jumlah_dipanggil').notNull().default(0),
+    dipanggilPada: waktu('dipanggil_pada'),
+    mulaiDilayaniPada: waktu('mulai_dilayani_pada'),
+    selesaiPada: waktu('selesai_pada'),
+    catatan: text('catatan'),
+  },
+  (t) => [
+    unique().on(t.layananId, t.tanggalAntrian, t.nomorUrut),
+    index('tiket_antrian').on(t.instansiId, t.tanggalAntrian, t.status),
+    check('status_valid', oneOf('status', STATUS_TIKET)),
+    check('prioritas_valid', sql`prioritas in (0, 1)`),
+  ],
+);
+
+export const panggilan = sqliteTable(
+  'panggilan',
+  {
+    ...dasar(),
+    tiketId: integer('tiket_id')
+      .notNull()
+      .references(() => tiket.id),
+    loketId: integer('loket_id')
+      .notNull()
+      .references(() => loket.id),
+    penggunaId: integer('pengguna_id')
+      .notNull()
+      .references(() => pengguna.id),
+    dipanggilPada: waktu('dipanggil_pada').notNull(),
+    jenis: text('jenis', { enum: JENIS_PANGGILAN }).notNull(),
+  },
+  () => [check('jenis_valid', oneOf('jenis', JENIS_PANGGILAN))],
+);
+
+export const perangkatMonitor = sqliteTable('perangkat_monitor', {
+  ...dasar(),
+  instansiId: instansiId(),
+  nama: text('nama').notNull(),
+  token: text('token').notNull().unique(),
+  layananDitampilkan: text('layanan_ditampilkan', { mode: 'json' })
+    .$type<number[]>()
+    .notNull()
+    .default([]), // empty = all layanan
+  aktif: bool('aktif').notNull().default(true),
+});
+
+export const pengaturanMonitor = sqliteTable('pengaturan_monitor', {
+  ...dasar(),
+  instansiId: instansiId().unique(),
+  teksBerjalan: text('teks_berjalan').notNull().default(''),
+  tampilkanRiwayat: integer('tampilkan_riwayat').notNull().default(5),
+  tema: text('tema').notNull().default('gelap'),
+  mediaSamping: text('media_samping', { mode: 'json' })
+    .$type<{ jenis: 'gambar' | 'video'; url: string }[]>()
+    .notNull()
+    .default([]),
+});
+
+export const logAudit = sqliteTable('log_audit', {
+  ...dasar(),
+  instansiId: instansiId(),
+  penggunaId: integer('pengguna_id').references(() => pengguna.id),
+  aksi: text('aksi').notNull(),
+  detail: text('detail', { mode: 'json' }).$type<Record<string, unknown>>(),
+});
