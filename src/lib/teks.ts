@@ -264,7 +264,6 @@ export const teks = {
       alamat: 'Alamat halaman',
       bantuAlamat: (dasar: string) =>
         `Huruf kecil, angka, dan tanda hubung. Kosongkan agar dibuat dari nama. Alamatnya: ${dasar}…`,
-      kolomAlamat: 'Alamat',
     },
     loket: {
       judul: 'Loket',
@@ -277,13 +276,33 @@ export const teks = {
     },
     pengguna: {
       judul: 'Pengguna',
-      baru: 'Tambah pengguna',
       username: 'Username atau email',
       kolomUsername: 'Username',
       peran: 'Peran',
       bantuPeran:
         'Operator memanggil antrian di loket. Supervisor juga memanggil dan melihat laporan. Admin hanya mengatur sistem, tidak memanggil antrian.',
       namaPeran: { admin: 'Admin', supervisor: 'Supervisor', operator: 'Operator' },
+      // One table per role, operators first: they are the accounts managed most often.
+      kelompok: {
+        operator: {
+          judul: 'Operator',
+          baru: 'Tambah operator',
+          bantu: 'Memanggil antrian dari satu loket.',
+          kosong: 'Belum ada operator.',
+        },
+        supervisor: {
+          judul: 'Supervisor',
+          baru: 'Tambah supervisor',
+          bantu: 'Memanggil antrian dari loketnya dan melihat laporan.',
+          kosong: 'Belum ada supervisor.',
+        },
+        admin: {
+          judul: 'Admin',
+          baru: 'Tambah admin',
+          bantu: 'Mengatur layanan, pengguna, perangkat, dan pengaturan. Tidak memanggil antrian.',
+          kosong: 'Belum ada admin.',
+        },
+      },
       loket: 'Loket',
       tanpaLoket: 'Tidak ada',
       bantuLoket: 'Akun ini hanya bisa memanggil antrian dari loket ini.',

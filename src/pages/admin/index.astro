@@ -33,7 +33,6 @@ const status = (aktif: boolean) => (aktif ? 'aktif' : 'nonaktif');
           <tr>
             <th>{t.layanan.kolomAwalan}</th>
             <th>{t.nama}</th>
-            <th>{t.layanan.kolomAlamat}</th>
             <th class="angka">{t.layanan.kolomKuota}</th>
             <th class="angka">{t.layanan.kolomUrutan}</th>
             <th>{t.status}</th>
@@ -47,11 +46,6 @@ const status = (aktif: boolean) => (aktif ? 'aktif' : 'nonaktif');
             <tr>
               <td class="font-semibold">{l.awalan}</td>
               <td>{l.nama}</td>
-              <td>
-                <a href={`/${l.slug}`} class="text-primary-700 underline">
-                  /{l.slug}
-                </a>
-              </td>
               <td class="angka">{l.kuotaHarian ?? t.tanpaBatas}</td>
               <td class="angka">{l.urutanTampil}</td>
               <td>

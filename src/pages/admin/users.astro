@@ -17,69 +17,79 @@ const tp = t.pengguna;
 const pengguna = repo.semuaPengguna(db, instansi.id);
 const loket = repo.semuaLoket(db, instansi.id);
 const namaLoket = new Map(loket.map((l) => [l.id, l.nama]));
+const kelompok = (['operator', 'supervisor', 'admin'] as const).map((peran) => ({
+  peran,
+  teks: tp.kelompok[peran],
+  daftar: pengguna.filter((p) => p.peran === peran),
+}));
 ---
 
 <Admin judul={tp.judul} instansi={instansi}>
-  <Kartu judul={tp.judul}>
-    <button slot="aksi" type="button" data-buka="pengguna-baru" class="tombol tombol-utama">
-      <Ikon nama="tambah" />
-      {tp.baru}
-    </button>
-    <div class="overflow-x-auto">
-      <table class="tabel">
-        <thead>
-          <tr>
-            <th>{t.nama}</th>
-            <th>{tp.kolomUsername}</th>
-            <th>{tp.peran}</th>
-            <th>{tp.loket}</th>
-            <th>{t.status}</th>
-            <th>
-              <span class="sr-only">{t.aksiKolom}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {pengguna.map((p) => (
-            <tr>
-              <td class="font-medium">
-                {p.nama} {p.id === saya && <span class="text-ink-muted">{tp.anda}</span>}
-              </td>
-              <td>{p.username}</td>
-              <td>{tp.namaPeran[p.peran]}</td>
-              <td>{(p.loketId && namaLoket.get(p.loketId)) ?? '–'}</td>
-              <td>
-                <span class="lencana" data-status={p.aktif ? 'aktif' : 'nonaktif'}>
-                  {p.aktif ? t.aktif : t.nonaktif}
-                </span>
-              </td>
-              <td class="text-right whitespace-nowrap">
-                <button
-                  type="button"
-                  data-buka={`pengguna-${p.id}`}
-                  class="tombol tombol-hantu"
-                  aria-label={`${t.ubah} ${p.nama}`}
-                >
-                  <Ikon nama="ubah" />
-                  {t.ubah}
-                </button>
-                <button
-                  type="button"
-                  data-buka={`sandi-${p.id}`}
-                  class="tombol tombol-hantu"
-                  aria-label={`${tp.reset} ${p.nama}`}
-                >
-                  <Ikon nama="kunci" />
-                  {tp.reset}
-                </button>
-                {p.id !== saya && <TombolHapus aksi="pengguna.hapus" id={p.id} nama={p.nama} />}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </Kartu>
+  {kelompok.map((k) => (
+    <Kartu judul={k.teks.judul}>
+      <button slot="aksi" type="button" data-buka={`baru-${k.peran}`} class="tombol tombol-utama">
+        <Ikon nama="tambah" />
+        {k.teks.baru}
+      </button>
+      <p class="bantu border-b border-line px-5 py-3">{k.teks.bantu}</p>
+      {k.daftar.length === 0 ? (
+        <p class="px-5 py-4 text-ink-muted">{k.teks.kosong}</p>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="tabel">
+            <thead>
+              <tr>
+                <th>{t.nama}</th>
+                <th>{tp.kolomUsername}</th>
+                {k.peran !== 'admin' && <th>{tp.loket}</th>}
+                <th>{t.status}</th>
+                <th>
+                  <span class="sr-only">{t.aksiKolom}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {k.daftar.map((p) => (
+                <tr>
+                  <td class="font-medium">
+                    {p.nama} {p.id === saya && <span class="text-ink-muted">{tp.anda}</span>}
+                  </td>
+                  <td>{p.username}</td>
+                  {k.peran !== 'admin' && <td>{(p.loketId && namaLoket.get(p.loketId)) ?? '–'}</td>}
+                  <td>
+                    <span class="lencana" data-status={p.aktif ? 'aktif' : 'nonaktif'}>
+                      {p.aktif ? t.aktif : t.nonaktif}
+                    </span>
+                  </td>
+                  <td class="text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      data-buka={`pengguna-${p.id}`}
+                      class="tombol tombol-hantu"
+                      aria-label={`${t.ubah} ${p.nama}`}
+                    >
+                      <Ikon nama="ubah" />
+                      {t.ubah}
+                    </button>
+                    <button
+                      type="button"
+                      data-buka={`sandi-${p.id}`}
+                      class="tombol tombol-hantu"
+                      aria-label={`${tp.reset} ${p.nama}`}
+                    >
+                      <Ikon nama="kunci" />
+                      {tp.reset}
+                    </button>
+                    {p.id !== saya && <TombolHapus aksi="pengguna.hapus" id={p.id} nama={p.nama} />}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Kartu>
+  ))}
 
   {pengguna.map((p) => (
     <>
@@ -88,7 +98,7 @@ const namaLoket = new Map(loket.map((l) => [l.id, l.nama]));
         <Isian label={t.nama}>
           <input name="nama" required maxlength="100" value={p.nama} class="kolom" />
         </Isian>
-        <Isian label={tp.peran}>
+        <Isian label={tp.peran} bantu={tp.bantuPeran}>
           <select name="peran" class="kolom">
             {PERAN.map((r) => (
               <option value={r} selected={r === p.peran}>
@@ -135,41 +145,35 @@ const namaLoket = new Map(loket.map((l) => [l.id, l.nama]));
     </>
   ))}
 
-  <ModalForm id="pengguna-baru" judul={tp.baru} aksi="pengguna.tambah" tambah>
-    <Isian label={t.nama}>
-      <input name="nama" required maxlength="100" class="kolom" />
-    </Isian>
-    <Isian label={tp.username}>
-      <input name="username" required maxlength="100" autocomplete="off" class="kolom" />
-    </Isian>
-    <Isian label={tp.peran} bantu={tp.bantuPeran}>
-      <select name="peran" class="kolom">
-        {PERAN.map((r) => (
-          <option value={r} selected={r === 'operator'}>
-            {tp.namaPeran[r]}
-          </option>
-        ))}
-      </select>
-    </Isian>
-    <Isian label={tp.loket} bantu={tp.bantuLoket}>
-      <select name="loketId" class="kolom">
-        <option value="">{tp.tanpaLoket}</option>
-        {loket.map((l) => (
-          <option value={l.id} selected={l.id === undefined}>
-            {l.nama}
-          </option>
-        ))}
-      </select>
-    </Isian>
-    <Isian label={tp.password} bantu={tp.bantuPassword}>
-      <input
-        name="password"
-        type="password"
-        autocomplete="new-password"
-        required
-        minlength="8"
-        class="kolom"
-      />
-    </Isian>
-  </ModalForm>
+  {kelompok.map((k) => (
+    <ModalForm id={`baru-${k.peran}`} judul={k.teks.baru} aksi="pengguna.tambah" tambah>
+      <input type="hidden" name="peran" value={k.peran} />
+      <Isian label={t.nama}>
+        <input name="nama" required maxlength="100" class="kolom" />
+      </Isian>
+      <Isian label={tp.username}>
+        <input name="username" required maxlength="100" autocomplete="off" class="kolom" />
+      </Isian>
+      {k.peran !== 'admin' && (
+        <Isian label={tp.loket} bantu={tp.bantuLoket}>
+          <select name="loketId" class="kolom">
+            <option value="">{tp.tanpaLoket}</option>
+            {loket.map((l) => (
+              <option value={l.id}>{l.nama}</option>
+            ))}
+          </select>
+        </Isian>
+      )}
+      <Isian label={tp.password} bantu={tp.bantuPassword}>
+        <input
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          required
+          minlength="8"
+          class="kolom"
+        />
+      </Isian>
+    </ModalForm>
+  ))}
 </Admin>
