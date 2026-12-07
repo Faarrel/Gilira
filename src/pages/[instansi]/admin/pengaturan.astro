@@ -1,6 +1,5 @@
 ---
 import Admin from '../../../components/Admin.astro';
-import Ikon from '../../../components/Ikon.astro';
 import Isian from '../../../components/Isian.astro';
 import Kartu from '../../../components/Kartu.astro';
 import { db } from '../../../lib/db/app.ts';
@@ -33,33 +32,6 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
         <Isian label={tp.logo} bantu={tp.bantuLogo}>
           <input name="logoUrl" maxlength="500" value={instansi.logoUrl} class="kolom" />
         </Isian>
-        <div>
-          <Isian label={tp.warna} bantu={tp.bantuWarna}>
-            <input
-              id="warna"
-              name="warnaUtama"
-              type="color"
-              value={instansi.warnaUtama}
-              class="kolom w-24 p-1"
-            />
-          </Isian>
-          <div
-            id="peringatan-warna"
-            hidden
-            role="status"
-            class="umpan umpan-peringatan mt-2"
-            data-teks={tp.kontrasRendah}
-          >
-            <Ikon nama="peringatan" />
-            <div>
-              <p data-isi></p>
-              <button type="button" id="pakai-gelap" class="mt-2 tombol tombol-sekunder">
-                <span class="size-4 rounded" data-contoh></span>
-                {tp.pakaiGelap}
-              </button>
-            </div>
-          </div>
-        </div>
         <Isian label={tp.zona}>
           <select name="zonaWaktu" class="kolom">
             {zona.map((z) => (
@@ -167,27 +139,3 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
     </div>
   </form>
 </Admin>
-
-<script>
-  import { kontras, versiGelap } from '../../../lib/warna.ts';
-
-  // design.md §3.6: warn when white text on the chosen colour is below 4.5:1, offer a darker one.
-  const warna = document.querySelector<HTMLInputElement>('#warna')!;
-  const kotak = document.querySelector<HTMLElement>('#peringatan-warna')!;
-  function periksa() {
-    const rasio = kontras(warna.value, '#ffffff');
-    kotak.hidden = rasio >= 4.5;
-    if (kotak.hidden) return;
-    const gelap = versiGelap(warna.value);
-    kotak.querySelector('[data-isi]')!.textContent = kotak.dataset
-      .teks!.replace('{rasio}', rasio.toFixed(1).replace('.', ','))
-      .replace('{warna}', gelap);
-    kotak.querySelector<HTMLElement>('[data-contoh]')!.style.background = gelap;
-    kotak.querySelector<HTMLElement>('#pakai-gelap')!.onclick = () => {
-      warna.value = gelap;
-      periksa();
-    };
-  }
-  warna.addEventListener('input', periksa);
-  periksa();
-</script>

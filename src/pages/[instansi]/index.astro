@@ -33,7 +33,7 @@ const perluForm = tanyaNama || tanyaHp || instansi.prioritasAktif;
   {!buka && (
     <p class="umpan umpan-peringatan mb-4">
       <Ikon nama="jam" />
-      {t.tutup}
+      {instansi.modePendaftaran === 'tutup' ? t.ditutup : t.tutup}
     </p>
   )}
   {layanan.length === 0 && <p class="umpan umpan-info">{t.kosong}</p>}

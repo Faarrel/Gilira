@@ -1,8 +1,8 @@
 {
-  "id": "88eaa2ba-c488-45bd-ae53-721f99c57538",
-  "prevId": "b8d1f554-ec46-4511-9177-8e890cfce7bd",
   "version": "6",
   "dialect": "sqlite",
+  "id": "e23415d5-e901-4217-aa22-ac0fda9d9792",
+  "prevId": "b8d1f554-ec46-4511-9177-8e890cfce7bd",
   "tables": {
     "instansi": {
       "name": "instansi",
@@ -96,6 +96,14 @@
           "notNull": true,
           "autoincrement": false,
           "default": false
+        },
+        "mode_pendaftaran": {
+          "name": "mode_pendaftaran",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'jadwal'"
         }
       },
       "indexes": {
@@ -187,15 +195,15 @@
         "jam_operasional_instansi_id_instansi_id_fk": {
           "name": "jam_operasional_instansi_id_instansi_id_fk",
           "tableFrom": "jam_operasional",
+          "tableTo": "instansi",
           "columnsFrom": [
             "instansi_id"
           ],
-          "tableTo": "instansi",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -290,15 +298,15 @@
         "layanan_instansi_id_instansi_id_fk": {
           "name": "layanan_instansi_id_instansi_id_fk",
           "tableFrom": "layanan",
+          "tableTo": "instansi",
           "columnsFrom": [
             "instansi_id"
           ],
-          "tableTo": "instansi",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -368,28 +376,28 @@
         "log_audit_instansi_id_instansi_id_fk": {
           "name": "log_audit_instansi_id_instansi_id_fk",
           "tableFrom": "log_audit",
+          "tableTo": "instansi",
           "columnsFrom": [
             "instansi_id"
           ],
-          "tableTo": "instansi",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "log_audit_pengguna_id_pengguna_id_fk": {
           "name": "log_audit_pengguna_id_pengguna_id_fk",
           "tableFrom": "log_audit",
+          "tableTo": "pengguna",
           "columnsFrom": [
             "pengguna_id"
           ],
-          "tableTo": "pengguna",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -455,15 +463,15 @@
         "loket_instansi_id_instansi_id_fk": {
           "name": "loket_instansi_id_instansi_id_fk",
           "tableFrom": "loket",
+          "tableTo": "instansi",
           "columnsFrom": [
             "instansi_id"
           ],
-          "tableTo": "instansi",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -523,28 +531,28 @@
         "loket_layanan_loket_id_loket_id_fk": {
           "name": "loket_layanan_loket_id_loket_id_fk",
           "tableFrom": "loket_layanan",
+          "tableTo": "loket",
           "columnsFrom": [
             "loket_id"
           ],
-          "tableTo": "loket",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "loket_layanan_layanan_id_layanan_id_fk": {
           "name": "loket_layanan_layanan_id_layanan_id_fk",
           "tableFrom": "loket_layanan",
+          "tableTo": "layanan",
           "columnsFrom": [
             "layanan_id"
           ],
-          "tableTo": "layanan",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -616,41 +624,41 @@
         "panggilan_tiket_id_tiket_id_fk": {
           "name": "panggilan_tiket_id_tiket_id_fk",
           "tableFrom": "panggilan",
+          "tableTo": "tiket",
           "columnsFrom": [
             "tiket_id"
           ],
-          "tableTo": "tiket",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "panggilan_loket_id_loket_id_fk": {
           "name": "panggilan_loket_id_loket_id_fk",
           "tableFrom": "panggilan",
+          "tableTo": "loket",
           "columnsFrom": [
             "loket_id"
           ],
-          "tableTo": "loket",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "panggilan_pengguna_id_pengguna_id_fk": {
           "name": "panggilan_pengguna_id_pengguna_id_fk",
           "tableFrom": "panggilan",
+          "tableTo": "pengguna",
           "columnsFrom": [
             "pengguna_id"
           ],
-          "tableTo": "pengguna",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -739,15 +747,15 @@
         "pengaturan_monitor_instansi_id_instansi_id_fk": {
           "name": "pengaturan_monitor_instansi_id_instansi_id_fk",
           "tableFrom": "pengaturan_monitor",
+          "tableTo": "instansi",
           "columnsFrom": [
             "instansi_id"
           ],
-          "tableTo": "instansi",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -836,15 +844,15 @@
         "pengguna_instansi_id_instansi_id_fk": {
           "name": "pengguna_instansi_id_instansi_id_fk",
           "tableFrom": "pengguna",
+          "tableTo": "instansi",
           "columnsFrom": [
             "instansi_id"
           ],
-          "tableTo": "instansi",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -931,15 +939,15 @@
         "perangkat_monitor_instansi_id_instansi_id_fk": {
           "name": "perangkat_monitor_instansi_id_instansi_id_fk",
           "tableFrom": "perangkat_monitor",
+          "tableTo": "instansi",
           "columnsFrom": [
             "instansi_id"
           ],
-          "tableTo": "instansi",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1005,15 +1013,15 @@
         "sesi_pengguna_id_pengguna_id_fk": {
           "name": "sesi_pengguna_id_pengguna_id_fk",
           "tableFrom": "sesi",
+          "tableTo": "pengguna",
           "columnsFrom": [
             "pengguna_id"
           ],
-          "tableTo": "pengguna",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1205,54 +1213,54 @@
         "tiket_instansi_id_instansi_id_fk": {
           "name": "tiket_instansi_id_instansi_id_fk",
           "tableFrom": "tiket",
+          "tableTo": "instansi",
           "columnsFrom": [
             "instansi_id"
           ],
-          "tableTo": "instansi",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "tiket_layanan_id_layanan_id_fk": {
           "name": "tiket_layanan_id_layanan_id_fk",
           "tableFrom": "tiket",
+          "tableTo": "layanan",
           "columnsFrom": [
             "layanan_id"
           ],
-          "tableTo": "layanan",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "tiket_loket_id_loket_id_fk": {
           "name": "tiket_loket_id_loket_id_fk",
           "tableFrom": "tiket",
+          "tableTo": "loket",
           "columnsFrom": [
             "loket_id"
           ],
-          "tableTo": "loket",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "tiket_transfer_ke_id_tiket_id_fk": {
           "name": "tiket_transfer_ke_id_tiket_id_fk",
           "tableFrom": "tiket",
+          "tableTo": "tiket",
           "columnsFrom": [
             "transfer_ke_id"
           ],
-          "tableTo": "tiket",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1272,9 +1280,9 @@
   "views": {},
   "enums": {},
   "_meta": {
-    "columns": {},
     "schemas": {},
-    "tables": {}
+    "tables": {},
+    "columns": {}
   },
   "internal": {
     "indexes": {}

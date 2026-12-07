@@ -11,7 +11,7 @@ interface Props {
 const { judul, instansi, kiosk = false } = Astro.props;
 ---
 
-<Dasar judul={judul} warna={instansi.warnaUtama} kiosk={kiosk}>
+<Dasar judul={judul} kiosk={kiosk}>
   <header class="border-b border-line bg-surface print:hidden">
     <div class="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
       {instansi.logoUrl ? (

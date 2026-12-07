@@ -10,6 +10,8 @@ import {
 } from 'drizzle-orm/sqlite-core';
 
 export const PERAN = ['admin', 'supervisor', 'operator'] as const;
+export const MODE_PENDAFTARAN = ['jadwal', 'buka', 'tutup'] as const;
+export type ModePendaftaran = (typeof MODE_PENDAFTARAN)[number];
 export const STATUS_TIKET = [
   'menunggu',
   'dipanggil',
@@ -47,14 +49,15 @@ export const instansi = sqliteTable('instansi', {
   slug: text('slug').notNull().unique(),
   nama: text('nama').notNull(),
   logoUrl: text('logo_url'),
-  // The SQL default is the old blue: changing it rebuilds the table. repo.tambahInstansi and the
-  // seed set teal (WARNA_BAWAAN), and migration 0002 moved rows still on the old default.
+  // Unused: the theme is fixed to the design.md teal. Kept to avoid rebuilding the table.
   warnaUtama: text('warna_utama').notNull().default('#1d4ed8'),
   zonaWaktu: text('zona_waktu').notNull().default('Asia/Jakarta'),
   waktuLayananDefaultDetik: integer('waktu_layanan_default_detik').notNull().default(300),
   maksPanggilUlang: integer('maks_panggil_ulang').notNull().default(3),
   wajibNoHp: bool('wajib_no_hp').notNull().default(false),
   prioritasAktif: bool('prioritas_aktif').notNull().default(false),
+  // jadwal: follow jam_operasional; buka / tutup: set by hand until changed back.
+  modePendaftaran: text('mode_pendaftaran', { enum: MODE_PENDAFTARAN }).notNull().default('jadwal'),
 });
 
 export const jamOperasional = sqliteTable(

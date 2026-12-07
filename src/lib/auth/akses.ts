@@ -4,7 +4,8 @@ import type { Peran } from '../db/skema.ts';
 export function peranUntuk(pola: string): readonly Peran[] | null {
   const area = /^\/(?:\[instansi\]|api)\/(admin|operator)(?:\/|$)/.exec(pola)?.[1];
   if (!area) return null;
-  if (area === 'operator') return ['admin', 'supervisor', 'operator'];
+  // Admin configures, the counter staff call: separate roles (admin does not call tickets).
+  if (area === 'operator') return ['supervisor', 'operator'];
   return /\/admin\/laporan(?:\/|$)/.test(pola) ? ['admin', 'supervisor'] : ['admin'];
 }
 

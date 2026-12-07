@@ -5,7 +5,7 @@ import { hashPassword } from '../auth/password.ts';
 import { skemaUsername } from '../auth/validasi.ts';
 import type { Db, Kueri } from '../db/index.ts';
 import * as repo from '../db/repo.ts';
-import { PERAN } from '../db/skema.ts';
+import { MODE_PENDAFTARAN, PERAN } from '../db/skema.ts';
 import { teks } from '../teks.ts';
 
 const t = teks.admin.galat;
@@ -78,7 +78,6 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
     aksi: z.literal('instansi.simpan'),
     nama,
     logoUrl: z.preprocess(kosong, url.optional()),
-    warnaUtama: z.string().regex(/^#[0-9a-fA-F]{6}$/, t.warna),
     zonaWaktu: z.string().refine(zonaSah, t.zona),
     wajibNoHp: centang,
     prioritasAktif: centang,
@@ -89,6 +88,7 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
       .length(7)
       .refine((h) => h.every((j) => j.libur || j.buka < j.tutup), t.bukaTutup),
   }),
+  z.object({ aksi: z.literal('pendaftaran.atur'), mode: z.enum(MODE_PENDAFTARAN) }),
   z.object({
     aksi: z.literal('tampilan.simpan'),
     teksBerjalan: z.string().trim().max(500),
@@ -223,7 +223,6 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
       repo.ubahInstansi(q, instansiId, {
         nama: a.nama,
         logoUrl: a.logoUrl ?? null,
-        warnaUtama: a.warnaUtama.toLowerCase(),
         zonaWaktu: a.zonaWaktu,
         wajibNoHp: a.wajibNoHp,
         prioritasAktif: a.prioritasAktif,
@@ -235,6 +234,10 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
         instansiId,
         a.jam.map((j, hari) => ({ ...j, hari })),
       );
+      return { pesan: p, id: instansiId };
+    }
+    case 'pendaftaran.atur': {
+      repo.ubahInstansi(q, instansiId, { modePendaftaran: a.mode });
       return { pesan: p, id: instansiId };
     }
     case 'tampilan.simpan': {

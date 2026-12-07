@@ -41,7 +41,6 @@ const instansiDasar = {
   aksi: 'instansi.simpan',
   nama: 'Klinik Baru',
   logoUrl: '',
-  warnaUtama: '#0F766E',
   zonaWaktu: 'Asia/Makassar',
   waktuLayananMenit: '4',
   maksPanggilUlang: '2',
@@ -271,7 +270,6 @@ describe('pengaturan instansi', () => {
     expect(inst).toMatchObject({
       nama: 'Klinik Baru',
       logoUrl: null,
-      warnaUtama: '#0f766e',
       zonaWaktu: 'Asia/Makassar',
       waktuLayananDefaultDetik: 240,
       maksPanggilUlang: 2,
@@ -281,6 +279,15 @@ describe('pengaturan instansi', () => {
     // Monday 08:30 in Makassar (UTC+8) is inside 07:00-09:00; 09:30 is not.
     expect(sedangBuka(db, inst, new Date('2026-12-07T08:30:00+08:00'))).toBe(true);
     expect(sedangBuka(db, inst, new Date('2026-12-07T09:30:00+08:00'))).toBe(false);
+  });
+
+  it('membuka dan menutup pendaftaran secara manual', async () => {
+    const malam = new Date('2026-12-07T22:00:00+07:00');
+    await jalankan({ aksi: 'pendaftaran.atur', mode: 'buka' });
+    expect(sedangBuka(db, repo.cariInstansi(db, 'contoh')!, malam)).toBe(true);
+    await jalankan({ aksi: 'pendaftaran.atur', mode: 'jadwal' });
+    expect(sedangBuka(db, repo.cariInstansi(db, 'contoh')!, malam)).toBe(false);
+    expect(() => skemaAdmin.parse({ aksi: 'pendaftaran.atur', mode: 'selalu' })).toThrow();
   });
 });
 

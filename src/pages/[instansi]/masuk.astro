@@ -9,7 +9,7 @@ if (!instansi) return new Response('404', { status: 404 });
 const t = teks.masuk;
 ---
 
-<Dasar judul={t.judul} warna={instansi.warnaUtama} class="flex items-center justify-center p-4">
+<Dasar judul={t.judul} class="flex items-center justify-center p-4">
   <main class="kartu w-full max-w-sm p-8">
     <div class="mb-6 flex flex-col items-center gap-3 text-center">
       {instansi.logoUrl ? (

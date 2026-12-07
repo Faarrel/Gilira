@@ -201,11 +201,7 @@
 {#snippet tombolAksi(aksi: JenisAksi, utama: boolean, besar = false)}
   <button
     type="button"
-    class={[
-      'tombol w-full',
-      utama ? 'tombol-utama' : 'tombol-sekunder',
-      besar ? 'tombol-besar' : 'px-2',
-    ]}
+    class={['tombol w-full', utama ? 'tombol-utama' : 'tombol-sekunder', besar && 'tombol-besar']}
     disabled={!bisa(aksi)}
     aria-keyshortcuts={kunciDari(aksi)}
     onclick={() => jalankan(aksi)}
@@ -492,7 +488,10 @@
             {@render tombolAksi('mulai', aktif?.status === 'dipanggil', true)}
             {@render tombolAksi('selesai', aktif?.status === 'dilayani', true)}
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <!-- Icon over label, so three always fit in a narrow panel. -->
+          <div
+            class="grid grid-cols-3 gap-2 *:h-auto *:flex-col *:gap-1 *:px-1 *:py-2 *:text-sm *:leading-tight *:whitespace-normal"
+          >
             {@render tombolAksi('ulang', false)}
             {@render tombolAksi('lewati', false)}
             {@render tombolAksi('tahan', false)}

@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ambilTiket } from '../src/lib/antrian/ambil.ts';
 import { eventAksi, jalankanAksi } from '../src/lib/antrian/operator.ts';
+import { buatSesi } from '../src/lib/auth/sesi.ts';
 import { buatBusLokal, kabarkan } from '../src/lib/bus/index.ts';
 import { migrasi, type Db } from '../src/lib/db/index.ts';
 import * as repo from '../src/lib/db/repo.ts';
@@ -31,13 +32,13 @@ beforeAll(async () => {
   }).id;
 });
 
-function buka(query: string) {
+function buka(query: string, sesi?: string) {
   const ac = new AbortController();
   const url = new URL(`http://localhost/api/stream?${query}`);
   const respons = GET({
     url,
     request: new Request(url, { signal: ac.signal }),
-    cookies: { get: () => undefined },
+    cookies: { get: () => (sesi ? { value: sesi } : undefined) },
   } as unknown as APIContext) as Response;
   const reader = respons.body?.getReader();
   const dec = new TextDecoder();
@@ -139,6 +140,14 @@ describe('GET /api/stream', () => {
   it('menolak tiket asing, operator tanpa sesi, dan jenis yang tidak dikenal', () => {
     expect(buka('jenis=tiket&kode=tidakada').respons.status).toBe(404);
     expect(buka('jenis=operator&loket=1').respons.status).toBe(401);
+    const admin = repo.tambahPengguna(db, {
+      instansiId: 1,
+      nama: 'Adm',
+      username: 'adm',
+      hashPassword: 'x',
+      peran: 'admin',
+    });
+    expect(buka('jenis=operator&loket=1', buatSesi(db, admin.id).token).respons.status).toBe(403);
     expect(buka('jenis=apa').respons.status).toBe(400);
   });
 });

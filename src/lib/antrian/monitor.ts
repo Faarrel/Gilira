@@ -24,7 +24,6 @@ export function keadaanMonitor(q: Kueri, token: string, event?: EventBus, kini =
     instansi: {
       nama: inst.nama,
       logoUrl: inst.logoUrl,
-      warnaUtama: inst.warnaUtama,
       zonaWaktu: inst.zonaWaktu,
     },
     teksBerjalan: atur?.teksBerjalan ?? '',

@@ -4,6 +4,7 @@ import { statusTiket } from '../../lib/antrian/info.ts';
 import { keadaanMonitor } from '../../lib/antrian/monitor.ts';
 import { dataOperator } from '../../lib/antrian/operator.ts';
 import { idPengunjung } from '../../lib/antrian/pengunjung.ts';
+import { peranUntuk } from '../../lib/auth/akses.ts';
 import { COOKIE_SESI, periksaSesi } from '../../lib/auth/sesi.ts';
 import { bus, kanalInstansi, type EventBus } from '../../lib/bus/index.ts';
 import { db } from '../../lib/db/app.ts';
@@ -46,6 +47,9 @@ export const GET: APIRoute = ({ url, request, cookies }) => {
     const token = cookies.get(COOKIE_SESI)?.value;
     const pengguna = token ? periksaSesi(db, token)?.pengguna : undefined;
     if (!pengguna) return json({ pesan: teks.galat.belumMasuk }, 401);
+    if (!peranUntuk('/api/operator')!.includes(pengguna.peran)) {
+      return json({ pesan: teks.galat.dilarang }, 403);
+    }
     if (!dataOperator(db, pengguna.instansiId, m.loket)) {
       return json({ pesan: teks.operator.galat.loketTidakAda }, 404);
     }

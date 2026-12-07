@@ -8,8 +8,8 @@ import { bukaDb, migrasi, type Db } from '../src/lib/db/index.ts';
 import * as repo from '../src/lib/db/repo.ts';
 import { seed } from '../src/lib/db/seed.ts';
 import * as s from '../src/lib/db/skema.ts';
+import { teks } from '../src/lib/teks.ts';
 import { waktuLokal } from '../src/lib/waktu.ts';
-import { kontras, tokenWarna, versiGelap, warnaAman, warnaTeks } from '../src/lib/warna.ts';
 
 let db: Db;
 let inst: s.Instansi;
@@ -89,29 +89,6 @@ describe('waktu dan format', () => {
       'sekitar 2 jam',
     ]);
   });
-
-  it('memilih warna teks yang kontras dan menolak warna yang bukan hex', () => {
-    expect(warnaTeks('#ffff00')).toBe('#000000');
-    expect(warnaTeks('#1d4ed8')).toBe('#ffffff');
-    expect(warnaAman('red;}body{x')).toBe('#0f766e');
-  });
-
-  it('menghitung kontras WCAG dan menawarkan versi gelap yang lolos 4,5:1', () => {
-    expect(kontras('#ffffff', '#000000')).toBeCloseTo(21);
-    expect(kontras('#0f766e', '#ffffff')).toBeGreaterThan(4.5);
-    const gelap = versiGelap('#fbbf24');
-    expect(kontras(gelap, '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    expect(versiGelap('#0f766e')).toBe('#0f766e'); // already fine: unchanged
-  });
-
-  it('memakai token teal persis untuk warna bawaan dan menurunkan token dari warna lain', () => {
-    expect(tokenWarna('#0f766e')).toEqual([['--on-primary', '#ffffff']]);
-    const merah = new Map(tokenWarna('#b91c1c'));
-    expect(merah.get('--primary-600')).toBe('#b91c1c');
-    expect(merah.get('--primary-50')).toBe('color-mix(in srgb, #b91c1c 6%, white)');
-    // Unsafe input never reaches the CSS.
-    expect(tokenWarna('red;}x')).toEqual([['--on-primary', '#ffffff']]);
-  });
 });
 
 describe('penomoran harian', () => {
@@ -148,6 +125,14 @@ describe('aturan pengambilan', () => {
     expect(ditolak(() => ambil({}, senin('16:00'))).message).toMatch(/jam operasional/);
     expect(ditolak(() => ambil({}, new Date('2026-12-06T10:00:00+07:00'))).status).toBe(409);
     expect(ambil({}, senin('08:00')).kodeTampil).toBe('A001');
+  });
+
+  it('mengikuti buka/tutup manual dari admin, mengalahkan jam dan hari libur', () => {
+    ubahInstansi({ modePendaftaran: 'buka' });
+    expect(ambil({}, senin('22:00')).kodeTampil).toBe('A001');
+    expect(ambil({}, new Date('2026-12-06T10:00:00+07:00')).kodeTampil).toBe('A001'); // Sunday
+    ubahInstansi({ modePendaftaran: 'tutup' });
+    expect(ditolak(() => ambil({}, senin('09:00'))).message).toBe(teks.ambil.ditutup);
   });
 
   it('menolak layanan nonaktif atau yang tidak ada', () => {

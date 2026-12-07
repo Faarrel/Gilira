@@ -21,6 +21,7 @@ export const teks = {
     menunggu: (n: number) => `${n} orang menunggu`,
     estimasi: 'Perkiraan tunggu',
     tutup: 'Saat ini di luar jam operasional.',
+    ditutup: 'Pendaftaran sedang ditutup oleh petugas.',
     kosong: 'Belum ada layanan yang dibuka.',
     nama: 'Nama (opsional)',
     noHp: 'Nomor HP (opsional)',
@@ -33,6 +34,7 @@ export const teks = {
   ambil: {
     layananTidakAda: 'Layanan tidak ditemukan atau sedang ditutup.',
     tutup: 'Pengambilan nomor ditutup di luar jam operasional.',
+    ditutup: 'Pendaftaran sedang ditutup oleh petugas.',
     kuotaHabis: 'Kuota layanan ini untuk hari ini sudah habis.',
     sudahPunya: 'Anda masih punya nomor aktif di layanan ini.',
     wajibHp: 'Nomor HP wajib diisi.',
@@ -191,6 +193,22 @@ export const teks = {
     tersimpan: 'Perubahan disimpan.',
     gagal: 'Gagal menyimpan. Periksa koneksi lalu coba lagi.',
     kosong: 'Belum ada data.',
+    pendaftaran: {
+      judul: 'Pendaftaran',
+      saatIni: 'Saat ini',
+      buka: 'Buka',
+      tutup: 'Tutup',
+      mode: {
+        jadwal: 'Ikuti jam operasional',
+        buka: 'Buka sekarang',
+        tutup: 'Tutup sekarang',
+      },
+      bantu: {
+        jadwal: 'Buka dan tutup otomatis sesuai jam di Pengaturan.',
+        buka: 'Pengunjung bisa mengambil nomor kapan saja, juga di luar jam.',
+        tutup: 'Tidak ada yang bisa mengambil nomor sampai dibuka lagi.',
+      },
+    },
     layanan: {
       judul: 'Layanan',
       baru: 'Tambah layanan',
@@ -219,7 +237,7 @@ export const teks = {
       kolomUsername: 'Username',
       peran: 'Peran',
       bantuPeran:
-        'Operator memanggil antrian. Supervisor juga melihat laporan. Admin mengatur semuanya.',
+        'Operator memanggil antrian di loket. Supervisor juga memanggil dan melihat laporan. Admin hanya mengatur sistem, tidak memanggil antrian.',
       namaPeran: { admin: 'Admin', supervisor: 'Supervisor', operator: 'Operator' },
       password: 'Password baru',
       bantuPassword: 'Minimal 8 karakter.',
@@ -252,11 +270,6 @@ export const teks = {
       aturan: 'Aturan antrian',
       logo: 'Alamat logo',
       bantuLogo: 'Diawali https:// atau /. Boleh kosong.',
-      warna: 'Warna utama',
-      bantuWarna: 'Dipakai untuk tombol dan sidebar. Warna status tidak berubah.',
-      kontrasRendah:
-        'Teks putih di atas warna ini kurang terbaca (kontras {rasio}:1, minimal 4,5:1). Coba {warna}.',
-      pakaiGelap: 'Pakai versi lebih gelap',
       kolomHari: 'Hari',
       zona: 'Zona waktu',
       wajibNoHp: 'Wajibkan nomor HP saat mengambil nomor',
@@ -308,7 +321,6 @@ export const teks = {
       jam: 'Jam harus berformat JJ:MM.',
       bukaTutup: 'Jam buka harus lebih awal dari jam tutup.',
       url: 'Alamat harus diawali https:// atau /.',
-      warna: 'Warna harus berformat #rrggbb.',
       zona: 'Zona waktu tidak dikenal.',
     },
   },

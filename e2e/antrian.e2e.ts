@@ -1,4 +1,4 @@
-import { expect, test, type Browser } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { E2E } from './konstanta.ts';
 
 // Well under the 10 s polling fallback: passing proves the update came over SSE.
@@ -6,6 +6,14 @@ const REALTIME = { timeout: 3000 };
 
 /** Each role gets its own browser context, so cookies and storage stay apart. */
 const halamanBaru = async (browser: Browser) => (await browser.newContext()).newPage();
+
+async function masuk(halaman: Page, tujuan: string, username: string) {
+  await halaman.goto(tujuan);
+  await expect(halaman).toHaveURL(/\/contoh\/masuk$/);
+  await halaman.getByLabel('Username atau email').fill(username);
+  await halaman.getByLabel('Password').fill(E2E.password);
+  await halaman.getByRole('button', { name: 'Masuk' }).click();
+}
 
 test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', async ({ browser }) => {
   // Visitor takes a number.
@@ -34,15 +42,10 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
     )
     .toBe(true);
 
-  // Operator logs in and picks a counter.
+  // Counter staff log in and land on the operator page; admins cannot call tickets.
   const operator = await halamanBaru(browser);
-  await operator.goto('/contoh/operator');
-  await expect(operator).toHaveURL(/\/contoh\/masuk$/);
-  await operator.getByLabel('Username atau email').fill(E2E.username);
-  await operator.getByLabel('Password').fill(E2E.password);
-  await operator.getByRole('button', { name: 'Masuk' }).click();
-  await expect(operator).toHaveURL(/\/contoh\/admin$/);
-  await operator.goto('/contoh/operator');
+  await masuk(operator, '/contoh/operator', E2E.operator);
+  await expect(operator).toHaveURL(/\/contoh\/operator$/);
   await operator.getByRole('button', { name: 'Loket 1' }).click();
   await expect(operator.getByRole('heading', { name: 'Antrian menunggu (1)' })).toBeVisible();
 
@@ -64,25 +67,30 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(monitor.locator('#kode')).toHaveText('A001');
 
   // Admin settings reach the open TV without a reload or restart.
-  await operator.goto('/contoh/admin/monitor');
-  await operator.getByLabel('Teks berjalan').fill('Pengumuman dari admin');
-  await operator.getByRole('button', { name: 'Simpan' }).click();
-  await expect(operator.getByRole('status')).toHaveText('Perubahan disimpan.');
+  const admin = await halamanBaru(browser);
+  await masuk(admin, '/contoh/admin', E2E.username);
+  await expect(admin).toHaveURL(/\/contoh\/admin$/);
+  await admin.goto('/contoh/operator');
+  await expect(admin).toHaveURL(/\/contoh\/admin$/); // sent back to their own area
+
+  await admin.goto('/contoh/admin/monitor');
+  await admin.getByLabel('Teks berjalan').fill('Pengumuman dari admin');
+  await admin.getByRole('button', { name: 'Simpan' }).click();
+  await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
   await expect(monitor.locator('#berjalan')).toHaveText('Pengumuman dari admin', REALTIME);
 
-  await operator.goto('/contoh/admin/pengaturan');
-  await operator.getByLabel('Nama', { exact: true }).fill('Klinik E2E');
-  await operator.getByLabel('Warna utama').fill('#b91c1c');
-  await operator.getByRole('button', { name: 'Simpan' }).click();
-  await expect(operator.getByRole('status')).toHaveText('Perubahan disimpan.');
+  await admin.goto('/contoh/admin/pengaturan');
+  await admin.getByLabel('Nama', { exact: true }).fill('Klinik E2E');
+  await admin.getByRole('button', { name: 'Simpan' }).click();
+  await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
   await expect(monitor.locator('#nama')).toHaveText('Klinik E2E', REALTIME);
-  // Set through CSSOM, which the production CSP must allow.
-  await expect
-    .poll(() =>
-      monitor.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue('--primary-600'),
-      ),
-    )
-    .toBe('#b91c1c');
   await expect(monitor.locator('#kode')).toHaveText('A001'); // still the same page
+
+  // Manual close stops new numbers at once, whatever the opening hours say.
+  await admin.goto('/contoh/admin');
+  await admin.getByLabel('Tutup sekarang').check();
+  await admin.getByRole('button', { name: 'Simpan' }).first().click();
+  await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
+  await pengunjung.goto('/contoh/');
+  await expect(pengunjung.getByText('Pendaftaran sedang ditutup oleh petugas.')).toBeVisible();
 });

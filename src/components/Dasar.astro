@@ -1,12 +1,8 @@
 ---
-import { createHash } from 'node:crypto';
-import { tokenWarna } from '../lib/warna.ts';
 import '../styles/global.css';
 
 interface Props {
   judul: string;
-  /** Instansi main colour: replaces the primary-* tokens. */
-  warna?: string | null;
   /** Dark TV theme (design.md §3.5). */
   monitor?: boolean;
   /** Touch kiosk: everything scaled up by enlarging the root font size. */
@@ -14,11 +10,6 @@ interface Props {
   class?: string;
 }
 const { judul, monitor = false, kiosk = false, class: kelas } = Astro.props;
-const css = `:root:root{${tokenWarna(Astro.props.warna ?? '')
-  .map(([k, v]) => `${k}:${v}`)
-  .join(';')}}`;
-// The CSS differs per instansi, so its CSP hash is added at request time.
-Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('base64')}`);
 ---
 
 <!doctype html>
@@ -33,7 +24,6 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('ba
     <title>{judul} · Gilira</title>
     <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
-    <style is:inline set:html={css} />
   </head>
   <body class:list={['min-h-screen bg-bg text-ink', kelas]}>
     <slot />

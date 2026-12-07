@@ -17,12 +17,7 @@ const t = teks.monitor;
 const judulBagian = 'mb-[1.5vh] text-[2.2vh] font-semibold tracking-wide text-ink-muted uppercase';
 ---
 
-<Dasar
-  judul={`${t.judul} · ${instansi.nama}`}
-  warna={instansi.warnaUtama}
-  monitor
-  class="h-screen overflow-hidden"
->
+<Dasar judul={`${t.judul} · ${instansi.nama}`} monitor class="h-screen overflow-hidden">
   <div
     id="monitor"
     class="grid h-screen grid-rows-[1fr_auto]"
@@ -108,7 +103,6 @@ const judulBagian = 'mb-[1.5vh] text-[2.2vh] font-semibold tracking-wide text-in
   import type { KeadaanMonitor } from '../../../lib/antrian/monitor.ts';
   import { buatAudioCaller } from '../../../lib/audio/audio-caller.ts';
   import { sambungAliran } from '../../../lib/sse-klien.ts';
-  import { tokenWarna } from '../../../lib/warna.ts';
 
   const suara = buatAudioCaller(); // starts loading the clips now
   navigator.serviceWorker
@@ -170,7 +164,6 @@ const judulBagian = 'mb-[1.5vh] text-[2.2vh] font-semibold tracking-wide text-in
     const logo = el('logo') as HTMLImageElement;
     logo.hidden = !i.logoUrl;
     if (i.logoUrl && logo.getAttribute('src') !== i.logoUrl) logo.src = i.logoUrl;
-    for (const [k, v] of tokenWarna(i.warnaUtama)) document.documentElement.style.setProperty(k, v);
     if (i.zonaWaktu !== zona) aturZona(i.zonaWaktu);
   }
 

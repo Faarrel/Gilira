@@ -71,8 +71,9 @@ describe('middleware', () => {
 
   it.each([
     ['admin', '/[instansi]/admin', 200],
-    ['admin', '/[instansi]/operator', 200],
-    ['supervisor', '/[instansi]/admin', 403],
+    ['admin', '/[instansi]/operator', 302],
+    ['admin', '/api/operator/aksi', 403],
+    ['supervisor', '/[instansi]/admin', 302],
     ['supervisor', '/[instansi]/admin/laporan', 200],
     ['supervisor', '/api/admin/laporan/csv', 200],
     ['supervisor', '/api/admin/laporan', 200],
@@ -80,11 +81,19 @@ describe('middleware', () => {
     ['operator', '/api/admin/laporan', 403],
     ['supervisor', '/[instansi]/operator', 200],
     ['operator', '/[instansi]/operator', 200],
-    ['operator', '/[instansi]/admin', 403],
-    ['operator', '/[instansi]/admin/laporan', 403],
+    ['operator', '/[instansi]/admin', 302],
+    ['operator', '/[instansi]/admin/laporan', 302],
     ['operator', '/api/admin/layanan', 403],
   ] as const)('%s pada %s -> %i', async (peran, pola, status) => {
     expect((await lewat(konteks(pola, { token: tokenUntuk(peran) }))).status).toBe(status);
+  });
+
+  it('mengarahkan peran yang salah ke halaman awalnya sendiri', async () => {
+    const ke = async (peran: Peran, pola: string) =>
+      (await lewat(konteks(pola, { token: tokenUntuk(peran) }))).headers.get('Location');
+    expect(await ke('admin', '/[instansi]/operator')).toBe('/contoh/admin');
+    expect(await ke('operator', '/[instansi]/admin')).toBe('/contoh/operator');
+    expect(await ke('supervisor', '/[instansi]/admin/pengguna')).toBe('/contoh/operator');
   });
 
   it('menolak sesi dari instansi lain dan slug yang tidak ada', async () => {

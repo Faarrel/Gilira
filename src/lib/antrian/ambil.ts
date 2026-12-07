@@ -39,7 +39,9 @@ export const kodePublikBaru = () =>
   Array.from({ length: 10 }, () => ALFABET[randomInt(ALFABET.length)]).join('');
 
 /** Open unless today's row says closed. A day with no row has no hour limit. */
+/** Whether numbers can be taken now. A manual open or close wins over the opening hours. */
 export function sedangBuka(q: Kueri, inst: Instansi, kini: Date) {
+  if (inst.modePendaftaran !== 'jadwal') return inst.modePendaftaran === 'buka';
   const { hari, jam } = waktuLokal(kini, inst.zonaWaktu);
   const j = repo.cariJamHari(q, inst.id, hari);
   return !j || (!j.libur && jam >= j.buka && jam < j.tutup);
@@ -53,7 +55,9 @@ export function ambilTiket(db: Db, inst: Instansi, m: AmbilMasukan, kini = new D
     (tx) => {
       const l = repo.cariLayanan(tx, inst.id, m.layananId);
       if (!l?.aktif) throw new Ditolak(t.layananTidakAda, 404);
-      if (!sedangBuka(tx, inst, kini)) throw new Ditolak(t.tutup);
+      if (!sedangBuka(tx, inst, kini)) {
+        throw new Ditolak(inst.modePendaftaran === 'tutup' ? t.ditutup : t.tutup);
+      }
 
       const { tanggal } = waktuLokal(kini, inst.zonaWaktu);
       const aktif = repo.cariTiketAktif(tx, {

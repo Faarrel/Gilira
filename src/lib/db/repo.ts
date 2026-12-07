@@ -15,7 +15,6 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import { WARNA_BAWAAN } from '../warna.ts';
 import type { Kueri } from './index.ts';
 import {
   instansi,
@@ -43,11 +42,7 @@ export const cariInstansi = (q: Kueri, slug: string) =>
   q.select().from(instansi).where(eq(instansi.slug, slug)).get();
 
 export const tambahInstansi = (q: Kueri, data: typeof instansi.$inferInsert) =>
-  q
-    .insert(instansi)
-    .values({ warnaUtama: WARNA_BAWAAN, ...data })
-    .returning()
-    .get();
+  q.insert(instansi).values(data).returning().get();
 
 export const cariPengguna = (q: Kueri, instansiId: number, username: string) =>
   q

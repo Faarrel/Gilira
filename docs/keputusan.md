@@ -17,7 +17,7 @@
 
 - Sesi: token acak 256 bit di cookie `gilira_sesi`. Database hanya menyimpan hash SHA-256-nya.
 - Sesi diperpanjang ke 12 jam paling sering sekali per jam, agar tidak setiap request menulis ke database.
-- Akses diatur dari pola rute di `src/lib/auth/akses.ts`: `/admin` hanya admin, `/admin/laporan` admin dan supervisor, `/operator` semua peran staf. Hal yang sama berlaku untuk `/api/admin` dan `/api/operator`.
+- Akses diatur dari pola rute di `src/lib/auth/akses.ts`: `/admin` hanya admin, `/admin/laporan` admin dan supervisor, `/operator` operator dan supervisor (lihat "Perubahan setelah desain": admin tidak lagi memanggil antrian). Hal yang sama berlaku untuk `/api/admin` dan `/api/operator`.
 - Sesi dari instansi lain tidak berlaku di halaman instansi ini.
 - CSRF: `security.checkOrigin` bawaan Astro tetap aktif. Middleware juga menolak semua request non-GET yang `Origin`-nya kosong atau tidak sama dengan `Host`. Pembanding `Host` dipakai karena Astro melaporkan host sebagai `localhost` bila `allowedDomains` tidak diisi.
 - Rate limit disimpan di memori proses. Cukup karena aplikasi berjalan sebagai satu proses.
@@ -39,7 +39,7 @@
 - Urutan "di depan" memakai `prioritas` lalu `id` (urutan dibuat). `id` dipakai karena naik terus dan tidak pernah sama, berbeda dengan stempel waktu.
 - Estimasi waktu tunggu dikerjakan sekarang, bukan di Tahap 7, karena halaman daftar dan tiket menampilkannya. Bila tidak ada yang di depan, teksnya "sebentar lagi".
 - Halaman tiket memakai polling tiap 10 detik. Tahap 4 menggantinya dengan SSE dan menyimpan polling sebagai cadangan.
-- Warna instansi dipasang sebagai variabel CSS lewat `<style>` yang hash CSP-nya ditambahkan per request (`Astro.csp.insertStyleHash`). Nilainya divalidasi sebagai `#rrggbb`. Warna teks di atasnya dipilih otomatis (hitam atau putih) agar kontrasnya minimal 4,5:1.
+- (Diganti) Warna instansi dulu bisa diatur. Sekarang tema dikunci ke teal `design.md`, lihat "Perubahan setelah desain".
 - Akses data memakai tipe `Kueri`, sehingga fungsi repository bisa dipanggil dengan koneksi biasa maupun di dalam transaksi.
 
 ## Tahap 3
@@ -96,7 +96,7 @@
 - Halaman admin dibuat sebagai form Astro biasa, bukan island Svelte. Satu skrip kecil (`src/lib/form-admin.ts`) mengubah isi setiap `<form data-aksi>` menjadi JSON, lalu mengirimnya ke `POST /api/admin`. Setelah berhasil, halaman dimuat ulang supaya daftar diambil lagi dari server. Form admin tidak butuh state di browser, jadi Svelte di sini hanya menambah kode. Svelte tetap dipakai di halaman operator.
 - Semua perubahan admin lewat satu endpoint dengan field `aksi`, sama seperti `/api/operator/aksi`. Skema Zod dan logikanya ada di `src/lib/admin/aksi.ts`, jadi bisa diuji tanpa server. Peran admin dicek di middleware.
 - Setiap aksi berjalan dalam transaksi `IMMEDIATE` dan dicatat di `log_audit` beserta isiannya, kecuali password. Password di-hash sebelum transaksi dimulai, karena transaksi better-sqlite3 harus sinkron.
-- Setelah setiap aksi, server mengirim `pengaturan.diubah`. Semua layar yang terbuka (monitor, operator, tiket) lalu menghitung ulang tampilannya. Monitor memperbarui nama, logo, warna (lewat CSSOM, yang tidak dibatasi CSP), zona waktu jam, teks berjalan, media, dan jumlah riwayat tanpa dimuat ulang. Halaman daftar dan tiket membaca database setiap kali diminta.
+- Setelah setiap aksi, server mengirim `pengaturan.diubah`. Semua layar yang terbuka (monitor, operator, tiket) lalu menghitung ulang tampilannya. Monitor memperbarui nama, logo, zona waktu jam, teks berjalan, media, dan jumlah riwayat tanpa dimuat ulang. Halaman daftar dan tiket membaca database setiap kali diminta.
 - Tidak ada tombol hapus. Layanan, loket, dan pengguna dinonaktifkan. Token monitor dicabut (`aktif = false`), sehingga sambungan SSE-nya langsung ditutup. Riwayat tiket dan audit tetap utuh.
 - Admin tidak bisa menonaktifkan akunnya sendiri atau melepas peran adminnya sendiri, supaya tidak terkunci. Ganti password menghapus semua sesi pengguna itu. Pengguna yang dinonaktifkan langsung keluar, karena sesi selalu memeriksa `aktif`.
 - Username tidak bisa diubah setelah dibuat. Slug instansi juga tidak bisa diubah dari admin, karena tercetak di QR dan URL monitor.
@@ -150,13 +150,6 @@
 - Font Poppins 400–700 subset latin, sekitar 8 KB per berat, disalin sekali dari paket npm `@fontsource/poppins` 5.3.1 ke `public/fonts/` bersama lisensi OFL. Tidak ada dependency baru.
 - Ikon digambar sendiri sebagai SVG inline (`src/lib/ikon.ts`), tanpa CDN atau font ikon. Ikon lencana status memakai CSS `mask` dengan data URI (CSP `img-src` sudah mengizinkan `data:`), sehingga JS cukup mengganti `data-status`.
 - Tinggi tombol staf 44 px, bukan 40 px seperti di `design.md`. Alasannya CLAUDE.md §11 dan `design.md` §8 mewajibkan target sentuh minimal 44 px.
-- Warna instansi:
-  - Warna bawaan teal memakai token persis dari `design.md`. Warna lain menurunkan `primary-50/100/500/700/900` lewat `color-mix`.
-  - Halaman Pengaturan memperingatkan bila kontras teks putih di bawah 4,5:1 dan menawarkan versi yang lebih gelap.
-  - Gaya per instansi memakai `:root:root`, karena di mode dev CSS global dimuat setelahnya.
-- Warna bawaan instansi pindah dari biru `#1d4ed8` ke teal `#0f766e`:
-  - Default SQL kolom tetap biru. Mengubahnya membuat drizzle-kit membangun ulang tabel `instansi`, dan `DROP TABLE` di dalam transaksi migrasi bisa merusak relasi karena `PRAGMA foreign_keys=OFF` tidak berlaku di dalam transaksi.
-  - Sebagai gantinya, `repo.tambahInstansi` dan seed mengisi teal secara eksplisit. Migrasi `0002` mengubah baris yang masih memakai biru bawaan lama.
 - Admin: daftar `<details>` diganti tabel, dan tombol Tambah/Ubah membuka modal `<dialog>`.
   - Simpan nonaktif sampai kolom wajib terisi.
   - Setelah tersimpan, halaman dimuat ulang lalu menampilkan dialog sukses (Tutup, dan "Tambah lagi" untuk formulir tambah), tanpa tutup otomatis.
@@ -177,6 +170,17 @@
   - panel detail untuk tiket yang dipilih
   - menu gerigi
 - Sidebar staf tetap 72 px di ponsel. Halaman staf dirancang untuk layar lebar dan tablet.
+
+## Perubahan setelah desain
+
+- Tema dikunci ke teal `design.md` (`#0f766e`). Pengaturan warna utama, `src/lib/warna.ts`, dan gaya inline per instansi dihapus, atas permintaan pengguna. Kolom `warna_utama` dibiarkan tanpa dipakai, karena menghapusnya membuat drizzle-kit membangun ulang tabel `instansi`.
+- Mode pendaftaran manual, kolom `instansi.mode_pendaftaran`:
+  - `jadwal` (bawaan) mengikuti jam operasional, `buka` selalu buka (juga di hari libur), `tutup` selalu tutup.
+  - Diatur admin di kartu "Pendaftaran" pada halaman Layanan & loket, lewat aksi `pendaftaran.atur` yang tercatat di log audit.
+  - Saat ditutup manual, pengunjung melihat "Pendaftaran sedang ditutup oleh petugas", bukan pesan jam operasional.
+- Peran admin dan operator dipisah. `/operator` dan `/api/operator` (termasuk aliran SSE operator) hanya untuk operator dan supervisor. Admin mengatur sistem dan tidak memanggil antrian.
+  - Staf yang membuka halaman di luar perannya diarahkan ke halaman awalnya, bukan mendapat teks 403. API tetap menjawab 403.
+- Tombol kecil operator (Panggil ulang, Lewati, Tahan) menumpuk ikon di atas label agar tetap muat di panel sempit.
 
 ## Dependency
 

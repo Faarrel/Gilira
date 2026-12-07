@@ -1,5 +1,5 @@
 import type { APIContext, MiddlewareNext } from 'astro';
-import { peranUntuk } from './lib/auth/akses.ts';
+import { halamanAwal, peranUntuk } from './lib/auth/akses.ts';
 import { COOKIE_SESI, periksaSesi } from './lib/auth/sesi.ts';
 import { db } from './lib/db/app.ts';
 import { cariInstansi } from './lib/db/repo.ts';
@@ -39,10 +39,7 @@ async function jaga(context: APIContext, next: MiddlewareNext): Promise<Response
   if (!peran.includes(pengguna.peran)) {
     return api
       ? json({ pesan: teks.galat.dilarang }, 403)
-      : new Response(teks.galat.dilarang, {
-          status: 403,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        });
+      : context.redirect(halamanAwal(context.params.instansi!, pengguna.peran));
   }
 
   context.locals.pengguna = pengguna;
