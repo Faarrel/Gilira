@@ -1,4 +1,5 @@
-import Database from 'better-sqlite3';
+import Database, { type RunResult } from 'better-sqlite3';
+import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { mkdirSync } from 'node:fs';
@@ -14,6 +15,8 @@ export function bukaDb(path = process.env.DATABASE_PATH ?? './data/gilira.db') {
 }
 
 export type Db = ReturnType<typeof bukaDb>;
+/** A connection or an open transaction: repository functions accept either. */
+export type Kueri = BaseSQLiteDatabase<'sync', RunResult, typeof skema>;
 
 // Resolved from the working directory: run from the project root.
 export const migrasi = (db: Db) => migrate(db, { migrationsFolder: './drizzle' });

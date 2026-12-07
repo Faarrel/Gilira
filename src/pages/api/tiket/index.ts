@@ -1,0 +1,41 @@
+import type { APIRoute } from 'astro';
+import { ambilTiket, skemaAmbil } from '../../../lib/antrian/ambil.ts';
+import { Ditolak } from '../../../lib/antrian/galat.ts';
+import { pastikanPengunjung } from '../../../lib/antrian/pengunjung.ts';
+import { buatPembatas } from '../../../lib/batas-laju.ts';
+import { db } from '../../../lib/db/app.ts';
+import { cariInstansi } from '../../../lib/db/repo.ts';
+import { ipKlien, json } from '../../../lib/http.ts';
+import { teks } from '../../../lib/teks.ts';
+
+const perIp = buatPembatas(10);
+
+/** Take a ticket. */
+export const POST: APIRoute = async (context) => {
+  if (!perIp(ipKlien(context))) {
+    return json({ pesan: teks.ambil.terlaluSering }, 429, { 'Retry-After': '60' });
+  }
+
+  const masukan = skemaAmbil.safeParse(await context.request.json().catch(() => null));
+  if (!masukan.success) {
+    const pesan = masukan.error.issues.find((i) => i.path[0] === 'noHp')
+      ? teks.ambil.hpTidakValid
+      : teks.galat.masukan;
+    return json({ pesan }, 400);
+  }
+  const { instansi: slug, ...data } = masukan.data;
+  const instansi = cariInstansi(db, slug);
+  if (!instansi) return json({ pesan: teks.ambil.layananTidakAda }, 404);
+
+  try {
+    const tiket = ambilTiket(db, instansi, {
+      ...data,
+      idPengunjung: pastikanPengunjung(context.cookies),
+    });
+    return json({ kode: tiket.kodePublik, url: `/${slug}/tiket/${tiket.kodePublik}` }, 201);
+  } catch (e) {
+    if (!(e instanceof Ditolak)) throw e;
+    const url = e.kodeTiket && `/${slug}/tiket/${e.kodeTiket}`;
+    return json({ pesan: e.message, url }, e.status);
+  }
+};

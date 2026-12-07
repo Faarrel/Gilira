@@ -1,9 +1,9 @@
 import type { APIContext, MiddlewareNext } from 'astro';
 import { peranUntuk } from './lib/auth/akses.ts';
-import { COOKIE_SESI, opsiCookie, periksaSesi } from './lib/auth/sesi.ts';
+import { COOKIE_SESI, periksaSesi } from './lib/auth/sesi.ts';
 import { db } from './lib/db/app.ts';
 import { cariInstansi } from './lib/db/repo.ts';
-import { asalSah, json } from './lib/http.ts';
+import { asalSah, json, opsiCookie } from './lib/http.ts';
 import { teks } from './lib/teks.ts';
 
 const METODE_AMAN = new Set(['GET', 'HEAD', 'OPTIONS']);

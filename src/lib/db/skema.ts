@@ -206,3 +206,8 @@ export const logAudit = sqliteTable('log_audit', {
 });
 
 export type Peran = (typeof PERAN)[number];
+export type StatusTiket = (typeof STATUS_TIKET)[number];
+/** Statuses that hold a place in the queue: one per visitor per layanan per day. */
+export const STATUS_AKTIF = ['menunggu', 'dipanggil', 'dilayani', 'ditahan'] as const;
+export type Instansi = typeof instansi.$inferSelect;
+export type Tiket = typeof tiket.$inferSelect;

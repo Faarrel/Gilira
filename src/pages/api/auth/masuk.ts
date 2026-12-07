@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 import { halamanAwal } from '../../../lib/auth/akses.ts';
 import { cocokPassword } from '../../../lib/auth/password.ts';
-import { buatSesi, COOKIE_SESI, opsiCookie } from '../../../lib/auth/sesi.ts';
+import { buatSesi, COOKIE_SESI } from '../../../lib/auth/sesi.ts';
 import { skemaMasuk } from '../../../lib/auth/validasi.ts';
 import { buatPembatas } from '../../../lib/batas-laju.ts';
 import { db } from '../../../lib/db/app.ts';
 import * as repo from '../../../lib/db/repo.ts';
-import { ipKlien, json } from '../../../lib/http.ts';
+import { ipKlien, json, opsiCookie } from '../../../lib/http.ts';
 import { teks } from '../../../lib/teks.ts';
 
 const perIp = buatPembatas(5);

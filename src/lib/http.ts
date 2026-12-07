@@ -1,3 +1,15 @@
+// Secure in production unless COOKIE_SECURE=0 (plain-HTTP LAN install without a TLS proxy).
+const cookieAman = () => import.meta.env.PROD && process.env.COOKIE_SECURE !== '0';
+
+export const opsiCookie = (kedaluwarsa: Date) =>
+  ({
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: cookieAman(),
+    expires: kedaluwarsa,
+  }) as const;
+
 export const json = (data: unknown, status = 200, headers?: HeadersInit) =>
   Response.json(data, { status, headers });
 

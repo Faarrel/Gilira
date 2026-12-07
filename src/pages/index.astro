@@ -1,16 +1,28 @@
 ---
-// Placeholder. Tahap 2 replaces this with the redirect to the first instansi.
-import '../styles/global.css';
+import Dasar from '../components/Dasar.astro';
+import { db } from '../lib/db/app.ts';
+import { daftarInstansi } from '../lib/db/repo.ts';
+import { teks } from '../lib/teks.ts';
+
+const semua = daftarInstansi(db);
+if (semua.length === 1) return Astro.redirect(`/${semua[0]!.slug}/`);
 ---
 
-<!doctype html>
-<html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Gilira</title>
-  </head>
-  <body class="grid min-h-screen place-items-center">
-    <h1 class="text-3xl font-bold">Gilira</h1>
-  </body>
-</html>
+<Dasar judul="Gilira">
+  <h1 class="mb-6 text-2xl font-bold">Gilira</h1>
+  {semua.length === 0 ? (
+    <p>{teks.beranda.kosong}</p>
+  ) : (
+    <nav aria-label={teks.beranda.pilih}>
+      <ul class="space-y-2">
+        {semua.map((i) => (
+          <li>
+            <a class="flex min-h-11 items-center underline" href={`/${i.slug}/`}>
+              {i.nama}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+</Dasar>

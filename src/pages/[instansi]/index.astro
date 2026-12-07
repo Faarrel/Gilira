@@ -1,0 +1,120 @@
+---
+import Dasar from '../../components/Dasar.astro';
+import { sedangBuka } from '../../lib/antrian/ambil.ts';
+import { formatEstimasi } from '../../lib/antrian/format.ts';
+import { ringkasanLayanan } from '../../lib/antrian/info.ts';
+import { db } from '../../lib/db/app.ts';
+import { cariInstansi } from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
+
+const instansi = cariInstansi(db, Astro.params.instansi!);
+if (!instansi) return new Response('404', { status: 404 });
+const t = teks.daftar;
+const layanan = ringkasanLayanan(db, instansi);
+const buka = sedangBuka(db, instansi, new Date());
+const kolom = 'mt-1 block min-h-11 w-full rounded border border-slate-400 px-3';
+---
+
+<Dasar judul={instansi.nama} warna={instansi.warnaUtama}>
+  <h1 class="mb-6 text-2xl font-bold">{instansi.nama}</h1>
+  {!buka && <p class="mb-4 rounded bg-amber-100 p-4 text-amber-950">{t.tutup}</p>}
+  {layanan.length === 0 && <p>{t.kosong}</p>}
+  {buka && layanan.length > 0 && (
+    <form
+      id="ambil"
+      class="space-y-6"
+      data-slug={instansi.slug}
+      data-gagal={t.gagal}
+      data-lihat={t.lihatTiket}
+    >
+      <fieldset class="space-y-3">
+        <legend class="mb-3 text-lg font-semibold">{t.pilihLayanan}</legend>
+        {layanan.map((l, i) => (
+          <label class="flex min-h-11 cursor-pointer gap-4 rounded-lg border-2 border-slate-300 p-4 has-checked:border-(--warna)">
+            <input
+              type="radio"
+              name="layananId"
+              value={l.id}
+              required
+              checked={i === 0}
+              class="mt-1 size-5 accent-(--warna)"
+            />
+            <span>
+              <span class="block text-lg font-semibold">{l.nama}</span>
+              <span class="block">{t.menunggu(l.menunggu)}</span>
+              <span class="block text-slate-700">
+                {t.estimasi}: {formatEstimasi(l.estimasiDetik)}
+              </span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <label class="block">
+        {t.nama}
+        <input name="nama" autocomplete="name" maxlength="100" class={kolom} />
+      </label>
+      <label class="block">
+        {instansi.wajibNoHp ? t.noHpWajib : t.noHp}
+        <input
+          name="noHp"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          required={instansi.wajibNoHp}
+          class={kolom}
+        />
+      </label>
+      {instansi.prioritasAktif && (
+        <label class="flex min-h-11 items-start gap-3">
+          <input name="prioritas" type="checkbox" class="mt-1 size-5 accent-(--warna)" />
+          <span>{t.prioritas}</span>
+        </label>
+      )}
+
+      <div id="pesan" role="alert" class="text-red-700" />
+      <button class="min-h-14 w-full rounded-lg bg-(--warna) text-lg font-semibold text-(--warna-teks)">
+        {t.tombol}
+      </button>
+    </form>
+  )}
+</Dasar>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#ambil');
+  const pesan = document.querySelector<HTMLElement>('#pesan');
+  const tombol = form?.querySelector('button');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    tombol!.disabled = true;
+    pesan!.replaceChildren();
+    const data = new FormData(form);
+    try {
+      const respons = await fetch('/api/tiket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          instansi: form.dataset.slug,
+          layananId: data.get('layananId'),
+          nama: data.get('nama'),
+          noHp: data.get('noHp'),
+          prioritas: data.has('prioritas'),
+        }),
+      });
+      const hasil = await respons.json();
+      if (respons.ok) return location.assign(hasil.url);
+      pesan!.append(hasil.pesan);
+      if (hasil.url) {
+        const tautan = document.createElement('a');
+        tautan.href = hasil.url;
+        tautan.textContent = form.dataset.lihat!;
+        tautan.className = 'ml-1 underline';
+        pesan!.append(' ', tautan);
+      }
+    } catch {
+      pesan!.append(form.dataset.gagal!);
+    }
+    tombol!.disabled = false;
+  });
+</script>

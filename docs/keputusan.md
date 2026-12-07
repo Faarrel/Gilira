@@ -28,6 +28,20 @@
 - Username disimpan huruf kecil.
 - Skrip `dev` memuat `.env` lewat Node, karena Astro tidak memuatnya ke `process.env`.
 
+## Tahap 2
+
+- Tiket hanya dihitung aktif pada tanggal antriannya. Tiket kemarin yang masih `menunggu` tidak menghalangi pengunjung mengambil nomor baru, dan tidak masuk daftar tunggu hari ini.
+- Kuota harian menghitung semua tiket hari itu kecuali yang `dibatalkan`. Nomor yang dibatalkan membebaskan satu tempat kuota.
+- Hari tanpa baris di `jam_operasional` dianggap tanpa batas jam. Jadi instansi baru dari `buat-admin` langsung bisa menerima tiket sebelum admin mengatur jam. Batas tutup tidak termasuk: jam 16:00 berarti pukul 16:00 sudah tutup.
+- Nomor HP dinormalkan sebelum disimpan dan dibandingkan: pemisah dibuang, `+62`/`62` diganti `0`. Diterima 8 sampai 15 digit.
+- Bila tiket kedua ditolak karena cookie yang sama, respons menautkan ke tiket itu. Bila yang cocok hanya nomor HP, tautan tidak diberikan, karena tiket itu bisa milik orang lain.
+- Kode publik tiket: 10 karakter dari 31 huruf dan angka tanpa yang mirip (0/o, 1/i/l), sekitar 49 bit.
+- Urutan "di depan" memakai `prioritas` lalu `id` (urutan dibuat). `id` dipakai karena naik terus dan tidak pernah sama, berbeda dengan stempel waktu.
+- Estimasi waktu tunggu dikerjakan sekarang, bukan di Tahap 7, karena halaman daftar dan tiket menampilkannya. Bila tidak ada yang di depan, teksnya "sebentar lagi".
+- Halaman tiket memakai polling tiap 10 detik. Tahap 4 menggantinya dengan SSE dan menyimpan polling sebagai cadangan.
+- Warna instansi dipasang sebagai variabel CSS lewat `<style>` yang hash CSP-nya ditambahkan per request (`Astro.csp.insertStyleHash`). Nilainya divalidasi sebagai `#rrggbb`. Warna teks di atasnya dipilih otomatis (hitam atau putih) agar kontrasnya minimal 4,5:1.
+- Akses data memakai tipe `Kueri`, sehingga fungsi repository bisa dipanggil dengan koneksi biasa maupun di dalam transaksi.
+
 ## Dependency
 
 | Paket                                                                                      | Alasan                                                   |

@@ -9,7 +9,8 @@ if (!instansi) return new Response('404', { status: 404 });
 const t = teks.masuk;
 ---
 
-<Dasar judul={t.judul}>
+<Dasar judul={t.judul} warna={instansi.warnaUtama}>
+  <h1 class="mb-6 text-2xl font-bold">{t.judul}</h1>
   <p class="mb-4">{instansi.nama}</p>
   <!-- method="post" keeps the password out of the URL if the script fails to load. -->
   <form id="masuk" method="post" class="space-y-4" data-slug={instansi.slug} data-gagal={t.gagal}>
@@ -33,7 +34,9 @@ const t = teks.masuk;
       />
     </label>
     <p id="pesan" role="alert" class="text-red-700"></p>
-    <button class="min-h-11 w-full rounded bg-blue-700 font-semibold text-white">{t.tombol}</button>
+    <button class="min-h-11 w-full rounded bg-(--warna) font-semibold text-(--warna-teks)">
+      {t.tombol}
+    </button>
   </form>
 </Dasar>
 

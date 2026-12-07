@@ -1,42 +1,231 @@
-import { and, eq, lt } from 'drizzle-orm';
-import type { Db } from './index.ts';
-import { instansi, logAudit, pengguna, sesi } from './skema.ts';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  lt,
+  max,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
+import type { Kueri } from './index.ts';
+import {
+  instansi,
+  jamOperasional,
+  layanan,
+  logAudit,
+  loket,
+  loketLayanan,
+  pengguna,
+  sesi,
+  STATUS_AKTIF,
+  tiket,
+  type StatusTiket,
+} from './skema.ts';
 
-export const cariInstansi = (db: Db, slug: string) =>
-  db.select().from(instansi).where(eq(instansi.slug, slug)).get();
+// --- instansi, pengguna, sesi, audit
 
-export const tambahInstansi = (db: Db, data: typeof instansi.$inferInsert) =>
-  db.insert(instansi).values(data).returning().get();
+export const daftarInstansi = (q: Kueri) =>
+  q.select({ slug: instansi.slug, nama: instansi.nama }).from(instansi).orderBy(instansi.id).all();
 
-export const cariPengguna = (db: Db, instansiId: number, username: string) =>
-  db
+export const cariInstansi = (q: Kueri, slug: string) =>
+  q.select().from(instansi).where(eq(instansi.slug, slug)).get();
+
+export const tambahInstansi = (q: Kueri, data: typeof instansi.$inferInsert) =>
+  q.insert(instansi).values(data).returning().get();
+
+export const cariPengguna = (q: Kueri, instansiId: number, username: string) =>
+  q
     .select()
     .from(pengguna)
     .where(and(eq(pengguna.instansiId, instansiId), eq(pengguna.username, username)))
     .get();
 
-export const tambahPengguna = (db: Db, data: typeof pengguna.$inferInsert) =>
-  db.insert(pengguna).values(data).returning().get();
+export const tambahPengguna = (q: Kueri, data: typeof pengguna.$inferInsert) =>
+  q.insert(pengguna).values(data).returning().get();
 
-export const tambahSesi = (db: Db, data: typeof sesi.$inferInsert) =>
-  db.insert(sesi).values(data).run();
+export const tambahSesi = (q: Kueri, data: typeof sesi.$inferInsert) =>
+  q.insert(sesi).values(data).run();
 
-export const cariSesi = (db: Db, hashIdSesi: string) =>
-  db
+export const cariSesi = (q: Kueri, hashIdSesi: string) =>
+  q
     .select({ sesi, pengguna })
     .from(sesi)
     .innerJoin(pengguna, eq(sesi.penggunaId, pengguna.id))
     .where(eq(sesi.hashIdSesi, hashIdSesi))
     .get();
 
-export const perpanjangSesi = (db: Db, id: number, kedaluwarsaPada: Date) =>
-  db.update(sesi).set({ kedaluwarsaPada }).where(eq(sesi.id, id)).run();
+export const perpanjangSesi = (q: Kueri, id: number, kedaluwarsaPada: Date) =>
+  q.update(sesi).set({ kedaluwarsaPada }).where(eq(sesi.id, id)).run();
 
-export const hapusSesi = (db: Db, hashIdSesi: string) =>
-  db.delete(sesi).where(eq(sesi.hashIdSesi, hashIdSesi)).run();
+export const hapusSesi = (q: Kueri, hashIdSesi: string) =>
+  q.delete(sesi).where(eq(sesi.hashIdSesi, hashIdSesi)).run();
 
-export const hapusSesiKedaluwarsa = (db: Db, kini: Date) =>
-  db.delete(sesi).where(lt(sesi.kedaluwarsaPada, kini)).run();
+export const hapusSesiKedaluwarsa = (q: Kueri, kini: Date) =>
+  q.delete(sesi).where(lt(sesi.kedaluwarsaPada, kini)).run();
 
-export const catatAudit = (db: Db, data: typeof logAudit.$inferInsert) =>
-  db.insert(logAudit).values(data).run();
+export const catatAudit = (q: Kueri, data: typeof logAudit.$inferInsert) =>
+  q.insert(logAudit).values(data).run();
+
+// --- layanan, jam, loket
+
+export const cariLayanan = (q: Kueri, instansiId: number, layananId: number) =>
+  q
+    .select()
+    .from(layanan)
+    .where(and(eq(layanan.instansiId, instansiId), eq(layanan.id, layananId)))
+    .get();
+
+export const daftarLayananAktif = (q: Kueri, instansiId: number) =>
+  q
+    .select()
+    .from(layanan)
+    .where(and(eq(layanan.instansiId, instansiId), eq(layanan.aktif, true)))
+    .orderBy(asc(layanan.urutanTampil), asc(layanan.id))
+    .all();
+
+export const cariJamHari = (q: Kueri, instansiId: number, hari: number) =>
+  q
+    .select()
+    .from(jamOperasional)
+    .where(and(eq(jamOperasional.instansiId, instansiId), eq(jamOperasional.hari, hari)))
+    .get();
+
+export const hitungLoketAktif = (q: Kueri, layananId: number) =>
+  q
+    .select({ n: count() })
+    .from(loketLayanan)
+    .innerJoin(loket, eq(loketLayanan.loketId, loket.id))
+    .where(and(eq(loketLayanan.layananId, layananId), eq(loket.aktif, true)))
+    .get()!.n;
+
+// --- tiket
+
+const hariIni = (layananId: number, tanggal: string) =>
+  and(eq(tiket.layananId, layananId), eq(tiket.tanggalAntrian, tanggal));
+
+export const nomorTerbesar = (q: Kueri, layananId: number, tanggal: string) =>
+  q
+    .select({ n: max(tiket.nomorUrut) })
+    .from(tiket)
+    .where(hariIni(layananId, tanggal))
+    .get()?.n ?? 0;
+
+/** Tickets issued today that count toward the daily quota (cancelled ones do not). */
+export const hitungTerbit = (q: Kueri, layananId: number, tanggal: string) =>
+  q
+    .select({ n: count() })
+    .from(tiket)
+    .where(and(hariIni(layananId, tanggal), ne(tiket.status, 'dibatalkan')))
+    .get()!.n;
+
+/** Today's active ticket in this layanan held by this visitor cookie or phone number. */
+export const cariTiketAktif = (
+  q: Kueri,
+  a: { layananId: number; tanggal: string; idPengunjung: string; noHp: string | null },
+) =>
+  q
+    .select()
+    .from(tiket)
+    .where(
+      and(
+        hariIni(a.layananId, a.tanggal),
+        inArray(tiket.status, STATUS_AKTIF),
+        a.noHp
+          ? or(eq(tiket.idPengunjung, a.idPengunjung), eq(tiket.noHp, a.noHp))
+          : eq(tiket.idPengunjung, a.idPengunjung),
+      ),
+    )
+    .get();
+
+export const tambahTiket = (q: Kueri, data: typeof tiket.$inferInsert) =>
+  q.insert(tiket).values(data).returning().get();
+
+export const cariTiketPublik = (q: Kueri, kodePublik: string) =>
+  q
+    .select({
+      tiket,
+      instansi: { slug: instansi.slug, defaultDetik: instansi.waktuLayananDefaultDetik },
+      layanan: { nama: layanan.nama },
+      loket: { nama: loket.nama },
+    })
+    .from(tiket)
+    .innerJoin(instansi, eq(tiket.instansiId, instansi.id))
+    .innerJoin(layanan, eq(tiket.layananId, layanan.id))
+    .leftJoin(loket, eq(tiket.loketId, loket.id))
+    .where(eq(tiket.kodePublik, kodePublik))
+    .get();
+
+/** Changes status only if the ticket is still in `dari`; returns the row or undefined. */
+export const gantiStatus = (
+  q: Kueri,
+  id: number,
+  dari: StatusTiket,
+  ke: StatusTiket,
+  ubah: Partial<typeof tiket.$inferInsert> = {},
+) =>
+  q
+    .update(tiket)
+    .set({ ...ubah, status: ke })
+    .where(and(eq(tiket.id, id), eq(tiket.status, dari)))
+    .returning()
+    .get();
+
+/** Waiting tickets served before `t`: higher priority first, then earlier creation. */
+export const hitungDiDepan = (q: Kueri, t: typeof tiket.$inferSelect) =>
+  q
+    .select({ n: count() })
+    .from(tiket)
+    .where(
+      and(
+        hariIni(t.layananId, t.tanggalAntrian),
+        eq(tiket.status, 'menunggu'),
+        or(
+          gt(tiket.prioritas, t.prioritas),
+          and(eq(tiket.prioritas, t.prioritas), lt(tiket.id, t.id)),
+        ),
+      ),
+    )
+    .get()!.n;
+
+export const hitungMenunggu = (q: Kueri, layananId: number, tanggal: string) =>
+  q
+    .select({ n: count() })
+    .from(tiket)
+    .where(and(hariIni(layananId, tanggal), eq(tiket.status, 'menunggu')))
+    .get()!.n;
+
+/** Code of the ticket most recently called in this layanan today and still at a counter. */
+export const kodeSedangDipanggil = (q: Kueri, layananId: number, tanggal: string) =>
+  q
+    .select({ kode: tiket.kodeTampil })
+    .from(tiket)
+    .where(and(hariIni(layananId, tanggal), inArray(tiket.status, ['dipanggil', 'dilayani'])))
+    .orderBy(desc(tiket.dipanggilPada))
+    .limit(1)
+    .get()?.kode ?? null;
+
+/** Service durations in seconds of the last `n` finished tickets of a layanan. */
+export const durasiTerakhir = (q: Kueri, layananId: number, n: number) =>
+  q
+    .select({
+      detik: sql<number>`(${tiket.selesaiPada} - ${tiket.mulaiDilayaniPada}) / 1000.0`,
+    })
+    .from(tiket)
+    .where(
+      and(
+        eq(tiket.layananId, layananId),
+        eq(tiket.status, 'selesai'),
+        isNotNull(tiket.mulaiDilayaniPada),
+        isNotNull(tiket.selesaiPada),
+      ),
+    )
+    .orderBy(desc(tiket.selesaiPada))
+    .limit(n)
+    .all()
+    .map((r) => r.detik);

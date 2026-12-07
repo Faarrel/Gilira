@@ -1,10 +1,18 @@
 ---
+import { createHash } from 'node:crypto';
+import { warnaAman, warnaTeks } from '../lib/warna.ts';
 import '../styles/global.css';
 
 interface Props {
   judul: string;
+  /** Instansi main colour, exposed as --warna and --warna-teks. */
+  warna?: string | null;
 }
 const { judul } = Astro.props;
+const warna = warnaAman(Astro.props.warna);
+const css = `:root{--warna:${warna};--warna-teks:${warnaTeks(warna)}}`;
+// The CSS differs per instansi, so its CSP hash is added at request time.
+Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('base64')}`);
 ---
 
 <!doctype html>
@@ -13,10 +21,10 @@ const { judul } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{judul} · Gilira</title>
+    <style is:inline set:html={css} />
   </head>
   <body class="min-h-screen bg-white text-slate-900">
-    <main class="mx-auto max-w-sm p-6">
-      <h1 class="mb-6 text-2xl font-bold">{judul}</h1>
+    <main class="mx-auto max-w-md p-6">
       <slot />
     </main>
   </body>

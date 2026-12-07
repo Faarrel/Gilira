@@ -9,18 +9,6 @@ const JEDA_PERPANJANG_MS = 60 * 60 * 1000;
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
-// Secure in production unless COOKIE_SECURE=0 (plain-HTTP LAN install without a TLS proxy).
-const cookieAman = () => import.meta.env.PROD && process.env.COOKIE_SECURE !== '0';
-
-export const opsiCookie = (kedaluwarsa: Date) =>
-  ({
-    path: '/',
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: cookieAman(),
-    expires: kedaluwarsa,
-  }) as const;
-
 export function buatSesi(db: Db, penggunaId: number, kini = new Date()) {
   const token = randomBytes(32).toString('base64url');
   const kedaluwarsa = new Date(kini.getTime() + UMUR_SESI_MS);

@@ -1,0 +1,134 @@
+---
+import Dasar from '../../../components/Dasar.astro';
+import { statusTiket } from '../../../lib/antrian/info.ts';
+import { idPengunjung } from '../../../lib/antrian/pengunjung.ts';
+import { tampilanTiket } from '../../../lib/antrian/tampilan.ts';
+import { db } from '../../../lib/db/app.ts';
+import { cariInstansi } from '../../../lib/db/repo.ts';
+import { teks } from '../../../lib/teks.ts';
+
+const instansi = cariInstansi(db, Astro.params.instansi!);
+const status = instansi && statusTiket(db, Astro.params.kode!, idPengunjung(Astro.cookies));
+if (!instansi || !status || status.instansi !== instansi.slug) {
+  return new Response('404', { status: 404 });
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+const v = tampilanTiket(status);
+const t = teks.tiket;
+---
+
+<Dasar judul={v.judul} warna={instansi.warnaUtama}>
+  <p class="mb-2 text-lg">{instansi.nama}</p>
+  <div
+    id="tiket"
+    class="space-y-6"
+    data-kode={status.kode}
+    data-status={status.status}
+    data-gagal={t.gagal}
+    data-konfirmasi={t.konfirmasiBatal}
+  >
+    <section class="rounded-xl bg-(--warna) p-6 text-center text-(--warna-teks)">
+      <h1 class="text-lg">{t.nomor}</h1>
+      <p class="text-7xl font-bold tracking-wider">{status.kodeTampil}</p>
+      <p class="mt-2 text-lg">{status.layanan}</p>
+    </section>
+
+    <p
+      id="loket"
+      role="alert"
+      class="rounded-xl border-4 border-(--warna) p-4 text-center text-2xl font-bold"
+      hidden={!v.loket}
+    >
+      {v.loket}
+    </p>
+
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-lg" aria-live="polite">
+      <dt>{t.status}</dt>
+      <dd id="status" class="font-semibold">
+        {v.status}
+      </dd>
+      <dt data-menunggu hidden={!v.menunggu}>
+        {t.diDepan}
+      </dt>
+      <dd id="di-depan" data-menunggu hidden={!v.menunggu} class="font-semibold">
+        {v.diDepan}
+      </dd>
+      <dt data-menunggu hidden={!v.menunggu}>
+        {t.estimasi}
+      </dt>
+      <dd id="estimasi" data-menunggu hidden={!v.menunggu} class="font-semibold">
+        {v.estimasi}
+      </dd>
+      <dt>{t.sedangDipanggil}</dt>
+      <dd id="sedang" class="font-semibold">
+        {v.sedangDipanggil}
+      </dd>
+    </dl>
+
+    <p id="galat" role="status" class="text-red-700"></p>
+    <p class="text-slate-700">{t.simpan}</p>
+
+    <button
+      id="batal"
+      type="button"
+      hidden={!v.bisaBatal}
+      class="min-h-11 w-full rounded-lg border-2 border-red-700 font-semibold text-red-700"
+    >
+      {t.batal}
+    </button>
+  </div>
+</Dasar>
+
+<script>
+  import type { StatusTiketPublik } from '../../../lib/antrian/info.ts';
+  import { tampilanTiket } from '../../../lib/antrian/tampilan.ts';
+
+  const akar = document.querySelector<HTMLElement>('#tiket')!;
+  const el = (id: string) => document.getElementById(id)!;
+  const { kode } = akar.dataset;
+  const SELESAI = ['selesai', 'dibatalkan'];
+  // shortcut: polls every 10 s; Tahap 4 switches to SSE and keeps this as the fallback.
+  const JEDA_MS = 10_000;
+  let statusLama = akar.dataset.status!;
+
+  function terapkan(s: StatusTiketPublik) {
+    const v = tampilanTiket(s);
+    document.title = `${v.judul} · Gilira`;
+    el('status').textContent = v.status;
+    el('di-depan').textContent = v.diDepan;
+    el('estimasi').textContent = v.estimasi;
+    el('sedang').textContent = v.sedangDipanggil;
+    el('loket').textContent = v.loket;
+    el('loket').hidden = !v.loket;
+    el('batal').hidden = !v.bisaBatal;
+    for (const e of akar.querySelectorAll<HTMLElement>('[data-menunggu]')) e.hidden = !v.menunggu;
+    if (v.dipanggil && statusLama !== 'dipanggil') navigator.vibrate?.([400, 150, 400]);
+    statusLama = s.status;
+  }
+
+  async function perbarui() {
+    try {
+      const respons = await fetch(`/api/tiket/${kode}`, { cache: 'no-store' });
+      if (!respons.ok) throw new Error(String(respons.status));
+      terapkan(await respons.json());
+      el('galat').textContent = '';
+    } catch {
+      el('galat').textContent = akar.dataset.gagal!;
+    }
+    jadwalkan();
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function jadwalkan() {
+    clearTimeout(timer);
+    if (!SELESAI.includes(statusLama)) timer = setTimeout(perbarui, JEDA_MS);
+  }
+  jadwalkan();
+
+  el('batal').addEventListener('click', async () => {
+    if (!confirm(akar.dataset.konfirmasi)) return;
+    const respons = await fetch(`/api/tiket/${kode}/batal`, { method: 'POST' });
+    if (!respons.ok) el('galat').textContent = (await respons.json()).pesan;
+    await perbarui();
+  });
+</script>
