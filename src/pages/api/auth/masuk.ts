@@ -27,7 +27,7 @@ export const POST: APIRoute = async (context) => {
   if (!instansi || !pengguna?.aktif || !cocok) return json({ pesan: teks.masuk.salah }, 401);
 
   const { token, kedaluwarsa } = buatSesi(db, pengguna.id);
-  context.cookies.set(COOKIE_SESI, token, opsiCookie(kedaluwarsa, import.meta.env.PROD));
+  context.cookies.set(COOKIE_SESI, token, opsiCookie(kedaluwarsa));
   repo.catatAudit(db, { instansiId: instansi.id, penggunaId: pengguna.id, aksi: 'masuk' });
   return json({ tujuan: halamanAwal(instansi.slug, pengguna.peran) });
 };

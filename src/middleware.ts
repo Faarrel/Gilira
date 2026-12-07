@@ -19,7 +19,7 @@ async function jaga(context: APIContext, next: MiddlewareNext): Promise<Response
   const token = context.cookies.get(COOKIE_SESI)?.value;
   const sesi = token ? periksaSesi(db, token) : null;
   if (token && sesi?.diperpanjang) {
-    context.cookies.set(COOKIE_SESI, token, opsiCookie(sesi.diperpanjang, import.meta.env.PROD));
+    context.cookies.set(COOKIE_SESI, token, opsiCookie(sesi.diperpanjang));
   }
 
   const api = context.routePattern.startsWith('/api/');

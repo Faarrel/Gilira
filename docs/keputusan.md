@@ -24,6 +24,7 @@
 - `X-Forwarded-For` hanya dipercaya bila `TRUST_PROXY=1`, dan yang diambil adalah entri terakhir (yang ditambahkan proxy kita).
 - CSP memakai `security.csp` bawaan Astro (hash otomatis untuk skrip dan style), ditambah direktif dasar di `astro.config.mjs`. CSP tidak aktif di `npm run dev`.
 - Skrip `buat-admin` tidak menerima password sebagai argumen (agar tidak tersimpan di riwayat shell). Password diketik tersembunyi, atau lewat `GILIRA_PASSWORD` untuk otomasi.
+- Cookie sesi bertanda `Secure` di produksi. `COOKIE_SECURE=0` mematikannya untuk pemasangan di jaringan lokal tanpa HTTPS. Pilihan ini lebih lemah, karena cookie bisa disadap di jaringan itu.
 - Username disimpan huruf kecil.
 - Skrip `dev` memuat `.env` lewat Node, karena Astro tidak memuatnya ke `process.env`.
 
