@@ -31,29 +31,29 @@ const t = teks.monitor;
     data-antre={t.antreLagi}
   >
     {/* Top bar like the public pages: identity left, clock right. */}
-    <header class="flex items-center gap-[1.2vw] border-b border-line bg-surface px-[3vw] py-[1.6vh]">
+    <header class="flex items-center gap-[1.2vw] border-b border-line bg-surface px-[3vw] py-[0.8vh]">
       <img
         id="logo"
         src={instansi.logoUrl}
         hidden={!instansi.logoUrl}
         alt=""
-        class="h-[6.5vh] w-auto rounded-[1vh] object-contain"
+        class="h-[4.5vh] w-auto rounded-[1vh] object-contain"
       />
       <span
         id="inisial"
         aria-hidden="true"
         hidden={!!instansi.logoUrl}
-        class="flex size-[6.5vh] items-center justify-center rounded-[1vh] bg-primary-600 text-[3.4vh] font-bold text-on-primary"
+        class="flex size-[4.5vh] items-center justify-center rounded-[1vh] bg-primary-600 text-[2.4vh] font-bold text-on-primary"
       >
         {instansi.nama.slice(0, 1).toUpperCase()}
       </span>
-      <h1 id="nama" class="min-w-0 grow truncate text-[3.4vh] font-semibold">
+      <h1 id="nama" class="min-w-0 grow truncate text-[2.6vh] font-semibold">
         {instansi.nama}
       </h1>
-      <div class="shrink-0 text-right">
-        <p id="jam" class="text-[4.4vh] leading-tight font-bold tabular-nums"></p>
-        <p id="tanggal" class="text-[1.8vh] text-ink-muted"></p>
-      </div>
+      <p class="flex shrink-0 items-baseline gap-[1vw]">
+        <span id="tanggal" class="text-[2vh] text-ink-muted"></span>
+        <span id="jam" class="text-[3.2vh] font-bold tabular-nums"></span>
+      </p>
     </header>
 
     <div id="isi" class="grid min-h-0 grid-cols-1 data-media:grid-cols-[72fr_28fr]">
@@ -62,7 +62,7 @@ const t = teks.monitor;
         <div
           id="utama"
           aria-live="assertive"
-          class="kartu relative flex min-h-0 flex-[3] flex-col group-data-[baris=2]:flex-[5] items-center justify-center border-[0.4vh] text-center transition-colors"
+          class="kartu kartu-warna relative flex min-h-0 flex-[3] flex-col group-data-[baris=2]:flex-[5] items-center justify-center border-[0.4vh] text-center transition-colors"
         >
           <p class="text-[3vh] font-medium tracking-wide text-ink-muted uppercase">
             {t.sedangDipanggil}
@@ -70,17 +70,17 @@ const t = teks.monitor;
           <p
             id="kode"
             data-kode
-            class="text-[18vh] leading-none font-bold group-data-[baris=2]:text-[13vh] tracking-wide text-primary-700 tabular-nums"
+            class="text-[18vh] leading-none font-bold group-data-[baris=2]:text-[13vh] tracking-wide text-(--w-tua) tabular-nums"
           ></p>
           <p
             id="loket"
-            class="mt-[2vh] rounded-full bg-accent-100 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight group-data-[baris=2]:text-[4.5vh] font-semibold text-accent-ink"
+            class="mt-[2vh] rounded-full bg-(--w-tua) px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight group-data-[baris=2]:text-[4.5vh] font-semibold text-white"
           ></p>
           <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
           <p
             id="antre"
             hidden
-            class="absolute top-[2vh] right-[2vh] rounded-full bg-primary-50 px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
+            class="absolute top-[2vh] right-[2vh] rounded-full bg-surface px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
           ></p>
         </div>
 
@@ -102,8 +102,8 @@ const t = teks.monitor;
       <span class="shrink-0 rounded-full bg-primary-600 px-[1.4vh] py-[0.4vh] text-[2vh] font-semibold text-on-primary">
         {t.info}
       </span>
-      <div class="min-w-0 grow overflow-hidden py-[1.8vh]">
-        <p id="berjalan" class="berjalan inline-block text-[3vh] whitespace-nowrap"></p>
+      <div class="min-w-0 grow overflow-hidden py-[1.1vh]">
+        <p id="berjalan" class="berjalan inline-block text-[2.6vh] whitespace-nowrap"></p>
       </div>
     </footer>
   </div>
@@ -204,7 +204,13 @@ const t = teks.monitor;
     el('kode').textContent = p?.kodeTampil ?? '–';
     el('loket').textContent = p?.loket ?? akar.dataset.belumAda!;
     el('layanan').textContent = p?.layanan ?? '';
+    const i = keadaan.loket.findIndex((k) => k.id === p?.loketId);
+    if (i < 0) delete el('utama').dataset.warna;
+    else el('utama').dataset.warna = warna(i);
   }
+
+  // Colour per loket by its place on this monitor: distinct for up to 8 counters.
+  const warna = (i: number) => String(i % 8);
 
   // Columns by number of counters, so cards stay wide enough to read from afar:
   // up to 4 in one row, 5-6 as 3+3, 7-8 as 4+4, more as rows of 5.
@@ -219,13 +225,15 @@ const t = teks.monitor;
     // Two rows of cards take more height from the big card (sizes in the markup).
     el('panggung').dataset.baris = String(Math.min(Math.ceil(n / kolom), 2));
     ul.replaceChildren(
-      ...daftar.map((k) => {
+      ...daftar.map((k, i) => {
         const li = document.createElement('li');
         li.className =
-          'kartu flex min-h-0 flex-col justify-center border-[0.4vh] px-[1.5vw] py-[1.2vh] transition-colors data-sorot:border-accent-500 data-sorot:bg-accent-100';
+          'kartu kartu-warna flex min-h-0 flex-col justify-center border-[0.4vh] px-[1.5vw] py-[1.2vh] transition-colors';
+        li.dataset.warna = warna(i);
         li.toggleAttribute('data-sorot', k.id === sorot);
         const nama = document.createElement('p');
-        nama.className = 'truncate text-[2.8vh] font-semibold text-ink-muted';
+        nama.className = 'truncate text-[2.8vh] font-semibold';
+        nama.toggleAttribute('data-nama', true);
         nama.textContent = k.nama;
         const kode = document.createElement('p');
         // Two rows of cards: smaller numbers so both rows fit.
@@ -235,6 +243,7 @@ const t = teks.monitor;
         kode.textContent = k.tiket?.kodeTampil ?? '–';
         const info = document.createElement('p');
         info.className = 'flex min-w-0 items-center gap-[0.8vw] text-[2.2vh] text-ink-muted';
+        info.toggleAttribute('data-info', true);
         if (k.tiket) {
           const status = document.createElement('span');
           status.className = 'lencana';

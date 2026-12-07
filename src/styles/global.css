@@ -465,9 +465,74 @@
     opacity: 0.35;
   }
 }
+/*
+ * Monitor: every loket card has its own colour (by its place on the monitor), and the big
+ * card takes the colour of the loket it announces, so visitors can find their counter by colour.
+ * 700 shades keep white text at WCAG AA.
+ */
+:root {
+  --w-tipis: var(--primary-50);
+  --w-garis: var(--primary-100);
+  --w-tua: var(--primary-600);
+}
+[data-warna='0'] {
+  --w-tipis: #eff6ff;
+  --w-garis: #93c5fd;
+  --w-tua: #1d4ed8;
+}
+[data-warna='1'] {
+  --w-tipis: #fff1f2;
+  --w-garis: #fda4af;
+  --w-tua: #be123c;
+}
+[data-warna='2'] {
+  --w-tipis: #f5f3ff;
+  --w-garis: #c4b5fd;
+  --w-tua: #6d28d9;
+}
+[data-warna='3'] {
+  --w-tipis: #fff7ed;
+  --w-garis: #fdba74;
+  --w-tua: #c2410c;
+}
+[data-warna='4'] {
+  --w-tipis: #ecfdf5;
+  --w-garis: #6ee7b7;
+  --w-tua: #047857;
+}
+[data-warna='5'] {
+  --w-tipis: #fdf4ff;
+  --w-garis: #f0abfc;
+  --w-tua: #a21caf;
+}
+[data-warna='6'] {
+  --w-tipis: #f0f9ff;
+  --w-garis: #7dd3fc;
+  --w-tua: #0369a1;
+}
+[data-warna='7'] {
+  --w-tipis: #f7fee7;
+  --w-garis: #bef264;
+  --w-tua: #4d7c0f;
+}
+.kartu-warna {
+  background: var(--w-tipis);
+  border-color: var(--w-garis);
+}
+.kartu-warna [data-nama] {
+  color: var(--w-tua);
+}
+/* The loket being announced: solid in its colour. */
+.kartu-warna[data-sorot] {
+  background: var(--w-tua);
+  border-color: var(--w-tua);
+  color: #fff;
+}
+.kartu-warna[data-sorot] :is([data-nama], [data-info]) {
+  color: #fff;
+}
 .panggilan-baru {
-  border-color: var(--accent-500);
-  background: var(--accent-100);
+  border-color: var(--w-tua);
 }
 @media (prefers-reduced-motion: no-preference) {
   .berjalan {
