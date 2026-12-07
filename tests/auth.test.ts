@@ -38,12 +38,12 @@ beforeAll(async () => {
   }
 });
 
-function konteks(pola: string, opsi: { token?: string; slug?: string; request?: Request } = {}) {
+function konteks(pola: string, opsi: { token?: string; request?: Request } = {}) {
   const cookie = new Map<string, string>();
   if (opsi.token) cookie.set('gilira_sesi', opsi.token);
   return {
     routePattern: pola,
-    params: { instansi: opsi.slug ?? 'contoh' },
+    params: {},
     request: opsi.request ?? new Request('http://localhost/'),
     clientAddress: '10.0.0.1',
     locals: {},
@@ -62,27 +62,27 @@ const tokenUntuk = (peran: Peran) => buatSesi(db, idPengguna[peran]).token;
 describe('middleware', () => {
   it('menutup halaman admin dan operator untuk yang belum masuk', async () => {
     for (const area of ['admin', 'operator']) {
-      const halaman = await lewat(konteks(`/[instansi]/${area}`));
+      const halaman = await lewat(konteks(`/${area}`));
       expect(halaman.status).toBe(302);
-      expect(halaman.headers.get('Location')).toBe('/contoh/masuk');
+      expect(halaman.headers.get('Location')).toBe('/login');
       expect((await lewat(konteks(`/api/${area}/x`))).status).toBe(401);
     }
   });
 
   it.each([
-    ['admin', '/[instansi]/admin', 200],
-    ['admin', '/[instansi]/operator', 302],
+    ['admin', '/admin', 200],
+    ['admin', '/operator', 302],
     ['admin', '/api/operator/aksi', 403],
-    ['supervisor', '/[instansi]/admin', 302],
-    ['supervisor', '/[instansi]/admin/laporan', 200],
+    ['supervisor', '/admin', 302],
+    ['supervisor', '/admin/reports', 200],
     ['supervisor', '/api/admin/laporan/csv', 200],
     ['supervisor', '/api/admin/laporan', 200],
     ['supervisor', '/api/admin', 403],
     ['operator', '/api/admin/laporan', 403],
-    ['supervisor', '/[instansi]/operator', 200],
-    ['operator', '/[instansi]/operator', 200],
-    ['operator', '/[instansi]/admin', 302],
-    ['operator', '/[instansi]/admin/laporan', 302],
+    ['supervisor', '/operator', 200],
+    ['operator', '/operator', 200],
+    ['operator', '/admin', 302],
+    ['operator', '/admin/reports', 302],
     ['operator', '/api/admin/layanan', 403],
   ] as const)('%s pada %s -> %i', async (peran, pola, status) => {
     expect((await lewat(konteks(pola, { token: tokenUntuk(peran) }))).status).toBe(status);
@@ -91,15 +91,21 @@ describe('middleware', () => {
   it('mengarahkan peran yang salah ke halaman awalnya sendiri', async () => {
     const ke = async (peran: Peran, pola: string) =>
       (await lewat(konteks(pola, { token: tokenUntuk(peran) }))).headers.get('Location');
-    expect(await ke('admin', '/[instansi]/operator')).toBe('/contoh/admin');
-    expect(await ke('operator', '/[instansi]/admin')).toBe('/contoh/operator');
-    expect(await ke('supervisor', '/[instansi]/admin/pengguna')).toBe('/contoh/operator');
+    expect(await ke('admin', '/operator')).toBe('/admin');
+    expect(await ke('operator', '/admin')).toBe('/operator');
+    expect(await ke('supervisor', '/admin/users')).toBe('/operator');
   });
 
-  it('menolak sesi dari instansi lain dan slug yang tidak ada', async () => {
-    const token = tokenUntuk('admin');
-    expect((await lewat(konteks('/[instansi]/admin', { token, slug: 'lain' }))).status).toBe(302);
-    expect((await lewat(konteks('/[instansi]/admin', { token, slug: 'tiada' }))).status).toBe(404);
+  it('menolak sesi dari instansi lain', async () => {
+    const lain = repo.tambahPengguna(db, {
+      instansiId: repo.cariInstansi(db, 'lain')!.id,
+      nama: 'Admin lain',
+      username: 'admin',
+      hashPassword: 'x',
+      peran: 'admin',
+    });
+    const token = buatSesi(db, lain.id).token;
+    expect((await lewat(konteks('/admin', { token }))).headers.get('Location')).toBe('/login');
   });
 
   it('menolak POST dengan Origin asing atau kosong', async () => {
@@ -147,7 +153,7 @@ describe('POST /api/auth/masuk', () => {
   it('memberi tujuan sesuai peran dan menolak password salah', async () => {
     const ok = await coba('1.1.1.1', ' Admin ', 'rahasia-123');
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ tujuan: '/contoh/admin' });
+    expect(await ok.json()).toEqual({ tujuan: '/admin' });
     expect((await coba('1.1.1.1', 'admin', 'salah')).status).toBe(401);
     expect((await coba('1.1.1.1', 'tiada', 'rahasia-123')).status).toBe(401);
   });
@@ -186,6 +192,6 @@ describe('lain-lain', () => {
     await expect(buatAdmin(db, { ...data, password: 'pendek' })).rejects.toThrow();
     await buatAdmin(db, { ...data, namaInstansi: 'Baru' });
     await expect(buatAdmin(db, data)).rejects.toThrow('sudah dipakai');
-    expect(peranUntuk('/[instansi]/administrasi')).toBeNull();
+    expect(peranUntuk('/administrasi')).toBeNull();
   });
 });

@@ -1,8 +1,19 @@
 // No server imports here: the ticket page script uses these in the browser too.
 
 /** A + 12 -> "A012". Past 999 the number keeps growing without padding. */
-/** Words used by other pages under /[instansi]/, so a layanan cannot take them. */
-export const SLUG_TERPAKAI = ['tiket', 'monitor', 'masuk', 'operator', 'admin', 'layanan'];
+// Top-level paths of pages and public/ files: a layanan lives at /<slug> next to them.
+export const SLUG_TERPAKAI = [
+  'admin',
+  'api',
+  'audio',
+  'fonts',
+  'login',
+  'logo',
+  'monitor',
+  'operator',
+  'ticket',
+  'unggahan',
+];
 export const SLUG_SAH = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** "Poli Gigi & Mulut" -> "poli-gigi-mulut": lowercase ASCII words joined by "-". */

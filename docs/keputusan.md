@@ -234,6 +234,19 @@
   - Kiosk dan Wi-Fi tamu memakai satu IP untuk banyak orang. IP seperti itu dibebaskan lewat `IP_KIOSK`.
   - Batasnya disimpan di memori, jadi hilang saat server dimulai ulang. Ini cukup karena aplikasi berjalan sebagai satu proses.
 - Tabel admin dirapikan: baris terakhir tanpa garis, ujung kiri dan kanan sejajar dengan judul kartu, batang bernilai 0 tidak digambar, dan lebar kolom angka diatur. Detail log audit tampil sebagai pasangan "kunci: nilai", bukan JSON mentah.
+- Alamat tanpa slug instansi, dengan kata berbahasa Inggris, atas permintaan pengguna. Ini menyimpang dari CLAUDE.md §4.
+  - Rute: `/<layanan>`, `/ticket/<kode>`, `/monitor/<token>`, `/login`, `/operator`, `/admin`, `/admin/users`, `/admin/monitors`, `/admin/settings`, `/admin/qr`, `/admin/reports`, `/admin/audit`.
+  - Satu instalasi melayani satu instansi: halaman memakai instansi pertama (`instansiUtama`). Skema tetap punya `instansi_id` di semua tabel; untuk banyak instansi, `instansiUtama` diganti pencarian menurut nama host.
+  - Monitor mencari instansinya dari token, bukan dari alamat.
+  - Alamat `/api/...` dan `/unggahan/...` tetap, karena tidak dilihat pengunjung dan logo lama tersimpan dengan alamat itu.
+  - Alamat lama (`/contoh/...`, `/layanan/[id]`, `?layanan=ID`) tidak diarahkan lagi: aplikasi belum dipasang di tempat nyata, jadi belum ada QR cetakan yang perlu dijaga. QR yang dicetak saat uji coba harus dicetak ulang.
+  - Kata yang tidak boleh jadi alamat layanan: nama halaman di atas ditambah folder `public/` (`audio`, `fonts`, `logo`) dan `api`, `unggahan`.
+- Satu akun operator untuk satu loket. Admin memilih loket di menu Pengguna (kolom `pengguna.loket_id`, migrasi 0006).
+  - Server mengambil loket dari akun, bukan dari permintaan: `/api/operator/aksi`, `/api/operator/data`, dan aliran SSE operator mengabaikan loket yang dikirim klien.
+  - Akun tanpa loket aktif melihat pesan untuk menghubungi admin. Aliran SSE ditutup saat admin mengganti loket akun, lalu halaman memuat ulang.
+  - Satu loket boleh dipakai beberapa akun (misalnya shift pagi dan sore).
+- Halaman operator tanpa pintasan keyboard, karena tombol bisa tertekan tanpa sengaja. Kartu tiket aktif punya satu tombol besar yang berganti sesuai langkah: Panggil berikutnya, lalu Mulai layani, lalu Selesai. Panggil ulang, Lewati, dan Tahan hanya muncul saat ada tiket aktif.
+- Logo Gilira (`public/logo/gilira.webp`, 256 px, dari `public/logo/Gilira.png`) dipakai di header situs, login, menu staf, dan favicon. Logo yang diunggah admin hanya tampil di monitor.
 
 ## Dependency
 

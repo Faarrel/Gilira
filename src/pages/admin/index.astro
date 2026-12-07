@@ -1,18 +1,18 @@
 ---
 // Layanan and loket. Access is enforced in src/middleware.ts.
-import Admin from '../../../components/Admin.astro';
-import Ikon from '../../../components/Ikon.astro';
-import Isian from '../../../components/Isian.astro';
-import Kartu from '../../../components/Kartu.astro';
-import TombolHapus from '../../../components/TombolHapus.astro';
-import ModalForm from '../../../components/ModalForm.astro';
-import { sedangBuka } from '../../../lib/antrian/ambil.ts';
-import { db } from '../../../lib/db/app.ts';
-import { MODE_PENDAFTARAN } from '../../../lib/db/skema.ts';
-import * as repo from '../../../lib/db/repo.ts';
-import { teks } from '../../../lib/teks.ts';
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import TombolHapus from '../../components/TombolHapus.astro';
+import ModalForm from '../../components/ModalForm.astro';
+import { sedangBuka } from '../../lib/antrian/ambil.ts';
+import { db } from '../../lib/db/app.ts';
+import { MODE_PENDAFTARAN } from '../../lib/db/skema.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
 
-const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const instansi = repo.instansiUtama(db)!;
 const t = teks.admin;
 const layanan = repo.semuaLayanan(db, instansi.id);
 const loket = repo.semuaLoket(db, instansi.id);
@@ -83,8 +83,8 @@ const tp = t.pendaftaran;
               <td class="font-semibold">{l.awalan}</td>
               <td>{l.nama}</td>
               <td>
-                <a href={`/${instansi.slug}/${l.slug}`} class="text-primary-700 underline">
-                  /{instansi.slug}/{l.slug}
+                <a href={`/${l.slug}`} class="text-primary-700 underline">
+                  /{l.slug}
                 </a>
               </td>
               <td class="angka">{l.kuotaHarian ?? t.tanpaBatas}</td>
@@ -187,7 +187,7 @@ const tp = t.pendaftaran;
           class="kolom uppercase"
         />
       </Isian>
-      <Isian label={t.layanan.alamat} bantu={t.layanan.bantuAlamat(`/${instansi.slug}/`)}>
+      <Isian label={t.layanan.alamat} bantu={t.layanan.bantuAlamat('/')}>
         <input
           name="slug"
           maxlength="50"

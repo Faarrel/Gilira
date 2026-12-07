@@ -143,8 +143,8 @@ describe('layanan dan loket', () => {
     expect(salah('admin')).toBe('Alamat itu dipakai halaman lain. Pilih alamat lain.');
     expect(salah('ada/spasi')).toBe('Alamat hanya boleh huruf kecil, angka, dan tanda hubung (-).');
     // A name that is itself a page word gets the prefix in front.
-    const masuk = await jalankan({ aksi: 'layanan.simpan', nama: 'Masuk', awalan: 'M' });
-    expect(repo.cariLayanan(db, 1, masuk.id)!.slug).toBe('m-masuk');
+    const login = await jalankan({ aksi: 'layanan.simpan', nama: 'Login', awalan: 'M' });
+    expect(repo.cariLayanan(db, 1, login.id)!.slug).toBe('m-login');
   });
 
   it('mengatur layanan yang dilayani loket', async () => {
@@ -318,6 +318,22 @@ describe('pengguna', () => {
     await ditolak(jalankan({ ...diri, peran: 'admin' }), pesan);
     await ditolak(jalankan({ ...diri, peran: 'operator', aktif: 'on' }), pesan);
     await jalankan({ ...diri, nama: 'Admin Utama', peran: 'admin', aktif: 'on' });
+  });
+
+  it('menautkan akun ke satu loket milik instansi ini', async () => {
+    const { id } = await jalankan({
+      aksi: 'pengguna.tambah',
+      nama: 'Dodi',
+      username: 'dodi',
+      peran: 'operator',
+      loketId: '1',
+      password: 'rahasia-dodi',
+    });
+    expect(repo.semuaPengguna(db, 1).find((p) => p.id === id)?.loketId).toBe(1);
+    await jalankan({ aksi: 'pengguna.ubah', id, nama: 'Dodi', peran: 'operator', loketId: '' });
+    expect(repo.semuaPengguna(db, 1).find((p) => p.id === id)?.loketId).toBeNull();
+    const ubah = { aksi: 'pengguna.ubah', id, nama: 'Dodi', peran: 'operator', loketId: 999 };
+    await ditolak(jalankan(ubah), 'Data tidak ditemukan.');
   });
 
   it('password pendek ditolak', () => {

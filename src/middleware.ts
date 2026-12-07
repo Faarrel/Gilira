@@ -2,7 +2,7 @@ import type { APIContext, MiddlewareNext } from 'astro';
 import { halamanAwal, peranUntuk } from './lib/auth/akses.ts';
 import { COOKIE_SESI, periksaSesi } from './lib/auth/sesi.ts';
 import { db } from './lib/db/app.ts';
-import { cariInstansi } from './lib/db/repo.ts';
+import { instansiUtama } from './lib/db/repo.ts';
 import { asalSah, json, opsiCookie } from './lib/http.ts';
 import { teks } from './lib/teks.ts';
 
@@ -25,21 +25,19 @@ async function jaga(context: APIContext, next: MiddlewareNext): Promise<Response
   const api = context.routePattern.startsWith('/api/');
   let pengguna = sesi?.pengguna;
   if (!api) {
-    const instansi = cariInstansi(db, context.params.instansi ?? '');
+    const instansi = instansiUtama(db);
     if (!instansi) return new Response('404', { status: 404 });
     // A session from another instansi does not count here.
     if (pengguna?.instansiId !== instansi.id) pengguna = undefined;
   }
 
   if (!pengguna) {
-    return api
-      ? json({ pesan: teks.galat.belumMasuk }, 401)
-      : context.redirect(`/${context.params.instansi}/masuk`);
+    return api ? json({ pesan: teks.galat.belumMasuk }, 401) : context.redirect('/login');
   }
   if (!peran.includes(pengguna.peran)) {
     return api
       ? json({ pesan: teks.galat.dilarang }, 403)
-      : context.redirect(halamanAwal(context.params.instansi!, pengguna.peran));
+      : context.redirect(halamanAwal(pengguna.peran));
   }
 
   context.locals.pengguna = pengguna;

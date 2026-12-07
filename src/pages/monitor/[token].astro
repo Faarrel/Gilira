@@ -1,15 +1,15 @@
 ---
-import Dasar from '../../../components/Dasar.astro';
-import Ikon from '../../../components/Ikon.astro';
-import { keadaanMonitor } from '../../../lib/antrian/monitor.ts';
-import { db } from '../../../lib/db/app.ts';
-import { cariInstansi, cariPerangkatMonitor } from '../../../lib/db/repo.ts';
-import { teks } from '../../../lib/teks.ts';
+import Dasar from '../../components/Dasar.astro';
+import Ikon from '../../components/Ikon.astro';
+import { keadaanMonitor } from '../../lib/antrian/monitor.ts';
+import { db } from '../../lib/db/app.ts';
+import { cariInstansiId, cariPerangkatMonitor } from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
 
-const instansi = cariInstansi(db, Astro.params.instansi!);
 const perangkat = cariPerangkatMonitor(db, Astro.params.token!);
 const awal = perangkat && keadaanMonitor(db, perangkat.token);
-if (!instansi || !awal || perangkat.instansiId !== instansi.id) {
+const instansi = awal && cariInstansiId(db, perangkat.instansiId);
+if (!instansi) {
   return new Response('404', { status: 404 });
 }
 Astro.response.headers.set('Cache-Control', 'no-store');
@@ -119,9 +119,9 @@ const t = teks.monitor;
 </Dasar>
 
 <script>
-  import type { KeadaanMonitor } from '../../../lib/antrian/monitor.ts';
-  import { antrianPutar, buatAudioCaller } from '../../../lib/audio/audio-caller.ts';
-  import { sambungAliran } from '../../../lib/sse-klien.ts';
+  import type { KeadaanMonitor } from '../../lib/antrian/monitor.ts';
+  import { antrianPutar, buatAudioCaller } from '../../lib/audio/audio-caller.ts';
+  import { sambungAliran } from '../../lib/sse-klien.ts';
 
   const suara = buatAudioCaller(); // starts loading the clips now
   navigator.serviceWorker

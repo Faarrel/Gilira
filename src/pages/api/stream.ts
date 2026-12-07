@@ -17,7 +17,7 @@ import { teks } from '../../lib/teks.ts';
 const skema = z.discriminatedUnion('jenis', [
   z.object({ jenis: z.literal('monitor'), token: z.string().min(1).max(200) }),
   z.object({ jenis: z.literal('tiket'), kode: z.string().min(1).max(50) }),
-  z.object({ jenis: z.literal('operator'), loket: z.coerce.number().int() }),
+  z.object({ jenis: z.literal('operator') }),
   z.object({ jenis: z.literal('daftar'), instansi: z.string().min(1).max(100) }),
 ]);
 
@@ -63,12 +63,16 @@ export const GET: APIRoute = ({ url, request, cookies }) => {
     if (!peranUntuk('/api/operator')!.includes(pengguna.peran)) {
       return json({ pesan: teks.galat.dilarang }, 403);
     }
-    if (!dataOperator(db, pengguna.instansiId, m.loket)) {
+    const { loketId } = pengguna;
+    if (!loketId || !dataOperator(db, pengguna.instansiId, loketId)) {
       return json({ pesan: teks.operator.galat.loketTidakAda }, 404);
     }
     instansiId = pengguna.instansiId;
-    // Re-check the session on every event so a logout or deactivation ends the stream.
-    lihat = () => (periksaSesi(db, token!) ? dataOperator(db, pengguna.instansiId, m.loket) : null);
+    // Re-check the session on every event: a logout, deactivation or new counter ends the stream.
+    lihat = () =>
+      periksaSesi(db, token!)?.pengguna.loketId === loketId
+        ? dataOperator(db, pengguna.instansiId, loketId)
+        : null;
   }
 
   return aliranSse(request.signal, (kirim, tutup) => {

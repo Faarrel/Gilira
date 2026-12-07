@@ -1,13 +1,13 @@
 ---
-import Admin from '../../../components/Admin.astro';
-import Kartu from '../../../components/Kartu.astro';
-import { db } from '../../../lib/db/app.ts';
-import * as repo from '../../../lib/db/repo.ts';
-import { teks } from '../../../lib/teks.ts';
+import Admin from '../../components/Admin.astro';
+import Kartu from '../../components/Kartu.astro';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
 
 // shortcut: newest entries only, no paging or filter; add them when the log grows past this.
 const BATAS = 200;
-const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const instansi = repo.instansiUtama(db)!;
 const ta = teks.admin.audit;
 const log = repo.logAuditTerbaru(db, instansi.id, BATAS);
 const waktu = new Intl.DateTimeFormat('id-ID', {

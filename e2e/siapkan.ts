@@ -28,5 +28,6 @@ tambahPengguna(db, {
   username: E2E.operator,
   hashPassword: await hashPassword(E2E.password),
   peran: 'operator',
+  loketId: 1, // the admin ties each operator account to one counter
 });
 db.$client.close();

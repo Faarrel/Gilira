@@ -1,10 +1,10 @@
 ---
-import Dasar from '../../components/Dasar.astro';
-import { db } from '../../lib/db/app.ts';
-import { cariInstansi } from '../../lib/db/repo.ts';
-import { teks } from '../../lib/teks.ts';
+import Dasar from '../components/Dasar.astro';
+import { db } from '../lib/db/app.ts';
+import { instansiUtama } from '../lib/db/repo.ts';
+import { teks } from '../lib/teks.ts';
 
-const instansi = cariInstansi(db, Astro.params.instansi!);
+const instansi = instansiUtama(db);
 if (!instansi) return new Response('404', { status: 404 });
 const t = teks.masuk;
 ---
@@ -12,16 +12,7 @@ const t = teks.masuk;
 <Dasar judul={t.judul} class="flex items-center justify-center p-4">
   <main class="kartu w-full max-w-sm p-8">
     <div class="mb-6 flex flex-col items-center gap-3 text-center">
-      {instansi.logoUrl ? (
-        <img src={instansi.logoUrl} alt="" class="size-14 rounded-xl object-contain" />
-      ) : (
-        <span
-          aria-hidden="true"
-          class="flex size-14 items-center justify-center rounded-xl bg-primary-600 text-2xl font-bold text-on-primary"
-        >
-          {instansi.nama.slice(0, 1).toUpperCase()}
-        </span>
-      )}
+      <img src="/logo/gilira.webp" alt="Gilira" class="size-16 object-contain" />
       <div>
         <h1 class="text-xl font-semibold">{t.judul}</h1>
         <p class="text-ink-muted">{instansi.nama}</p>

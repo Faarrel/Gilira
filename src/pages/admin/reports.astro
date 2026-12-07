@@ -1,18 +1,18 @@
 ---
 // Admin and supervisor (src/lib/auth/akses.ts).
-import Admin from '../../../components/Admin.astro';
-import Ikon from '../../../components/Ikon.astro';
-import Isian from '../../../components/Isian.astro';
-import Kartu from '../../../components/Kartu.astro';
-import { bacaFilter, formatDurasi, laporan } from '../../../lib/antrian/laporan.ts';
-import { db } from '../../../lib/db/app.ts';
-import * as repo from '../../../lib/db/repo.ts';
-import { STATUS_TIKET } from '../../../lib/db/skema.ts';
-import type { NamaIkon } from '../../../lib/ikon.ts';
-import { teks } from '../../../lib/teks.ts';
-import { waktuLokal } from '../../../lib/waktu.ts';
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import { bacaFilter, formatDurasi, laporan } from '../../lib/antrian/laporan.ts';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { STATUS_TIKET } from '../../lib/db/skema.ts';
+import type { NamaIkon } from '../../lib/ikon.ts';
+import { teks } from '../../lib/teks.ts';
+import { waktuLokal } from '../../lib/waktu.ts';
 
-const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const instansi = repo.instansiUtama(db)!;
 const t = teks.laporan;
 const f = bacaFilter(Astro.url.searchParams, waktuLokal(new Date(), instansi.zonaWaktu).tanggal);
 const l = laporan(db, instansi.id, instansi.zonaWaktu, f);

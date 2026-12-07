@@ -8,24 +8,18 @@
   import Ikon from './Ikon.svelte';
 
   interface Props {
-    slug: string;
     nama: string;
-    daftarLoket: { id: number; nama: string }[];
+    /** The counter this account is tied to (set by the admin), or null. */
+    loket: { id: number; nama: string } | null;
   }
-  let { slug, nama, daftarLoket }: Props = $props();
+  let { nama, loket }: Props = $props();
 
   const t = teks.operator;
-  const kunciLoket = $derived(`gilira_loket_${slug}`);
   const JEDA_MS = 10_000;
   const PER_HALAMAN = 10;
-  const PINTASAN: Record<string, JenisAksi> = {
-    n: 'berikutnya',
-    r: 'ulang',
-    m: 'mulai',
-    s: 'selesai',
-    l: 'lewati',
-    t: 'tahan',
-  };
+  // Icon over label, so three secondary actions fit side by side in the narrow panel.
+  const KECIL =
+    'tombol-sekunder h-auto flex-col gap-1 px-1 py-2 text-sm leading-tight whitespace-normal';
   const IKON_AKSI: Record<JenisAksi, NamaIkon> = {
     berikutnya: 'panggil',
     panggil: 'panggil',
@@ -35,12 +29,7 @@
     lewati: 'lewati',
     tahan: 'tahan',
   };
-  const kunciDari = (aksi: JenisAksi) =>
-    Object.keys(PINTASAN)
-      .find((k) => PINTASAN[k] === aksi)
-      ?.toUpperCase();
 
-  let loketId = $state<number | null>(null);
   let data = $state<DataOperator | null>(null);
   let pesan = $state('');
   let putus = $state(false);
@@ -48,7 +37,6 @@
   let kini = $state(Date.now());
   let filter = $state<number | null>(null);
   let halaman = $state(0);
-  let dialogBantuan: HTMLDialogElement;
 
   const aktif = $derived(data?.aktif ?? null);
   const bisa = (aksi: JenisAksi) => {
@@ -56,6 +44,10 @@
     if (aksi === 'berikutnya' || aksi === 'panggil') return !aktif;
     return !!aktif && bolehDari(aksi, aktif.status);
   };
+  // The one big button: call, then start serving, then finish.
+  const langkah = $derived<JenisAksi>(
+    !aktif ? 'berikutnya' : aktif.status === 'dipanggil' ? 'mulai' : 'selesai',
+  );
   const lama = $derived.by(() => {
     const sejak = aktif?.mulaiDilayaniPada ?? aktif?.dipanggilPada;
     if (!sejak) return '';
@@ -100,25 +92,16 @@
 
   const fJam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
 
-  function pilihLoket(id: number | null) {
-    loketId = id;
-    data = null;
-    pesan = '';
-    if (id) localStorage.setItem(kunciLoket, String(id));
-    else localStorage.removeItem(kunciLoket);
-  }
-
   async function kirim(url: string, init?: RequestInit) {
     const r = await fetch(url, { cache: 'no-store', ...init });
-    if (r.status === 401) location.assign(`/${slug}/masuk`);
+    if (r.status === 401) location.assign('/login');
     return r;
   }
 
   async function muat() {
-    if (!loketId) return;
     try {
-      const r = await kirim(`/api/operator/data?loket=${loketId}`);
-      if (r.status === 404) return pilihLoket(null); // counter removed or deactivated
+      const r = await kirim('/api/operator/data');
+      if (r.status === 403 || r.status === 404) return location.reload(); // counter changed
       if (!r.ok) throw new Error(String(r.status));
       data = await r.json();
       putus = false;
@@ -128,14 +111,14 @@
   }
 
   async function jalankan(aksi: JenisAksi, tiketId = aktif?.id) {
-    if (!loketId || sibuk) return;
+    if (sibuk) return;
     sibuk = true;
     pesan = '';
     try {
       const r = await kirim('/api/operator/aksi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ aksi, loketId, tiketId }),
+        body: JSON.stringify({ aksi, tiketId }),
       });
       const hasil = await r.json();
       if (hasil.data) data = hasil.data;
@@ -148,29 +131,16 @@
     }
   }
 
-  function tombolKeyboard(e: KeyboardEvent) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target instanceof Element && e.target.closest('input, select, textarea, dialog')) return;
-    if (e.key === '?') return dialogBantuan.showModal();
-    const aksi = PINTASAN[e.key.toLowerCase()];
-    if (aksi && bisa(aksi)) {
-      e.preventDefault();
-      jalankan(aksi);
-    }
-  }
-
   onMount(() => {
-    const tersimpan = Number(localStorage.getItem(kunciLoket));
-    if (daftarLoket.some((l) => l.id === tersimpan)) loketId = tersimpan;
     const jam = setInterval(() => (kini = Date.now()), 1000);
     return () => clearInterval(jam);
   });
 
   $effect(() => {
-    if (!loketId) return;
+    if (!loket) return;
     let terhubung = false;
     const tutup = sambungAliran(
-      `/api/stream?jenis=operator&loket=${loketId}`,
+      '/api/stream?jenis=operator',
       (_nama, d) => {
         data = d as DataOperator;
         putus = false;
@@ -187,22 +157,15 @@
   });
 </script>
 
-<svelte:window onkeydown={tombolKeyboard} />
-
-{#snippet tombolAksi(aksi: JenisAksi, utama: boolean, besar = false)}
+{#snippet tombolAksi(aksi: JenisAksi, kelas: string)}
   <button
     type="button"
-    class={['tombol w-full', utama ? 'tombol-utama' : 'tombol-sekunder', besar && 'tombol-besar']}
+    class={['tombol', kelas]}
     disabled={!bisa(aksi)}
-    aria-keyshortcuts={kunciDari(aksi)}
     onclick={() => jalankan(aksi)}
   >
     <Ikon nama={IKON_AKSI[aksi]} />
     {t.aksi[aksi]}
-    <!-- Small buttons leave the key to the help dialog and aria-keyshortcuts. -->
-    {#if besar && kunciDari(aksi)}<kbd class="font-sans text-xs opacity-75">
-        {kunciDari(aksi)}
-      </kbd>{/if}
   </button>
 {/snippet}
 
@@ -250,51 +213,17 @@
   </section>
 {/snippet}
 
-{#if !loketId}
+{#if !loket}
   <section class="kartu mx-auto max-w-md p-6">
     <h2 class="mb-1 text-xl font-semibold">{salam}, {nama}</h2>
-    <p class="mb-5 text-ink-muted">{t.pilihLoket}</p>
-    <div class="space-y-3">
-      {#each daftarLoket as l (l.id)}
-        <button
-          type="button"
-          class="tombol tombol-sekunder tombol-besar w-full justify-between"
-          onclick={() => pilihLoket(l.id)}
-        >
-          {l.nama}
-          <Ikon nama="kanan" />
-        </button>
-      {:else}
-        <p class="umpan umpan-info">{t.tidakAdaLoket}</p>
-      {/each}
-    </div>
+    <p class="umpan umpan-info mt-4">{t.tanpaLoket}</p>
   </section>
 {:else}
   <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
     <div class="min-w-0 space-y-6">
-      <section class="kartu flex flex-wrap items-center justify-between gap-4 p-6">
-        <div>
-          <p class="text-ink-muted">{salam}, {nama}</p>
-          <h2 class="text-xl font-semibold">{data?.loket.nama ?? ''}</h2>
-          <div class="mt-2 flex flex-wrap gap-2">
-            <button type="button" class="tombol tombol-hantu" onclick={() => pilihLoket(null)}>
-              {t.gantiLoket}
-            </button>
-            <button
-              type="button"
-              class="tombol tombol-hantu"
-              aria-keyshortcuts="?"
-              onclick={() => dialogBantuan.showModal()}
-            >
-              <Ikon nama="bantuan" />
-              {t.bantuan}
-            </button>
-          </div>
-        </div>
-        <div class="w-full sm:w-auto">
-          {@render tombolAksi('berikutnya', true, true)}
-          {#if aktif}<p class="bantu text-center">{t.selesaikanDulu}</p>{/if}
-        </div>
+      <section class="kartu p-6">
+        <p class="text-ink-muted">{salam}, {nama}</p>
+        <h2 class="text-xl font-semibold">{loket.nama}</h2>
       </section>
 
       {#if putus}
@@ -419,49 +348,49 @@
     </div>
 
     <aside class="min-w-0">
-      <section
-        class={[
-          'kartu sticky top-6 overflow-hidden',
-          aktif?.status === 'dipanggil' && 'border-accent-500',
-        ]}
-        aria-labelledby="judul-aktif"
-      >
-        <h2
-          id="judul-aktif"
-          class={[
-            'border-b px-5 py-3 text-base font-semibold',
-            aktif?.status === 'dipanggil'
-              ? 'border-accent-500 bg-accent-100 text-accent-ink'
-              : 'border-line',
-          ]}
-        >
-          {t.tiketAktif}
-        </h2>
-        <div class="space-y-5 p-5">
+      <section class="kartu sticky top-6 overflow-hidden" aria-labelledby="judul-aktif">
+        <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+          <h2 id="judul-aktif" class="text-base font-semibold">{t.tiketAktif}</h2>
+          {#if aktif}
+            <span class="lencana" data-status={aktif.status}>{teks.status[aktif.status]}</span>
+          {/if}
+        </div>
+        <div class="space-y-4 p-5">
           <div aria-live="polite">
             {#if aktif}
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="lencana" data-status={aktif.status}>{teks.status[aktif.status]}</span>
-                {#if aktif.prioritas}
-                  <span class="lencana" data-status="prioritas">{t.prioritas}</span>
-                {/if}
+              <div
+                class={[
+                  'rounded-xl px-4 py-6 text-center',
+                  aktif.status === 'dipanggil' ? 'bg-accent-100 text-accent-ink' : 'bg-primary-50',
+                ]}
+              >
+                <p class="text-7xl leading-none font-bold tracking-wide tabular-nums">
+                  {aktif.kodeTampil}
+                </p>
+                <p class="mt-3 font-medium">{aktif.layanan}</p>
+                {#if aktif.nama}<p class="text-sm opacity-75">{aktif.nama}</p>{/if}
               </div>
-              <p class="mt-2 text-6xl font-bold tracking-wide tabular-nums">{aktif.kodeTampil}</p>
-              <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                <dt class="text-ink-muted">{t.kolom.layanan}</dt>
-                <dd class="font-medium">{aktif.layanan}</dd>
-                <dt class="text-ink-muted">{t.kolom.nama}</dt>
-                <dd class="font-medium">{aktif.nama ?? '–'}</dd>
-                <dt class="text-ink-muted">{t.dipanggil}</dt>
-                <dd class="font-medium">{t.dipanggilKali(aktif.jumlahDipanggil)}</dd>
-                <dt class="text-ink-muted">{t.lama}</dt>
-                <dd class="font-medium tabular-nums" role="timer">{lama}</dd>
+              <dl class="mt-4 grid grid-cols-2 gap-3 text-center">
+                <div class="rounded-lg border border-line px-3 py-2">
+                  <dt class="text-xs text-ink-muted">{t.dipanggil}</dt>
+                  <dd class="text-xl font-semibold tabular-nums">{aktif.jumlahDipanggil}×</dd>
+                </div>
+                <div class="rounded-lg border border-line px-3 py-2">
+                  <dt class="text-xs text-ink-muted">
+                    {aktif.status === 'dilayani' ? t.lamaLayanan : t.lamaPanggil}
+                  </dt>
+                  <dd class="text-xl font-semibold tabular-nums" role="timer">{lama}</dd>
+                </div>
               </dl>
             {:else}
-              <div class="flex flex-col items-center gap-2 py-6 text-center text-ink-muted">
-                <Ikon nama="antrian" kelas="size-10" />
-                <p>{t.kosong}</p>
-                <p class="bantu">{t.petunjukKosong}</p>
+              <div class="flex flex-col items-center gap-3 py-6 text-center">
+                <span
+                  class="flex size-14 items-center justify-center rounded-full bg-primary-50 text-primary-700"
+                >
+                  <Ikon nama="antrian" kelas="size-7" />
+                </span>
+                <p class="font-medium">{t.kosong}</p>
+                <p class="text-sm text-ink-muted">{t.jumlahMenunggu(semuaMenunggu.length)}</p>
               </div>
             {/if}
           </div>
@@ -475,45 +404,16 @@
             <p role="alert" class="umpan umpan-bahaya"><Ikon nama="info" />{pesan}</p>
           {/if}
 
-          <div class="grid grid-cols-2 gap-3">
-            {@render tombolAksi('mulai', aktif?.status === 'dipanggil', true)}
-            {@render tombolAksi('selesai', aktif?.status === 'dilayani', true)}
-          </div>
-          <!-- Icon over label, so three always fit in a narrow panel. -->
-          <div
-            class="grid grid-cols-3 gap-2 *:h-auto *:flex-col *:gap-1 *:px-1 *:py-2 *:text-sm *:leading-tight *:whitespace-normal"
-          >
-            {@render tombolAksi('ulang', false)}
-            {@render tombolAksi('lewati', false)}
-            {@render tombolAksi('tahan', false)}
-          </div>
+          {@render tombolAksi(langkah, 'tombol-utama tombol-besar w-full')}
+          {#if aktif}
+            <div class="grid grid-cols-3 gap-2">
+              {@render tombolAksi('ulang', KECIL)}
+              {@render tombolAksi('lewati', KECIL)}
+              {@render tombolAksi('tahan', KECIL)}
+            </div>
+          {/if}
         </div>
       </section>
     </aside>
   </div>
 {/if}
-
-<dialog bind:this={dialogBantuan} class="modal max-w-sm" aria-labelledby="judul-bantuan">
-  <div class="modal-kepala">
-    <h2 id="judul-bantuan" class="text-base font-semibold">{t.bantuan}</h2>
-    <form method="dialog">
-      <button class="tombol tombol-hantu tombol-ikon" aria-label={t.tutup}>
-        <Ikon nama="tutup" />
-      </button>
-    </form>
-  </div>
-  <dl class="modal-isi grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3">
-    {#each Object.entries(PINTASAN) as [kunci, aksi] (kunci)}
-      <dt>
-        <kbd class="rounded-md border border-line-strong px-2 py-0.5 font-sans font-semibold">
-          {kunci.toUpperCase()}
-        </kbd>
-      </dt>
-      <dd>{t.aksi[aksi]}</dd>
-    {/each}
-    <dt>
-      <kbd class="rounded-md border border-line-strong px-2 py-0.5 font-sans font-semibold">?</kbd>
-    </dt>
-    <dd>{t.bantuan}</dd>
-  </dl>
-</dialog>

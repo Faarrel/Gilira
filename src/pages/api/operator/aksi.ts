@@ -8,10 +8,13 @@ import { teks } from '../../../lib/teks.ts';
 
 /** Runs one operator action and answers with the counter's fresh state. */
 export const POST: APIRoute = async ({ request, locals }) => {
-  const masukan = skemaAksi.safeParse(await request.json().catch(() => null));
+  const { id: penggunaId, instansiId, loketId } = locals.pengguna!;
+  if (!loketId) return json({ pesan: teks.operator.galat.loketTidakAda }, 403);
+  // The counter comes from the account, never from the request.
+  const body = await request.json().catch(() => null);
+  const masukan = skemaAksi.safeParse({ ...body, loketId });
   if (!masukan.success) return json({ pesan: teks.galat.masukan }, 400);
 
-  const { id: penggunaId, instansiId } = locals.pengguna!;
   try {
     const tiket = jalankanAksi(db, { instansiId, penggunaId }, masukan.data);
     // After the commit inside jalankanAksi, never before.

@@ -32,8 +32,8 @@ export function periksaSesi(db: Db, token: string, kini = new Date()) {
     repo.perpanjangSesi(db, hasil.sesi.id, diperpanjang);
   }
 
-  const { id, instansiId, nama, username, peran } = hasil.pengguna;
-  return { pengguna: { id, instansiId, nama, username, peran }, diperpanjang };
+  const { id, instansiId, nama, username, peran, loketId } = hasil.pengguna;
+  return { pengguna: { id, instansiId, nama, username, peran, loketId }, diperpanjang };
 }
 
 export const akhiriSesi = (db: Db, token: string) => repo.hapusSesi(db, hashToken(token));

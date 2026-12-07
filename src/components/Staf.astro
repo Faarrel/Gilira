@@ -20,16 +20,14 @@ const menu = (
   [
     ['/operator', teks.operator.judul, 'operator'],
     ['/admin', t.menu.layanan, 'layanan'],
-    ['/admin/pengguna', t.menu.pengguna, 'pengguna'],
-    ['/admin/monitor', t.menu.monitor, 'monitor'],
-    ['/admin/pengaturan', t.menu.pengaturan, 'pengaturan'],
+    ['/admin/users', t.menu.pengguna, 'pengguna'],
+    ['/admin/monitors', t.menu.monitor, 'monitor'],
+    ['/admin/settings', t.menu.pengaturan, 'pengaturan'],
     ['/admin/qr', t.menu.qr, 'qr'],
-    ['/admin/laporan', t.menu.laporan, 'laporan'],
+    ['/admin/reports', t.menu.laporan, 'laporan'],
     ['/admin/audit', t.menu.audit, 'audit'],
   ] as const satisfies readonly (readonly [string, string, NamaIkon])[]
-)
-  .filter(([akhir]) => peranUntuk(`/[instansi]${akhir}`)?.includes(pengguna.peran))
-  .map(([akhir, label, ikon]) => [`/${instansi.slug}${akhir}`, label, ikon] as const);
+).filter(([href]) => peranUntuk(href)?.includes(pengguna.peran));
 const kini = Astro.url.pathname.replace(/\/$/, '');
 ---
 
@@ -43,13 +41,9 @@ const kini = Astro.url.pathname.replace(/\/$/, '');
         href={menu[0]?.[0]}
         aria-label={instansi.nama}
         data-tip={instansi.nama}
-        class="mb-3 flex size-12 items-center justify-center overflow-hidden rounded-xl bg-white text-lg font-bold text-primary-700"
+        class="mb-3 flex size-12 items-center justify-center overflow-hidden rounded-xl bg-white"
       >
-        {instansi.logoUrl ? (
-          <img src={instansi.logoUrl} alt="" class="size-full object-contain p-1" />
-        ) : (
-          instansi.nama.slice(0, 1).toUpperCase()
-        )}
+        <img src="/logo/gilira.webp" alt="" class="size-full object-contain p-1" />
       </a>
       {menu.map(([href, label, ikon]) => (
         <a
@@ -63,7 +57,7 @@ const kini = Astro.url.pathname.replace(/\/$/, '');
         </a>
       ))}
       <div class="mt-auto">
-        <Keluar slug={instansi.slug} />
+        <Keluar />
       </div>
     </nav>
 

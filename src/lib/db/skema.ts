@@ -87,6 +87,8 @@ export const pengguna = sqliteTable(
     username: text('username').notNull(), // may hold an email
     hashPassword: text('hash_password').notNull(),
     peran: text('peran', { enum: PERAN }).notNull(),
+    // The one counter this account calls from; staff cannot switch counters themselves.
+    loketId: integer('loket_id').references((): AnySQLiteColumn => loket.id),
     aktif: bool('aktif').notNull().default(true),
     dihapusPada: dihapusPada(),
   },
@@ -115,7 +117,7 @@ export const layanan = sqliteTable(
     instansiId: instansiId(),
     nama: text('nama').notNull(),
     awalan: text('awalan').notNull(),
-    /** Public address of its registration page: /[instansi]/[slug]. */
+    /** Public address of its registration page: /[slug]. */
     slug: text('slug').notNull().default(''),
     kuotaHarian: integer('kuota_harian'),
     aktif: bool('aktif').notNull().default(true),

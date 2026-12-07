@@ -1,16 +1,16 @@
 ---
 import { renderSVG } from 'uqr';
-import Ikon from '../../../components/Ikon.astro';
-import Publik from '../../../components/Publik.astro';
-import { statusTiket } from '../../../lib/antrian/info.ts';
-import { idPengunjung } from '../../../lib/antrian/pengunjung.ts';
-import { tampilanTiket } from '../../../lib/antrian/tampilan.ts';
-import { db } from '../../../lib/db/app.ts';
-import { cariInstansi } from '../../../lib/db/repo.ts';
-import { alamatPublik } from '../../../lib/http.ts';
-import { teks } from '../../../lib/teks.ts';
+import Ikon from '../../components/Ikon.astro';
+import Publik from '../../components/Publik.astro';
+import { statusTiket } from '../../lib/antrian/info.ts';
+import { idPengunjung } from '../../lib/antrian/pengunjung.ts';
+import { tampilanTiket } from '../../lib/antrian/tampilan.ts';
+import { db } from '../../lib/db/app.ts';
+import { instansiUtama } from '../../lib/db/repo.ts';
+import { alamatPublik } from '../../lib/http.ts';
+import { teks } from '../../lib/teks.ts';
 
-const instansi = cariInstansi(db, Astro.params.instansi!);
+const instansi = instansiUtama(db);
 const status = instansi && statusTiket(db, Astro.params.kode!, idPengunjung(Astro.cookies));
 if (!instansi || !status || status.instansi !== instansi.slug) {
   return new Response('404', { status: 404 });
@@ -22,9 +22,7 @@ const t = teks.tiket;
 // Kiosk: printable ticket with a QR to this page, then back to the start after 15 s.
 const kiosk = Astro.url.searchParams.get('kiosk') === '1';
 const kertas = Astro.url.searchParams.get('kertas') === '58' ? '58' : '80';
-const qr = kiosk
-  ? renderSVG(`${alamatPublik(Astro.url)}/${instansi.slug}/tiket/${status.kode}`)
-  : '';
+const qr = kiosk ? renderSVG(`${alamatPublik(Astro.url)}/ticket/${status.kode}`) : '';
 const diambil = new Intl.DateTimeFormat('id-ID', {
   timeZone: instansi.zonaWaktu,
   dateStyle: 'medium',
@@ -95,7 +93,7 @@ const diambil = new Intl.DateTimeFormat('id-ID', {
       <div
         id="kiosk"
         class="space-y-4"
-        data-beranda={`/${instansi.slug}/${status.layananSlug}?kiosk=1&kertas=${kertas}`}
+        data-beranda={`/${status.layananSlug}?kiosk=1&kertas=${kertas}`}
         data-teks={t.kembali}
       >
         <div class="grid grid-cols-2 gap-4">
@@ -104,7 +102,7 @@ const diambil = new Intl.DateTimeFormat('id-ID', {
             {t.cetak}
           </button>
           <a
-            href={`/${instansi.slug}/${status.layananSlug}?kiosk=1&kertas=${kertas}`}
+            href={`/${status.layananSlug}?kiosk=1&kertas=${kertas}`}
             class="tombol tombol-sekunder tombol-besar"
           >
             {t.selesai}
@@ -159,9 +157,9 @@ const diambil = new Intl.DateTimeFormat('id-ID', {
 </Publik>
 
 <script>
-  import type { StatusTiketPublik } from '../../../lib/antrian/info.ts';
-  import { tampilanTiket } from '../../../lib/antrian/tampilan.ts';
-  import { sambungAliran } from '../../../lib/sse-klien.ts';
+  import type { StatusTiketPublik } from '../../lib/antrian/info.ts';
+  import { tampilanTiket } from '../../lib/antrian/tampilan.ts';
+  import { sambungAliran } from '../../lib/sse-klien.ts';
 
   const akar = document.querySelector<HTMLElement>('#tiket')!;
   const el = (id: string) => document.getElementById(id)!;

@@ -1,5 +1,6 @@
 ---
-// Visitor pages (design.md §7.3): no sidebar, one column, header with logo and name.
+// Visitor pages (design.md §7.3): no sidebar, one column, header with the Gilira logo and the
+// instansi name. The instansi's own logo is for the monitor only.
 import type { Instansi } from '../lib/db/skema.ts';
 import Dasar from './Dasar.astro';
 
@@ -14,16 +15,7 @@ const { judul, instansi, kiosk = false } = Astro.props;
 <Dasar judul={judul} kiosk={kiosk}>
   <header class="border-b border-line bg-surface print:hidden">
     <div class="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
-      {instansi.logoUrl ? (
-        <img src={instansi.logoUrl} alt="" class="size-10 rounded-lg object-contain" />
-      ) : (
-        <span
-          aria-hidden="true"
-          class="flex size-10 items-center justify-center rounded-lg bg-primary-600 text-lg font-bold text-on-primary"
-        >
-          {instansi.nama.slice(0, 1).toUpperCase()}
-        </span>
-      )}
+      <img src="/logo/gilira.webp" alt="Gilira" class="size-10 object-contain" />
       <p class="text-base font-semibold">{instansi.nama}</p>
     </div>
   </header>

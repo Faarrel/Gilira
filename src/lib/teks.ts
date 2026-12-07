@@ -102,7 +102,6 @@ export const teks = {
   },
   operator: {
     judul: 'Halaman operator',
-    pilihLoket: 'Pilih loket tempat Anda bertugas hari ini.',
     salam: {
       pagi: 'Selamat pagi',
       siang: 'Selamat siang',
@@ -133,14 +132,15 @@ export const teks = {
     sebelumnya: 'Halaman sebelumnya',
     berikutnyaHalaman: 'Halaman berikutnya',
     selesaikanDulu: 'Selesaikan, lewati, atau tahan tiket aktif dulu.',
-    petunjukKosong: 'Tekan "Panggil berikutnya" atau tombol N.',
+    jumlahMenunggu: (n: number) => (n ? `${n} orang menunggu` : 'Belum ada yang menunggu.'),
     dipanggil: 'Dipanggil',
-    tidakAdaLoket: 'Belum ada loket aktif. Minta admin menambahkannya.',
-    gantiLoket: 'Ganti loket',
+    tanpaLoket:
+      'Akun Anda belum terhubung ke loket aktif. Minta admin memilih loket Anda di menu Pengguna.',
     tiketAktif: 'Tiket aktif',
     kosong: 'Belum ada tiket yang dipanggil.',
     dipanggilKali: (n: number) => `Dipanggil ${n} kali`,
-    lama: 'Lama',
+    lamaPanggil: 'Sejak dipanggil',
+    lamaLayanan: 'Lama dilayani',
     prioritas: 'Prioritas',
     batasUlang: 'Sudah dipanggil berulang kali. Pertimbangkan "Lewati".',
     aksi: {
@@ -156,8 +156,6 @@ export const teks = {
     ditahan: 'Ditahan',
     dilewati: 'Dilewati hari ini',
     tidakAda: 'Tidak ada.',
-    bantuan: 'Pintasan keyboard',
-    tutup: 'Tutup',
     gagal: 'Gagal terhubung ke server. Mencoba lagi…',
     galat: {
       loketTidakAda: 'Loket tidak ditemukan atau nonaktif.',
@@ -251,6 +249,9 @@ export const teks = {
       bantuPeran:
         'Operator memanggil antrian di loket. Supervisor juga memanggil dan melihat laporan. Admin hanya mengatur sistem, tidak memanggil antrian.',
       namaPeran: { admin: 'Admin', supervisor: 'Supervisor', operator: 'Operator' },
+      loket: 'Loket',
+      tanpaLoket: 'Tidak ada',
+      bantuLoket: 'Akun ini hanya bisa memanggil antrian dari loket ini.',
       password: 'Password baru',
       bantuPassword: 'Minimal 8 karakter.',
       reset: 'Ganti password',
@@ -277,15 +278,16 @@ export const teks = {
     pengaturan: {
       judul: 'Pengaturan instansi',
       identitas: 'Identitas',
-      logo: 'Logo',
+      logo: 'Logo di monitor',
       pilihLogo: 'Pilih gambar',
       gantiLogo: 'Ganti gambar',
       hapusLogo: 'Hapus logo',
-      bantuLogo: 'PNG, JPG, atau WebP, maksimal 2 MB. Otomatis diperkecil dan diubah ke WebP.',
+      bantuLogo:
+        'Tampil di layar monitor. Halaman lain memakai logo Gilira. PNG, JPG, atau WebP, maksimal 2 MB; otomatis diperkecil dan diubah ke WebP.',
       logoBesar: 'Ukuran gambar maksimal 2 MB.',
       logoBukanWebp: 'Berkas logo tidak valid.',
       logoGagal: 'Gambar tidak bisa diproses. Coba gambar lain atau browser lain.',
-      konfirmasiHapusLogo: 'Hapus logo? Inisial nama instansi akan dipakai sebagai gantinya.',
+      konfirmasiHapusLogo: 'Hapus logo? Monitor akan memakai inisial nama instansi.',
       kolomHari: 'Hari',
       zona: 'Zona waktu',
       jam: 'Jam operasional',

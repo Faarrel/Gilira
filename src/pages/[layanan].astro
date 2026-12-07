@@ -1,17 +1,17 @@
 ---
-// Registration for one layanan, at /[instansi]/[layanan slug]: this page takes numbers for
+// Registration for one layanan, at /[layanan slug]: this page takes numbers for
 // this layanan only. Visitors arrive from its QR code or link; there is no list of layanan.
-import Ikon from '../../components/Ikon.astro';
-import Publik from '../../components/Publik.astro';
-import { sedangBuka } from '../../lib/antrian/ambil.ts';
-import { formatEstimasi } from '../../lib/antrian/format.ts';
-import { infoLayanan } from '../../lib/antrian/info.ts';
-import { idPengunjung } from '../../lib/antrian/pengunjung.ts';
-import { db } from '../../lib/db/app.ts';
-import { cariInstansi, cariLayananSlug } from '../../lib/db/repo.ts';
-import { teks } from '../../lib/teks.ts';
+import Ikon from '../components/Ikon.astro';
+import Publik from '../components/Publik.astro';
+import { sedangBuka } from '../lib/antrian/ambil.ts';
+import { formatEstimasi } from '../lib/antrian/format.ts';
+import { infoLayanan } from '../lib/antrian/info.ts';
+import { idPengunjung } from '../lib/antrian/pengunjung.ts';
+import { db } from '../lib/db/app.ts';
+import { instansiUtama, cariLayananSlug } from '../lib/db/repo.ts';
+import { teks } from '../lib/teks.ts';
 
-const instansi = cariInstansi(db, Astro.params.instansi!);
+const instansi = instansiUtama(db);
 if (!instansi) return new Response('404', { status: 404 });
 const t = teks.daftar;
 const dicari = cariLayananSlug(db, instansi.id, Astro.params.layanan!);
@@ -85,7 +85,7 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
             {t.sudahPunya(l.tiketSaya.kodeTampil)}
           </p>
           <a
-            href={`/${instansi.slug}/tiket/${l.tiketSaya.kode}${akhiranKiosk}`}
+            href={`/ticket/${l.tiketSaya.kode}${akhiranKiosk}`}
             class="tombol tombol-utama tombol-besar w-full"
           >
             {t.lihatTiket}
@@ -151,7 +151,7 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
 </Publik>
 
 <script>
-  import { pantauPendaftaran } from '../../lib/pantau-pendaftaran.ts';
+  import { pantauPendaftaran } from '../lib/pantau-pendaftaran.ts';
 
   pantauPendaftaran(document.getElementById('halaman'));
 

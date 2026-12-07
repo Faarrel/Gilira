@@ -36,8 +36,12 @@ import {
 
 // --- instansi, pengguna, sesi, audit
 
-export const daftarInstansi = (q: Kueri) =>
-  q.select({ slug: instansi.slug, nama: instansi.nama }).from(instansi).orderBy(instansi.id).all();
+/**
+ * The instansi the public and staff pages serve. URLs carry no instansi slug (one per
+ * installation); the schema stays multi-instansi.
+ * shortcut: always the first instansi; resolve by host name when one install serves several.
+ */
+export const instansiUtama = (q: Kueri) => q.select().from(instansi).orderBy(instansi.id).get();
 
 export const cariInstansi = (q: Kueri, slug: string) =>
   q.select().from(instansi).where(eq(instansi.slug, slug)).get();
@@ -482,6 +486,7 @@ export const semuaPengguna = (q: Kueri, instansiId: number) =>
       nama: pengguna.nama,
       username: pengguna.username,
       peran: pengguna.peran,
+      loketId: pengguna.loketId,
       aktif: pengguna.aktif,
     })
     .from(pengguna)

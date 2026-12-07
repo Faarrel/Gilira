@@ -1,28 +1,22 @@
 ---
-import Dasar from '../components/Dasar.astro';
+// No list of layanan: visitors open a layanan's own page from its QR code or link.
+import Ikon from '../components/Ikon.astro';
+import Publik from '../components/Publik.astro';
 import { db } from '../lib/db/app.ts';
-import { daftarInstansi } from '../lib/db/repo.ts';
+import { instansiUtama } from '../lib/db/repo.ts';
 import { teks } from '../lib/teks.ts';
 
-const semua = daftarInstansi(db);
-if (semua.length === 1) return Astro.redirect(`/${semua[0]!.slug}/`);
+const instansi = instansiUtama(db);
+if (!instansi) return new Response('404', { status: 404 });
+const t = teks.daftar;
 ---
 
-<Dasar judul="Gilira">
-  <h1 class="mb-6 text-2xl font-bold">Gilira</h1>
-  {semua.length === 0 ? (
-    <p>{teks.beranda.kosong}</p>
-  ) : (
-    <nav aria-label={teks.beranda.pilih}>
-      <ul class="space-y-2">
-        {semua.map((i) => (
-          <li>
-            <a class="flex min-h-11 items-center underline" href={`/${i.slug}/`}>
-              {i.nama}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )}
-</Dasar>
+<Publik judul={instansi.nama} instansi={instansi}>
+  <section class="kartu flex flex-col items-center gap-3 p-8 text-center">
+    <span class="flex size-14 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+      <Ikon nama="qr" class="size-7" />
+    </span>
+    <h1 class="text-xl font-semibold">{t.pindaiJudul}</h1>
+    <p class="text-ink-muted">{t.pindai}</p>
+  </section>
+</Publik>

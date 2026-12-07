@@ -166,7 +166,7 @@ describe('GET /api/stream', () => {
   it('menolak tiket asing, operator tanpa sesi, dan jenis yang tidak dikenal', () => {
     expect(buka('jenis=daftar&instansi=tidakada').respons.status).toBe(404);
     expect(buka('jenis=tiket&kode=tidakada').respons.status).toBe(404);
-    expect(buka('jenis=operator&loket=1').respons.status).toBe(401);
+    expect(buka('jenis=operator').respons.status).toBe(401);
     const admin = repo.tambahPengguna(db, {
       instansiId: 1,
       nama: 'Adm',
@@ -174,7 +174,38 @@ describe('GET /api/stream', () => {
       hashPassword: 'x',
       peran: 'admin',
     });
-    expect(buka('jenis=operator&loket=1', buatSesi(db, admin.id).token).respons.status).toBe(403);
+    expect(buka('jenis=operator', buatSesi(db, admin.id).token).respons.status).toBe(403);
     expect(buka('jenis=apa').respons.status).toBe(400);
+  });
+});
+
+describe('operator terikat satu loket', () => {
+  it('memakai loket akun, bukan loket dari permintaan, dan menutup aliran saat loket diganti', async () => {
+    const sesi = buatSesi(db, penggunaId).token;
+    repo.ubahPengguna(db, 1, penggunaId, { loketId: null });
+    expect(buka('jenis=operator', sesi).respons.status).toBe(404); // no counter yet
+
+    repo.ubahPengguna(db, 1, penggunaId, { loketId: 1 });
+    const a = buka('jenis=operator&loket=2', sesi);
+    expect(await a.berikut()).toMatchObject({ event: 'snapshot', data: { loket: { id: 1 } } });
+
+    // The action API ignores a counter in the body as well.
+    const { POST } = await import('../src/pages/api/operator/aksi.ts');
+    const pengguna = { id: penggunaId, instansiId: 1, loketId: 1 };
+    const aksi = (body: object, p: object = pengguna) =>
+      POST({
+        request: new Request('http://localhost/', { method: 'POST', body: JSON.stringify(body) }),
+        locals: { pengguna: p },
+      } as unknown as APIContext) as Promise<Response>;
+    const r = await aksi({ aksi: 'berikutnya', loketId: 2 });
+    expect((await r.json()).data.loket.id).toBe(1);
+    expect((await aksi({ aksi: 'berikutnya' }, { ...pengguna, loketId: null })).status).toBe(403);
+
+    repo.ubahPengguna(db, 1, penggunaId, { loketId: 2 });
+    kabarkan(1, 'pengaturan.diubah', {});
+    // The stream may still carry the action's own event before it notices the new counter.
+    let pesan = await a.berikut();
+    while (pesan) pesan = await a.berikut();
+    expect(pesan).toBeNull();
   });
 });

@@ -9,7 +9,7 @@ const halamanBaru = async (browser: Browser) => (await browser.newContext()).new
 
 async function masuk(halaman: Page, tujuan: string, username: string) {
   await halaman.goto(tujuan);
-  await expect(halaman).toHaveURL(/\/contoh\/masuk$/);
+  await expect(halaman).toHaveURL(/\/login$/);
   await halaman.getByLabel('Username atau email').fill(username);
   await halaman.getByLabel('Password').fill(E2E.password);
   await halaman.getByRole('button', { name: 'Masuk' }).click();
@@ -18,20 +18,17 @@ async function masuk(halaman: Page, tujuan: string, username: string) {
 test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', async ({ browser }) => {
   // Visitor takes a number.
   const pengunjung = await halamanBaru(browser);
-  await pengunjung.goto('/');
-  await expect(pengunjung).toHaveURL(/\/contoh\/$/);
-  // Each layanan has its own short address (from its QR); the old numeric one leads there.
-  await pengunjung.goto('/contoh/layanan/1');
-  await expect(pengunjung).toHaveURL(/\/contoh\/pendaftaran$/);
+  // Each layanan has its own short address, straight under the root (from its QR).
+  await pengunjung.goto('/pendaftaran');
   await expect(pengunjung.getByRole('heading', { name: 'Pendaftaran' })).toBeVisible();
   await pengunjung.getByRole('button', { name: 'Ambil nomor antrian' }).click();
-  await expect(pengunjung).toHaveURL(/\/contoh\/tiket\/[a-z2-9]{10}$/);
+  await expect(pengunjung).toHaveURL(/\/ticket\/[a-z2-9]{10}$/);
   await expect(pengunjung.getByText('A001', { exact: true })).toBeVisible();
   await expect(pengunjung.locator('#status')).toHaveText('Menunggu');
 
   // TV monitor, unlocked with its start button.
   const monitor = await halamanBaru(browser);
-  await monitor.goto(`/contoh/monitor/${E2E.tokenMonitor}`);
+  await monitor.goto(`/monitor/${E2E.tokenMonitor}`);
   await monitor.getByRole('button', { name: 'Mulai' }).click();
   await expect(monitor.locator('#kode')).toHaveText('–');
   // One card per counter, idle for now.
@@ -48,13 +45,14 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
 
   // Counter staff log in and land on the operator page; admins cannot call tickets.
   const operator = await halamanBaru(browser);
-  await masuk(operator, '/contoh/operator', E2E.operator);
-  await expect(operator).toHaveURL(/\/contoh\/operator$/);
-  await operator.getByRole('button', { name: 'Loket 1' }).click();
+  await masuk(operator, '/operator', E2E.operator);
+  await expect(operator).toHaveURL(/\/operator$/);
+  // The account's own counter, no choice to make.
+  await expect(operator.getByRole('heading', { name: 'Loket 1' })).toBeVisible();
   await expect(operator.getByRole('heading', { name: 'Antrian menunggu (1)' })).toBeVisible();
 
   // Call: the monitor and the visitor's ticket update without a reload.
-  await operator.keyboard.press('n');
+  await operator.getByRole('button', { name: 'Panggil berikutnya' }).click();
   await expect(monitor.locator('#kode')).toHaveText('A001', REALTIME);
   await expect(monitor.locator('#loket')).toHaveText('Loket 1', REALTIME);
   await expect(monitor.locator('#daftar-loket li').first()).toContainText('A001', REALTIME);
@@ -73,18 +71,18 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
 
   // Admin settings reach the open TV without a reload or restart.
   const admin = await halamanBaru(browser);
-  await masuk(admin, '/contoh/admin', E2E.username);
-  await expect(admin).toHaveURL(/\/contoh\/admin$/);
-  await admin.goto('/contoh/operator');
-  await expect(admin).toHaveURL(/\/contoh\/admin$/); // sent back to their own area
+  await masuk(admin, '/admin', E2E.username);
+  await expect(admin).toHaveURL(/\/admin$/);
+  await admin.goto('/operator');
+  await expect(admin).toHaveURL(/\/admin$/); // sent back to their own area
 
-  await admin.goto('/contoh/admin/monitor');
+  await admin.goto('/admin/monitors');
   await admin.getByLabel('Teks berjalan').fill('Pengumuman dari admin');
   await admin.getByRole('button', { name: 'Simpan' }).click();
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
   await expect(monitor.locator('#berjalan')).toHaveText('Pengumuman dari admin', REALTIME);
 
-  await admin.goto('/contoh/admin/pengaturan');
+  await admin.goto('/admin/settings');
   await admin.getByLabel('Nama', { exact: true }).fill('Klinik E2E');
   await admin.getByRole('button', { name: 'Simpan' }).click();
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
@@ -93,9 +91,9 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
 
   // Manual close stops new numbers at once, whatever the opening hours say, and an open
   // registration page follows by itself.
-  await pengunjung.goto('/contoh/pendaftaran');
+  await pengunjung.goto('/pendaftaran');
   await expect(pengunjung.getByRole('button', { name: 'Ambil nomor antrian' })).toBeVisible();
-  await admin.goto('/contoh/admin');
+  await admin.goto('/admin');
   await admin.getByLabel('Tutup sekarang').check();
   await admin.getByRole('button', { name: 'Simpan' }).first().click();
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');

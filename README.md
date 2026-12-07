@@ -32,7 +32,7 @@ npm run buat-admin -- --instansi contoh --username admin --nama "Admin Contoh"
 npm run dev
 ```
 
-Buka http://localhost:4321. Skrip `db:seed` mencetak alamat monitor contoh. Login staf ada di http://localhost:4321/contoh/masuk.
+Buka http://localhost:4321. Skrip `db:seed` mencetak alamat monitor contoh. Login staf ada di http://localhost:4321/login.
 
 ## Pemasangan di server Linux (systemd)
 
@@ -140,29 +140,29 @@ Contoh compose memakai port `127.0.0.1:4321`, jadi hanya bisa dibuka lewat rever
 
 ## Setelah terpasang
 
-1. Masuk di `https://<domain>/<slug>/masuk` dengan akun admin.
+1. Masuk di `https://<domain>/login` dengan akun admin.
 2. **Layanan & loket**: tambah layanan (awalan 1–2 huruf, misalnya A), tambah loket, lalu centang layanan yang dilayani tiap loket.
-3. **Pengguna**: buat akun operator untuk petugas loket, dan supervisor untuk yang hanya perlu melihat laporan.
-4. **Pengaturan**: nama, logo (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional.
+3. **Pengguna**: buat akun operator untuk petugas loket dan pilih loketnya. Satu akun hanya memanggil dari satu loket; operator tidak bisa berganti loket sendiri. Supervisor bisa melihat laporan.
+4. **Pengaturan**: nama, logo untuk monitor (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional. Halaman lain selalu memakai logo Gilira.
 5. **Monitor**: buat token untuk tiap TV. Buka alamatnya di browser TV, lalu tekan **Mulai** sekali untuk mengaktifkan suara dan layar penuh. Kalau token bocor, cabut lalu buat yang baru.
 6. **Alamat & QR**: semua alamat ada di sini. Cetak QR tiap layanan lalu tempel di lokasinya. Pengunjung tidak punya halaman daftar semua layanan: mereka masuk lewat QR atau alamat layanan.
 
 ### Daftar alamat
 
-| Alamat                    | Untuk                                                         |
-| ------------------------- | ------------------------------------------------------------- |
-| `/<slug>/<layanan>`       | Ambil nomor untuk satu layanan, misalnya `/klinik-sehat/bpjs` |
-| `/<slug>/tiket/<kode>`    | Status tiket pengunjung (dibuka otomatis setelah ambil nomor) |
-| `/<slug>/monitor/<token>` | Layar TV. Token rahasia, dibuat di menu Perangkat monitor     |
-| `/<slug>/masuk`           | Login petugas                                                 |
-| `/<slug>/operator`        | Halaman panggil untuk operator                                |
-| `/<slug>/admin`           | Halaman admin                                                 |
+| Alamat             | Untuk                                                         |
+| ------------------ | ------------------------------------------------------------- |
+| `/<layanan>`       | Ambil nomor untuk satu layanan, misalnya `/bpjs`              |
+| `/ticket/<kode>`   | Status tiket pengunjung (dibuka otomatis setelah ambil nomor) |
+| `/monitor/<token>` | Layar TV. Token rahasia, dibuat di menu Perangkat monitor     |
+| `/login`           | Login petugas                                                 |
+| `/operator`        | Halaman panggil untuk operator                                |
+| `/admin`           | Halaman admin                                                 |
 
 Alamat layanan (`bpjs`) dibuat dari nama layanan dan bisa diubah di Layanan & loket. Mengganti nama layanan tidak mengubah alamatnya, jadi QR yang sudah dicetak tetap berlaku. 7. **Suara**: klip di `public/audio/id/` masih placeholder senyap. Rekam suara asli dengan panduan di [public/audio/id/README.md](public/audio/id/README.md). Selama klip asli belum ada, monitor memakai suara bahasa Indonesia bawaan browser, kalau tersedia.
 
 ### Kiosk layar sentuh
 
-Satu kiosk melayani satu layanan. Buka `https://<domain>/<slug>/<layanan>?kiosk=1` di layar sentuh. Untuk printer thermal 58 mm, pakai `?kiosk=1&kertas=58`. Masukkan IP kiosk ke `IP_KIOSK` agar tidak terkena batas pengambilan nomor. Agar tiket langsung tercetak tanpa dialog, jalankan Chrome atau Chromium dalam mode kiosk dengan printer thermal sebagai printer bawaan:
+Satu kiosk melayani satu layanan. Buka `https://<domain>/<layanan>?kiosk=1` di layar sentuh. Untuk printer thermal 58 mm, pakai `?kiosk=1&kertas=58`. Masukkan IP kiosk ke `IP_KIOSK` agar tidak terkena batas pengambilan nomor. Agar tiket langsung tercetak tanpa dialog, jalankan Chrome atau Chromium dalam mode kiosk dengan printer thermal sebagai printer bawaan:
 
 ```sh
 chromium --kiosk --kiosk-printing "https://antrian.contoh.id/klinik-sehat/bpjs?kiosk=1&kertas=80"

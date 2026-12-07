@@ -1,16 +1,11 @@
 ---
 import { teks } from '../lib/teks.ts';
 import Ikon from './Ikon.astro';
-
-interface Props {
-  slug: string;
-}
 ---
 
 <button
   id="keluar"
   type="button"
-  data-slug={Astro.props.slug}
   aria-label={teks.keluar}
   data-tip={teks.keluar}
   class="flex size-12 items-center justify-center rounded-lg text-white/85 hover:bg-primary-600 hover:text-white"
@@ -22,6 +17,6 @@ interface Props {
   const tombol = document.querySelector<HTMLButtonElement>('#keluar')!;
   tombol.addEventListener('click', async () => {
     await fetch('/api/auth/keluar', { method: 'POST' });
-    location.assign(`/${tombol.dataset.slug}/masuk`);
+    location.assign('/login');
   });
 </script>

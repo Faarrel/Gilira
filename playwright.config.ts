@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: {
     // Production build against a fresh database.
     command: 'npm run build && node e2e/siapkan.ts && node dist/server/entry.mjs',
-    url: `${url}/contoh/masuk`,
+    url: `${url}/login`,
     env: { PORT: String(E2E.port), DATABASE_PATH: './data/e2e.db' },
     reuseExistingServer: false,
     timeout: 180_000,

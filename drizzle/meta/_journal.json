@@ -43,6 +43,13 @@
       "when": 1796663460939,
       "tag": "0005_alamat-layanan",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796664565261,
+      "tag": "0006_operator-loket",
+      "breakpoints": true
     }
   ]
 }

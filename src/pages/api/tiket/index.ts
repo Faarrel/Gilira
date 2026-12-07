@@ -53,10 +53,10 @@ export const POST: APIRoute = async (context) => {
       idPengunjung: kiosk ? idPengunjungBaru() : pastikanPengunjung(context.cookies),
     });
     kabarkan(instansi.id, 'tiket.dibuat', { tiketId: tiket.id, layananId: tiket.layananId });
-    return json({ kode: tiket.kodePublik, url: `/${slug}/tiket/${tiket.kodePublik}` }, 201);
+    return json({ kode: tiket.kodePublik, url: `/ticket/${tiket.kodePublik}` }, 201);
   } catch (e) {
     if (!(e instanceof Ditolak)) throw e;
-    const url = e.kodeTiket && `/${slug}/tiket/${e.kodeTiket}`;
+    const url = e.kodeTiket && `/ticket/${e.kodeTiket}`;
     return json({ pesan: e.message, url }, e.status);
   }
 };

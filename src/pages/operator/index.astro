@@ -1,0 +1,20 @@
+---
+// Access is enforced in src/middleware.ts.
+import Operator from '../../components/Operator.svelte';
+import Staf from '../../components/Staf.astro';
+import { db } from '../../lib/db/app.ts';
+import { cariLoket, instansiUtama } from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
+
+const pengguna = Astro.locals.pengguna!;
+const instansi = instansiUtama(db)!;
+const loket = pengguna.loketId ? cariLoket(db, instansi.id, pengguna.loketId) : undefined;
+---
+
+<Staf judul={teks.operator.judul} instansi={instansi}>
+  <Operator
+    client:load
+    nama={pengguna.nama}
+    loket={loket?.aktif ? { id: loket.id, nama: loket.nama } : null}
+  />
+</Staf>

@@ -71,6 +71,7 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
     nama,
     username: skemaUsername,
     peran: z.enum(PERAN),
+    loketId: idBaru,
     password,
   }),
   z.object({
@@ -78,6 +79,7 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
     id,
     nama,
     peran: z.enum(PERAN),
+    loketId: idBaru,
     aktif: centang,
   }),
   z.object({ aksi: z.literal('pengguna.reset'), id, password }),
@@ -162,6 +164,9 @@ function loketMilik(q: Kueri, instansiId: number, ids: number[]) {
   return [...new Set(ids)];
 }
 
+const loketPengguna = (q: Kueri, instansiId: number, id?: number) =>
+  id ? loketMilik(q, instansiId, [id])[0]! : null;
+
 function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?: string) {
   const p = teks.admin.tersimpan;
   // Soft delete keeps tickets and reports intact; the row only leaves the lists.
@@ -229,6 +234,7 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
         nama: a.nama,
         username: a.username,
         peran: a.peran,
+        loketId: loketPengguna(q, instansiId, a.loketId),
         hashPassword: hash!,
       });
       return { pesan: p, id };
@@ -239,7 +245,12 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
         throw new Ditolak(t.diriSendiri);
       }
       const { id } = ada(
-        repo.ubahPengguna(q, instansiId, a.id, { nama: a.nama, peran: a.peran, aktif: a.aktif }),
+        repo.ubahPengguna(q, instansiId, a.id, {
+          nama: a.nama,
+          peran: a.peran,
+          loketId: loketPengguna(q, instansiId, a.loketId),
+          aktif: a.aktif,
+        }),
       );
       return { pesan: p, id };
     }

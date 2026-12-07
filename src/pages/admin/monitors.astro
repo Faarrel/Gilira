@@ -1,16 +1,16 @@
 ---
 import { renderSVG } from 'uqr';
-import Admin from '../../../components/Admin.astro';
-import Ikon from '../../../components/Ikon.astro';
-import Isian from '../../../components/Isian.astro';
-import Kartu from '../../../components/Kartu.astro';
-import ModalForm from '../../../components/ModalForm.astro';
-import { db } from '../../../lib/db/app.ts';
-import * as repo from '../../../lib/db/repo.ts';
-import { alamatPublik } from '../../../lib/http.ts';
-import { teks } from '../../../lib/teks.ts';
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import ModalForm from '../../components/ModalForm.astro';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { alamatPublik } from '../../lib/http.ts';
+import { teks } from '../../lib/teks.ts';
 
-const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const instansi = repo.instansiUtama(db)!;
 const t = teks.admin;
 const tm = t.monitor;
 const loket = repo.semuaLoket(db, instansi.id);
@@ -18,8 +18,7 @@ const perangkat = repo.semuaPerangkatMonitor(db, instansi.id);
 const aktif = perangkat.filter((p) => p.aktif);
 const dicabut = perangkat.filter((p) => !p.aktif);
 const atur = repo.cariPengaturanMonitor(db, instansi.id);
-const alamat = (token: string) =>
-  `${alamatPublik(Astro.url)}/${instansi.slug}/monitor/${encodeURIComponent(token)}`;
+const alamat = (token: string) => `${alamatPublik(Astro.url)}/monitor/${encodeURIComponent(token)}`;
 const namaLoket = (ids: number[]) =>
   ids.length
     ? loket

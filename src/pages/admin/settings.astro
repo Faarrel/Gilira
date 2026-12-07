@@ -1,13 +1,13 @@
 ---
-import Admin from '../../../components/Admin.astro';
-import Ikon from '../../../components/Ikon.astro';
-import Isian from '../../../components/Isian.astro';
-import Kartu from '../../../components/Kartu.astro';
-import { db } from '../../../lib/db/app.ts';
-import * as repo from '../../../lib/db/repo.ts';
-import { teks } from '../../../lib/teks.ts';
+import Admin from '../../components/Admin.astro';
+import Ikon from '../../components/Ikon.astro';
+import Isian from '../../components/Isian.astro';
+import Kartu from '../../components/Kartu.astro';
+import { db } from '../../lib/db/app.ts';
+import * as repo from '../../lib/db/repo.ts';
+import { teks } from '../../lib/teks.ts';
 
-const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const instansi = repo.instansiUtama(db)!;
 const t = teks.admin;
 const tp = t.pengaturan;
 const jam = repo.semuaJam(db, instansi.id);
