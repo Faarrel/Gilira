@@ -593,7 +593,7 @@ export function panggilanTerakhir(
   q: Kueri,
   instansiId: number,
   tanggal: string,
-  layananIds: number[] | null,
+  loketIds: number[],
   n: number,
 ) {
   const terbaru = q
@@ -604,7 +604,7 @@ export function panggilanTerakhir(
       and(
         eq(tiket.instansiId, instansiId),
         eq(tiket.tanggalAntrian, tanggal),
-        layananIds ? inArray(tiket.layananId, layananIds) : undefined,
+        inArray(panggilan.loketId, loketIds),
       ),
     )
     .groupBy(panggilan.tiketId)

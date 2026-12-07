@@ -210,7 +210,12 @@ export const perangkatMonitor = sqliteTable('perangkat_monitor', {
   layananDitampilkan: text('layanan_ditampilkan', { mode: 'json' })
     .$type<number[]>()
     .notNull()
-    .default([]), // empty = all layanan
+    .default([]), // unused since monitors pick lokets; kept to avoid a table rebuild
+  /** At most MAKS_LOKET_MONITOR; empty = the first active lokets. */
+  loketDitampilkan: text('loket_ditampilkan', { mode: 'json' })
+    .$type<number[]>()
+    .notNull()
+    .default([]),
   aktif: bool('aktif').notNull().default(true),
 });
 

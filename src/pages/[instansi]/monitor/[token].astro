@@ -57,12 +57,12 @@ const t = teks.monitor;
     </header>
 
     <div id="isi" class="grid min-h-0 grid-cols-1 data-media:grid-cols-[72fr_28fr]">
-      <section id="panggung" class="group flex min-h-0 flex-col gap-[2.5vh] px-[3vw] py-[3vh]">
+      <section id="panggung" class="flex min-h-0 flex-col gap-[2.5vh] px-[3vw] py-[3vh]">
         {/* The call being announced now, from any loket. */}
         <div
           id="utama"
           aria-live="assertive"
-          class="kartu relative flex min-h-0 flex-[3] flex-col group-data-[baris=2]:flex-[5] items-center justify-center text-center transition-colors"
+          class="kartu relative flex min-h-0 flex-[3] flex-col items-center justify-center text-center transition-colors"
         >
           <p class="text-[3vh] font-medium tracking-wide text-ink-muted uppercase">
             {t.sedangDipanggil}
@@ -70,11 +70,11 @@ const t = teks.monitor;
           <p
             id="kode"
             data-kode
-            class="text-[18vh] leading-none font-bold group-data-[baris=2]:text-[13vh] tracking-wide text-primary-700 tabular-nums"
+            class="text-[18vh] leading-none font-bold tracking-wide text-primary-700 tabular-nums"
           ></p>
           <p
             id="loket"
-            class="mt-[2vh] rounded-full bg-primary-600 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight group-data-[baris=2]:text-[4.5vh] font-semibold text-on-primary"
+            class="mt-[2vh] rounded-full bg-primary-600 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight font-semibold text-on-primary"
           ></p>
           <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
           <p
@@ -85,10 +85,7 @@ const t = teks.monitor;
         </div>
 
         {/* One card per loket: what each counter is handling right now. */}
-        <ul
-          id="daftar-loket"
-          class="grid min-h-0 flex-[2] auto-rows-fr gap-[2vh] group-data-[baris=2]:flex-[6]"
-        ></ul>
+        <ul id="daftar-loket" class="grid min-h-0 flex-[2] auto-rows-fr gap-[2vh]"></ul>
       </section>
 
       <aside
@@ -206,21 +203,17 @@ const t = teks.monitor;
     el('layanan').textContent = p?.layanan ?? '';
   }
 
-  // Colour per loket by its place on this monitor: distinct for up to 8 counters.
-  const warna = (i: number) => String(i % 8);
+  // Colour per loket by its place on this monitor.
+  const warna = (i: number) => String(i);
 
-  // Columns by number of counters, so cards stay wide enough to read from afar:
-  // up to 4 in one row, 5-6 as 3+3, 7-8 as 4+4, more as rows of 5.
-  const KOLOM = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5'];
+  // One row: a monitor shows at most 4 lokets (MAKS_LOKET_MONITOR).
+  const KOLOM = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'];
   function renderLoket() {
     const ul = el('daftar-loket');
     const daftar = keadaan.loket;
     const n = daftar.length;
-    const kolom = n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : 5;
     ul.classList.remove(...KOLOM);
-    ul.classList.add(KOLOM[kolom - 1]!);
-    // Two rows of cards take more height from the big card (sizes in the markup).
-    el('panggung').dataset.baris = String(Math.min(Math.ceil(n / kolom), 2));
+    ul.classList.add(KOLOM[Math.min(Math.max(n, 1), 4) - 1]!);
     ul.replaceChildren(
       ...daftar.map((k, i) => {
         const li = document.createElement('li');
@@ -233,9 +226,7 @@ const t = teks.monitor;
         nama.toggleAttribute('data-nama', true);
         nama.textContent = k.nama;
         const kode = document.createElement('p');
-        // Two rows of cards: smaller numbers so both rows fit.
-        kode.className =
-          'text-[8vh] leading-tight font-bold tabular-nums group-data-[baris=2]:text-[6vh]';
+        kode.className = 'text-[9vh] leading-tight font-bold tabular-nums';
         kode.toggleAttribute('data-kode', k.id === sorot);
         kode.textContent = k.tiket?.kodeTampil ?? '–';
         const info = document.createElement('p');

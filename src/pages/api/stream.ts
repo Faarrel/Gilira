@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
+import { sedangBuka } from '../../lib/antrian/ambil.ts';
 import { statusTiket } from '../../lib/antrian/info.ts';
 import { keadaanMonitor } from '../../lib/antrian/monitor.ts';
 import { dataOperator } from '../../lib/antrian/operator.ts';
@@ -17,6 +18,7 @@ const skema = z.discriminatedUnion('jenis', [
   z.object({ jenis: z.literal('monitor'), token: z.string().min(1).max(200) }),
   z.object({ jenis: z.literal('tiket'), kode: z.string().min(1).max(50) }),
   z.object({ jenis: z.literal('operator'), loket: z.coerce.number().int() }),
+  z.object({ jenis: z.literal('daftar'), instansi: z.string().min(1).max(100) }),
 ]);
 
 /**
@@ -43,6 +45,17 @@ export const GET: APIRoute = ({ url, request, cookies }) => {
     if (!awal) return json({ pesan: teks.ambil.tiketTidakAda }, 404);
     instansiId = cariInstansi(db, awal.instansi)!.id;
     lihat = () => statusTiket(db, m.kode, pengunjung);
+  } else if (m.jenis === 'daftar') {
+    const inst = cariInstansi(db, m.instansi);
+    if (!inst) return json({ pesan: teks.galat.masukan }, 404);
+    instansiId = inst.id;
+    // Registration pages reload when this flips (an admin opening or closing registration).
+    // shortcut: a scheduled opening/closing time shows on the next event of the instansi, not
+    // exactly on the minute; add a timer here if that matters.
+    lihat = () => {
+      const kini = cariInstansi(db, m.instansi);
+      return kini && { buka: sedangBuka(db, kini, new Date()) };
+    };
   } else {
     const token = cookies.get(COOKIE_SESI)?.value;
     const pengguna = token ? periksaSesi(db, token)?.pengguna : undefined;

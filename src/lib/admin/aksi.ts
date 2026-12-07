@@ -4,6 +4,7 @@ import { Ditolak } from '../antrian/galat.ts';
 import { hashPassword } from '../auth/password.ts';
 import { skemaUsername } from '../auth/validasi.ts';
 import type { Db, Kueri } from '../db/index.ts';
+import { MAKS_LOKET_MONITOR } from '../antrian/monitor.ts';
 import * as repo from '../db/repo.ts';
 import { MODE_PENDAFTARAN, PERAN } from '../db/skema.ts';
 import { teks } from '../teks.ts';
@@ -73,7 +74,12 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
     aktif: centang,
   }),
   z.object({ aksi: z.literal('pengguna.reset'), id, password }),
-  z.object({ aksi: z.literal('monitor.simpan'), id: idBaru, nama, layananIds: daftarId }),
+  z.object({
+    aksi: z.literal('monitor.simpan'),
+    id: idBaru,
+    nama,
+    loketIds: z.array(id).max(MAKS_LOKET_MONITOR, t.maksLoket).default([]),
+  }),
   z.object({ aksi: z.literal('monitor.cabut'), id }),
   z.object({ aksi: z.literal('layanan.hapus'), id }),
   z.object({ aksi: z.literal('loket.hapus'), id }),
@@ -158,6 +164,12 @@ function layananMilik(q: Kueri, instansiId: number, ids: number[]) {
   return [...new Set(ids)];
 }
 
+function loketMilik(q: Kueri, instansiId: number, ids: number[]) {
+  const milik = new Set(repo.semuaLoket(q, instansiId).map((k) => k.id));
+  if (!ids.every((i) => milik.has(i))) throw new Ditolak(t.tidakAda, 404);
+  return [...new Set(ids)];
+}
+
 function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?: string) {
   const p = teks.admin.tersimpan;
   // Soft delete keeps tickets and reports intact; the row only leaves the lists.
@@ -236,7 +248,7 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
       return { pesan: teks.admin.pengguna.direset, id };
     }
     case 'monitor.simpan': {
-      const data = { nama: a.nama, layananDitampilkan: layananMilik(q, instansiId, a.layananIds) };
+      const data = { nama: a.nama, loketDitampilkan: loketMilik(q, instansiId, a.loketIds) };
       const { id } = a.id
         ? ada(repo.ubahPerangkatMonitor(q, instansiId, a.id, data))
         : repo.tambahPerangkatMonitor(q, { ...data, instansiId, token: tokenMonitorBaru() });

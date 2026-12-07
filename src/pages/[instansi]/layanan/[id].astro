@@ -35,6 +35,8 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
     class="tombol tombol-hantu -ml-3 mb-3"
     id="beranda"
     data-kiosk={kiosk ? '' : undefined}
+    data-slug={instansi.slug}
+    data-buka={String(buka)}
   >
     <Ikon nama="kembali" />
     {t.semuaLayanan}
@@ -158,6 +160,10 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
 </Publik>
 
 <script>
+  import { pantauPendaftaran } from '../../../lib/pantau-pendaftaran.ts';
+
+  pantauPendaftaran(document.getElementById('beranda'));
+
   const form = document.querySelector<HTMLFormElement>('#ambil');
   if (form) {
     const pesan = form.querySelector<HTMLElement>('#pesan')!;

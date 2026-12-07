@@ -309,10 +309,10 @@ describe('pengguna', () => {
 
 describe('monitor', () => {
   it('membuat token acak 256 bit dan mencabutnya', async () => {
-    const { id } = await jalankan({ aksi: 'monitor.simpan', nama: 'TV 2', layananIds: ['2'] });
+    const { id } = await jalankan({ aksi: 'monitor.simpan', nama: 'TV 2', loketIds: ['2'] });
     const tv = repo.semuaPerangkatMonitor(db, 1).find((p) => p.id === id)!;
     expect(tv.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(tv.layananDitampilkan).toEqual([2]);
+    expect(tv.loketDitampilkan).toEqual([2]);
     expect(keadaanMonitor(db, tv.token)).not.toBeNull();
 
     await jalankan({ aksi: 'monitor.cabut', id });
@@ -335,21 +335,41 @@ describe('monitor', () => {
     });
   });
 
-  it('kartu loket: hanya loket aktif yang melayani layanan yang ditampilkan', async () => {
-    await jalankan({
+  it('kartu loket: loket pilihan yang aktif, paling banyak 4', async () => {
+    for (const n of [3, 4, 5]) {
+      await jalankan({
+        aksi: 'loket.simpan',
+        nama: `Loket ${n}`,
+        nomorTampil: String(n),
+        aktif: 'on',
+      });
+    }
+    const { id: nonaktif } = await jalankan({
       aksi: 'loket.simpan',
-      id: 1,
-      nama: 'Loket 1',
-      nomorTampil: '1',
-      aktif: 'on',
-      layananIds: ['1'],
+      nama: 'Loket 6',
+      nomorTampil: '6',
     });
-    await jalankan({ aksi: 'loket.simpan', nama: 'Loket 3', nomorTampil: '3', layananIds: ['2'] }); // inactive
-    const { id } = await jalankan({ aksi: 'monitor.simpan', nama: 'TV B', layananIds: ['2'] });
+    const { id } = await jalankan({
+      aksi: 'monitor.simpan',
+      nama: 'TV B',
+      loketIds: ['2', String(nonaktif)],
+    });
     const tv = repo.semuaPerangkatMonitor(db, 1).find((p) => p.id === id)!;
     expect(keadaanMonitor(db, tv.token)!.loket.map((k) => k.nama)).toEqual(['Loket 2']);
-    const semua = repo.semuaPerangkatMonitor(db, 1)[0]!.token; // shows every layanan
-    expect(keadaanMonitor(db, semua)!.loket.map((k) => k.nama)).toEqual(['Loket 1', 'Loket 2']);
+    // No choice: the first 4 active lokets.
+    const semua = repo.semuaPerangkatMonitor(db, 1)[0]!.token;
+    expect(keadaanMonitor(db, semua)!.loket.map((k) => k.nama)).toEqual([
+      'Loket 1',
+      'Loket 2',
+      'Loket 3',
+      'Loket 4',
+    ]);
+    const r = skemaAdmin.safeParse({
+      aksi: 'monitor.simpan',
+      nama: 'TV C',
+      loketIds: ['1', '2', '3', '4', '5'],
+    });
+    expect(pesanSalah(r.error!)).toBe('Satu monitor paling banyak menampilkan 4 loket.');
   });
 });
 

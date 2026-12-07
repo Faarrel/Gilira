@@ -23,7 +23,13 @@ const buka = sedangBuka(db, instansi, new Date());
 ---
 
 <Publik judul={instansi.nama} instansi={instansi} kiosk={kiosk}>
-  <h1 id="judul" class="mb-1 text-xl font-semibold" data-kiosk={kiosk ? '1' : undefined}>
+  <h1
+    id="judul"
+    class="mb-1 text-xl font-semibold"
+    data-kiosk={kiosk ? '1' : undefined}
+    data-slug={instansi.slug}
+    data-buka={String(buka)}
+  >
     {t.pilihLayanan}
   </h1>
   <p class="mb-5 text-ink-muted">{t.petunjuk}</p>
@@ -80,6 +86,10 @@ const buka = sedangBuka(db, instansi, new Date());
 </Publik>
 
 <script>
+  import { pantauPendaftaran } from '../../lib/pantau-pendaftaran.ts';
+
+  pantauPendaftaran(document.getElementById('judul'));
+
   // A kiosk stays on this page all day: reload after a minute without input so the
   // waiting counts and opening hours stay current.
   if (document.querySelector('#judul[data-kiosk]')) {

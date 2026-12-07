@@ -258,10 +258,11 @@ export const teks = {
     monitor: {
       judul: 'Perangkat monitor',
       baru: 'Tambah monitor',
-      tampilkan: 'Layanan yang ditampilkan',
-      bantuTampilkan: 'Biarkan semua kosong untuk menampilkan semua layanan.',
+      tampilkan: 'Loket yang ditampilkan (maks. 4)',
+      bantuTampilkan:
+        'Paling banyak 4 loket agar tulisan tetap besar. Kosongkan untuk menampilkan 4 loket aktif pertama.',
       menampilkan: 'Menampilkan',
-      semua: 'Semua layanan',
+      semua: '4 loket aktif pertama',
       alamat: 'Buka alamat ini di browser TV, atau pindai QR-nya.',
       cabut: 'Cabut token',
       konfirmasiCabut: 'Cabut token monitor ini? Layar yang memakainya akan berhenti.',
@@ -322,6 +323,7 @@ export const teks = {
     galat: {
       tidakAda: 'Data tidak ditemukan.',
       awalan: 'Awalan harus 1 atau 2 huruf.',
+      maksLoket: 'Satu monitor paling banyak menampilkan 4 loket.',
       awalanDipakai: 'Awalan itu sudah dipakai layanan lain.',
       usernameDipakai: 'Username itu sudah dipakai.',
       diriSendiri: 'Anda tidak bisa menonaktifkan akun sendiri atau melepas peran admin Anda.',

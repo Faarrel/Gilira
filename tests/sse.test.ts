@@ -153,7 +153,18 @@ describe('GET /api/stream', () => {
     expect(buka(`jenis=monitor&token=${token}`).respons.status).toBe(404);
   });
 
+  it('daftar: mengabarkan saat pendaftaran dibuka atau ditutup', async () => {
+    repo.ubahInstansi(db, 1, { modePendaftaran: 'buka' });
+    const a = buka('jenis=daftar&instansi=contoh');
+    expect(await a.berikut()).toMatchObject({ event: 'snapshot', data: { buka: true } });
+    repo.ubahInstansi(db, 1, { modePendaftaran: 'tutup' });
+    kabarkan(1, 'pengaturan.diubah', {});
+    expect(await a.berikut()).toMatchObject({ event: 'pengaturan.diubah', data: { buka: false } });
+    a.putus();
+  });
+
   it('menolak tiket asing, operator tanpa sesi, dan jenis yang tidak dikenal', () => {
+    expect(buka('jenis=daftar&instansi=tidakada').respons.status).toBe(404);
     expect(buka('jenis=tiket&kode=tidakada').respons.status).toBe(404);
     expect(buka('jenis=operator&loket=1').respons.status).toBe(401);
     const admin = repo.tambahPengguna(db, {

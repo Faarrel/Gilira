@@ -13,18 +13,18 @@ import { teks } from '../../../lib/teks.ts';
 const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
 const t = teks.admin;
 const tm = t.monitor;
-const layanan = repo.semuaLayanan(db, instansi.id);
+const loket = repo.semuaLoket(db, instansi.id);
 const perangkat = repo.semuaPerangkatMonitor(db, instansi.id);
 const aktif = perangkat.filter((p) => p.aktif);
 const dicabut = perangkat.filter((p) => !p.aktif);
 const atur = repo.cariPengaturanMonitor(db, instansi.id);
 const alamat = (token: string) =>
   `${alamatPublik(Astro.url)}/${instansi.slug}/monitor/${encodeURIComponent(token)}`;
-const namaLayanan = (ids: number[]) =>
+const namaLoket = (ids: number[]) =>
   ids.length
-    ? layanan
-        .filter((l) => ids.includes(l.id))
-        .map((l) => l.nama)
+    ? loket
+        .filter((k) => ids.includes(k.id))
+        .map((k) => k.nama)
         .join(', ')
     : tm.semua;
 ---
@@ -47,7 +47,7 @@ const namaLayanan = (ids: number[]) =>
               </span>
             </div>
             <p class="text-ink-muted">
-              {tm.menampilkan}: {namaLayanan(p.layananDitampilkan)}
+              {tm.menampilkan}: {namaLoket(p.loketDitampilkan)}
             </p>
             <p class="bantu">{tm.alamat}</p>
             <a href={alamat(p.token)} class="block text-xs break-all text-primary-700 underline">
@@ -113,16 +113,16 @@ const namaLayanan = (ids: number[]) =>
       <fieldset class="sm:col-span-2">
         <legend class="label">{tm.tampilkan}</legend>
         <div class="flex flex-wrap gap-x-6">
-          {layanan.map((l) => (
+          {loket.map((k) => (
             <label class="centang">
               <input
-                name="layananIds[]"
+                name="loketIds[]"
                 type="checkbox"
-                value={l.id}
-                checked={p?.layananDitampilkan.includes(l.id)}
+                value={k.id}
+                checked={p?.loketDitampilkan.includes(k.id)}
                 class="kotak"
               />
-              {l.nama}
+              {k.nama}
             </label>
           ))}
         </div>

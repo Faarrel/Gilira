@@ -29,6 +29,13 @@
       "when": 1796650225519,
       "tag": "0003_hapus-lunak",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796661938002,
+      "tag": "0004_monitor-loket",
+      "breakpoints": true
     }
   ]
 }

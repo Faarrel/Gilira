@@ -200,15 +200,19 @@
 - Fitur transfer dihapus atas permintaan pengguna: aksi, tombol operator, dan tautan di halaman tiket.
   - Kolom `transfer_ke_id` tetap ada untuk data lama. Laporan hanya menampilkan jumlah tiket yang dipindah bila ada.
 - Monitor diganti: satu kartu besar untuk panggilan yang sedang diumumkan, ditambah satu kartu per loket. Riwayat panggilan, jumlah menunggu, dan pengaturan "jumlah riwayat" dihapus.
-  - Kartu loket menampilkan tiket yang sedang dipanggil atau dilayani loket itu. Loket yang tampil adalah loket aktif yang melayani layanan pilihan monitor.
+  - Kartu loket menampilkan tiket yang sedang dipanggil atau dilayani loket itu.
   - Panggilan yang datang bersamaan masuk antrian di monitor. Masing-masing tampil di kartu besar dan menyalakan kartu loketnya selama suaranya diputar (minimal 4 detik). Panggilan berikutnya menyusul setelahnya, dan sisa antrean ditampilkan, misalnya "1 panggilan lagi". Kartu loket selalu langsung menampilkan keadaan terbaru.
   - Dua operator tetap tidak bisa mendapat tiket yang sama, karena "panggil berikutnya" berjalan dalam transaksi `BEGIN IMMEDIATE` (tes konkurensi Tahap 3).
   - Media samping hanya mengambil tempat bila ada media. Tanpa media, kartu panggilan memakai lebar penuh.
   - Event `tiket.dipanggil` kini membawa `loketId` dan nama layanan.
-- Monitor memakai tema terang yang sama dengan situs, menggantikan monitor gelap di design.md §3.5. Setiap kartu loket punya warna sendiri (8 warna, menurut urutannya di monitor itu). Loket yang sedang diumumkan tampil penuh dengan warnanya. Kartu besar tetap memakai warna utama situs. Kartu memakai garis tipis bawaan situs, tanpa garis tebal berwarna. Header dan teks berjalan dibuat lebih tipis.
+- Monitor memakai tema terang yang sama dengan situs, menggantikan monitor gelap di design.md §3.5. Setiap kartu loket punya warna sendiri (menurut urutannya di monitor itu). Loket yang sedang diumumkan tampil penuh dengan warnanya. Kartu besar tetap memakai warna utama situs. Kartu memakai garis tipis bawaan situs, tanpa garis tebal berwarna. Header dan teks berjalan dibuat lebih tipis.
   - Ukuran teks monitor mengikuti tinggi layar (`Dasar` dengan `tv`), jadi tetap terbaca di 720p maupun 4K.
-  - Kolom kartu loket: 1–4 loket satu baris, 5–6 loket tiga kolom, 7–8 empat kolom, lebih dari itu lima kolom. Saat kartu loket jadi dua baris, kartu besar mengecil supaya semuanya muat tanpa gulir.
-  - Satu monitor boleh menampilkan beberapa layanan. Monitor terpisah per layanan cukup dibuat lewat Admin → Monitor dengan pilihan layanan masing-masing.
+- Monitor memilih loket, bukan layanan, dan paling banyak 4 loket (`MAKS_LOKET_MONITOR`) supaya tulisan tetap besar. Ini menyimpang dari CLAUDE.md §5 (`layanan_ditampilkan`).
+  - Kolom baru `loket_ditampilkan` (migrasi 0004, tanpa membangun ulang tabel). Kosong berarti 4 loket aktif pertama. `layanan_ditampilkan` tidak dipakai lagi.
+  - Monitor hanya menampilkan dan membunyikan panggilan dari loket pilihannya. Layanan dengan lebih dari 4 loket dibagi ke beberapa monitor.
+  - Kartu loket selalu satu baris (1–4 kolom), dengan 4 warna.
+- Halaman daftar dan halaman layanan tersambung ke `GET /api/stream?jenis=daftar&instansi=…`, yang hanya mengirim `{ buka }`. Saat nilainya berubah (admin membuka atau menutup pendaftaran), halaman dimuat ulang, jadi form tidak tampil lagi saat pendaftaran ditutup.
+  - Batasan: pergantian buka/tutup menurut jam operasional baru terlihat pada event berikutnya di instansi itu, misalnya tiket baru atau panggilan, bukan tepat pada menitnya. Server tetap menolak pengambilan tiket di luar jam.
 
 ## Dependency
 

@@ -489,26 +489,6 @@
   --w-garis: #fdba74;
   --w-tua: #c2410c;
 }
-[data-warna='4'] {
-  --w-tipis: #ecfdf5;
-  --w-garis: #6ee7b7;
-  --w-tua: #047857;
-}
-[data-warna='5'] {
-  --w-tipis: #fdf4ff;
-  --w-garis: #f0abfc;
-  --w-tua: #a21caf;
-}
-[data-warna='6'] {
-  --w-tipis: #f0f9ff;
-  --w-garis: #7dd3fc;
-  --w-tua: #0369a1;
-}
-[data-warna='7'] {
-  --w-tipis: #f7fee7;
-  --w-garis: #bef264;
-  --w-tua: #4d7c0f;
-}
 .kartu-warna {
   background: var(--w-tipis);
 }
