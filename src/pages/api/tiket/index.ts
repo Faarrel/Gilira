@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { ambilTiket, skemaAmbil } from '../../../lib/antrian/ambil.ts';
 import { Ditolak } from '../../../lib/antrian/galat.ts';
-import { pastikanPengunjung } from '../../../lib/antrian/pengunjung.ts';
+import { idPengunjungBaru, pastikanPengunjung } from '../../../lib/antrian/pengunjung.ts';
 import { buatPembatas } from '../../../lib/batas-laju.ts';
 import { kabarkan } from '../../../lib/bus/index.ts';
 import { db } from '../../../lib/db/app.ts';
@@ -17,7 +17,8 @@ export const POST: APIRoute = async (context) => {
     return json({ pesan: teks.ambil.terlaluSering }, 429, { 'Retry-After': '60' });
   }
 
-  const masukan = skemaAmbil.safeParse(await context.request.json().catch(() => null));
+  const isi = await context.request.json().catch(() => null);
+  const masukan = skemaAmbil.safeParse(isi);
   if (!masukan.success) {
     const pesan = masukan.error.issues.find((i) => i.path[0] === 'noHp')
       ? teks.ambil.hpTidakValid
@@ -29,9 +30,12 @@ export const POST: APIRoute = async (context) => {
   if (!instansi) return json({ pesan: teks.ambil.layananTidakAda }, 404);
 
   try {
+    // A kiosk serves many people from one browser, so each ticket gets its own visitor id
+    // (the one-active-ticket rule then cannot apply there). The cookie is just as easy to drop.
+    const kiosk = (isi as { kiosk?: unknown }).kiosk === true;
     const tiket = ambilTiket(db, instansi, {
       ...data,
-      idPengunjung: pastikanPengunjung(context.cookies),
+      idPengunjung: kiosk ? idPengunjungBaru() : pastikanPengunjung(context.cookies),
     });
     kabarkan(instansi.id, 'tiket.dibuat', { tiketId: tiket.id, layananId: tiket.layananId });
     return json({ kode: tiket.kodePublik, url: `/${slug}/tiket/${tiket.kodePublik}` }, 201);

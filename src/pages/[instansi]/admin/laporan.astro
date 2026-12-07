@@ -1,0 +1,147 @@
+---
+// Admin and supervisor (src/lib/auth/akses.ts).
+import Admin from '../../../components/Admin.astro';
+import { g } from '../../../components/gaya-admin.ts';
+import { bacaFilter, formatDurasi, laporan } from '../../../lib/antrian/laporan.ts';
+import { db } from '../../../lib/db/app.ts';
+import * as repo from '../../../lib/db/repo.ts';
+import { STATUS_TIKET } from '../../../lib/db/skema.ts';
+import { teks } from '../../../lib/teks.ts';
+import { waktuLokal } from '../../../lib/waktu.ts';
+
+const instansi = repo.cariInstansi(db, Astro.params.instansi!)!;
+const t = teks.laporan;
+const f = bacaFilter(Astro.url.searchParams, waktuLokal(new Date(), instansi.zonaWaktu).tanggal);
+const l = laporan(db, instansi.id, instansi.zonaWaktu, f);
+const layanan = repo.semuaLayanan(db, instansi.id);
+const unduh = `/api/admin/laporan?${new URLSearchParams({
+  dari: f.dari,
+  sampai: f.sampai,
+  ...(f.layananId ? { layanan: String(f.layananId) } : {}),
+})}`;
+const persen = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 });
+const ringkasan = [
+  [t.total, String(l.total)],
+  [t.rataTunggu, formatDurasi(l.rataTungguDetik)],
+  [t.rataLayanan, formatDurasi(l.rataLayananDetik)],
+  [t.tidakHadir, l.tidakHadir === null ? '–' : persen.format(l.tidakHadir)],
+  [t.jamTersibuk, l.jamTersibuk === null ? '–' : t.jam(l.jamTersibuk)],
+];
+const puncak = Math.max(1, ...l.perJam);
+const jamTerisi = l.perJam.flatMap((n, jam) => (n ? [{ jam, n }] : []));
+const sel = 'border-b border-slate-200 px-2 py-2 text-left';
+const angka = 'border-b border-slate-200 px-2 py-2 text-right tabular-nums';
+---
+
+<Admin judul={teks.admin.menu.laporan} instansi={instansi}>
+  <form method="get" class="mb-6 flex flex-wrap items-end gap-3 print:hidden">
+    <label class={g.label}>
+      {t.dari}
+      <input name="dari" type="date" required value={f.dari} class={g.kolom} />
+    </label>
+    <label class={g.label}>
+      {t.sampai}
+      <input name="sampai" type="date" required value={f.sampai} class={g.kolom} />
+    </label>
+    <label class={g.label}>
+      {t.layanan}
+      <select name="layanan" class={g.kolom}>
+        <option value="">{t.semua}</option>
+        {layanan.map((s) => (
+          <option value={s.id} selected={s.id === f.layananId}>
+            {s.nama}
+          </option>
+        ))}
+      </select>
+    </label>
+    <button class={g.tombol}>{t.tampilkan}</button>
+    <a
+      href={unduh}
+      class="flex min-h-11 items-center rounded border-2 border-(--warna) px-4 font-semibold"
+    >
+      {t.unduh}
+    </a>
+  </form>
+
+  {f.galat && (
+    <p role="alert" class="mb-4 rounded bg-amber-100 p-3 text-amber-950">
+      {f.galat}
+    </p>
+  )}
+
+  <dl class="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    {ringkasan.map(([label, nilai]) => (
+      <div class={g.kartu}>
+        <dt class="text-sm text-slate-700">{label}</dt>
+        <dd class="text-2xl font-bold tabular-nums">{nilai}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="mt-3 text-sm text-slate-700">{t.definisi}</p>
+
+  {l.total === 0 && <p class="mt-6">{t.kosong}</p>}
+  {l.total > 0 && (
+    <div class="mt-6 grid gap-8 lg:grid-cols-2">
+      <section>
+        <h2 class={g.judulBagian}>{t.perStatus}</h2>
+        <table class="w-full">
+          <tbody>
+            {STATUS_TIKET.map((s) => (
+              <tr>
+                <th class:list={[sel, 'font-normal']}>{teks.status[s]}</th>
+                <td class={angka}>{l.perStatus[s]}</td>
+              </tr>
+            ))}
+            <tr>
+              <th class:list={[sel, 'font-normal text-slate-700']}>{t.dipindah}</th>
+              <td class={angka}>{l.dipindah}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2 class={g.judulBagian}>{t.perJam}</h2>
+        <table class="w-full">
+          <tbody>
+            {jamTerisi.map(({ jam, n }) => (
+              <tr>
+                <th class:list={[sel, 'font-normal whitespace-nowrap tabular-nums']}>
+                  {t.jam(jam)}
+                </th>
+                <td class={sel}>
+                  <meter min="0" max={puncak} value={n} class="w-full" aria-hidden="true" />
+                </td>
+                <td class={angka}>{n}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="lg:col-span-2">
+        <h2 class={g.judulBagian}>{t.perLoket}</h2>
+        <table class="w-full">
+          <thead>
+            <tr>
+              <th class={sel}>{t.loket}</th>
+              <th class={angka}>{t.selesai}</th>
+              <th class={angka}>{t.dilewati}</th>
+              <th class={angka}>{t.rataLayanan}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {l.perLoket.map((k) => (
+              <tr>
+                <td class={sel}>{k.nama}</td>
+                <td class={angka}>{k.selesai}</td>
+                <td class={angka}>{k.dilewati}</td>
+                <td class={angka}>{formatDurasi(k.rataLayananDetik)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  )}
+</Admin>

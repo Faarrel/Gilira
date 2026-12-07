@@ -16,10 +16,15 @@ const kolom = 'mt-1 block min-h-11 w-full rounded border border-slate-400 px-3';
 // ?layanan=ID comes from a per-layanan QR code.
 const dipilih = Number(Astro.url.searchParams.get('layanan'));
 const pilihan = layanan.some((l) => l.id === dipilih) ? dipilih : layanan[0]?.id;
+// Touch kiosk: ?kiosk=1, with ?kertas=58 for 58 mm thermal paper (80 mm otherwise).
+const kiosk = Astro.url.searchParams.get('kiosk') === '1';
+const kertas = Astro.url.searchParams.get('kertas') === '58' ? '58' : '80';
 ---
 
-<Dasar judul={instansi.nama} warna={instansi.warnaUtama}>
-  <h1 class="mb-6 text-2xl font-bold">{instansi.nama}</h1>
+<Dasar judul={instansi.nama} warna={instansi.warnaUtama} kiosk={kiosk}>
+  <h1 id="judul" class="mb-6 text-2xl font-bold" data-kiosk={kiosk ? '1' : undefined}>
+    {instansi.nama}
+  </h1>
   {!buka && <p class="mb-4 rounded bg-amber-100 p-4 text-amber-950">{t.tutup}</p>}
   {layanan.length === 0 && <p>{t.kosong}</p>}
   {buka && layanan.length > 0 && (
@@ -29,6 +34,7 @@ const pilihan = layanan.some((l) => l.id === dipilih) ? dipilih : layanan[0]?.id
       data-slug={instansi.slug}
       data-gagal={t.gagal}
       data-lihat={t.lihatTiket}
+      data-kiosk={kiosk ? `?kiosk=1&kertas=${kertas}` : undefined}
     >
       <fieldset class="space-y-3">
         <legend class="mb-3 text-lg font-semibold">{t.pilihLayanan}</legend>
@@ -53,21 +59,26 @@ const pilihan = layanan.some((l) => l.id === dipilih) ? dipilih : layanan[0]?.id
         ))}
       </fieldset>
 
-      <label class="block">
-        {t.nama}
-        <input name="nama" autocomplete="name" maxlength="100" class={kolom} />
-      </label>
-      <label class="block">
-        {instansi.wajibNoHp ? t.noHpWajib : t.noHp}
-        <input
-          name="noHp"
-          type="tel"
-          inputmode="tel"
-          autocomplete="tel"
-          required={instansi.wajibNoHp}
-          class={kolom}
-        />
-      </label>
+      {/* A kiosk asks only for what is required, to keep the line moving. */}
+      {!kiosk && (
+        <label class="block">
+          {t.nama}
+          <input name="nama" autocomplete="name" maxlength="100" class={kolom} />
+        </label>
+      )}
+      {(!kiosk || instansi.wajibNoHp) && (
+        <label class="block">
+          {instansi.wajibNoHp ? t.noHpWajib : t.noHp}
+          <input
+            name="noHp"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            required={instansi.wajibNoHp}
+            class={kolom}
+          />
+        </label>
+      )}
       {instansi.prioritasAktif && (
         <label class="flex min-h-11 items-start gap-3">
           <input name="prioritas" type="checkbox" class="mt-1 size-5 accent-(--warna)" />
@@ -100,13 +111,14 @@ const pilihan = layanan.some((l) => l.id === dipilih) ? dipilih : layanan[0]?.id
         body: JSON.stringify({
           instansi: form.dataset.slug,
           layananId: data.get('layananId'),
-          nama: data.get('nama'),
-          noHp: data.get('noHp'),
+          nama: data.get('nama') ?? undefined,
+          noHp: data.get('noHp') ?? undefined,
           prioritas: data.has('prioritas'),
+          kiosk: !!form.dataset.kiosk,
         }),
       });
       const hasil = await respons.json();
-      if (respons.ok) return location.assign(hasil.url);
+      if (respons.ok) return location.assign(hasil.url + (form.dataset.kiosk ?? ''));
       pesan!.append(hasil.pesan);
       if (hasil.url) {
         const tautan = document.createElement('a');
@@ -120,4 +132,16 @@ const pilihan = layanan.some((l) => l.id === dipilih) ? dipilih : layanan[0]?.id
     }
     tombol!.disabled = false;
   });
+
+  // A kiosk stays on this page all day: reload after a minute without input so the
+  // waiting counts and opening hours stay current.
+  if (document.querySelector('#judul[data-kiosk]')) {
+    let jeda = setTimeout(() => location.reload(), 60_000);
+    for (const jenis of ['pointerdown', 'keydown']) {
+      addEventListener(jenis, () => {
+        clearTimeout(jeda);
+        jeda = setTimeout(() => location.reload(), 60_000);
+      });
+    }
+  }
 </script>

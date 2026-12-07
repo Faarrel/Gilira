@@ -5,9 +5,11 @@ import {
   desc,
   eq,
   gt,
+  gte,
   inArray,
   isNotNull,
   lt,
+  lte,
   max,
   ne,
   or,
@@ -517,6 +519,49 @@ export const logAuditTerbaru = (q: Kueri, instansiId: number, n: number) =>
     .where(eq(logAudit.instansiId, instansiId))
     .orderBy(desc(logAudit.id))
     .limit(n)
+    .all();
+
+// --- laporan
+
+/** Tickets queued between two dates (inclusive), with the time of their first call. */
+export const tiketLaporan = (
+  q: Kueri,
+  instansiId: number,
+  dari: string,
+  sampai: string,
+  layananId: number | null,
+) =>
+  q
+    .select({
+      id: tiket.id,
+      tanggal: tiket.tanggalAntrian,
+      kodeTampil: tiket.kodeTampil,
+      layanan: layanan.nama,
+      status: tiket.status,
+      prioritas: tiket.prioritas,
+      loket: loket.nama,
+      dibuatPada: tiket.dibuatPada,
+      // A recall overwrites tiket.dipanggil_pada; the wait ends at the first call.
+      dipanggilPertama: sql<
+        number | null
+      >`(select min(${panggilan.dipanggilPada}) from ${panggilan} where ${panggilan.tiketId} = ${tiket.id})`,
+      mulaiDilayaniPada: tiket.mulaiDilayaniPada,
+      selesaiPada: tiket.selesaiPada,
+      jumlahDipanggil: tiket.jumlahDipanggil,
+      dipindah: sql<boolean>`${tiket.transferKeId} is not null`.mapWith(Boolean),
+    })
+    .from(tiket)
+    .innerJoin(layanan, eq(tiket.layananId, layanan.id))
+    .leftJoin(loket, eq(tiket.loketId, loket.id))
+    .where(
+      and(
+        eq(tiket.instansiId, instansiId),
+        gte(tiket.tanggalAntrian, dari),
+        lte(tiket.tanggalAntrian, sampai),
+        layananId ? eq(tiket.layananId, layananId) : undefined,
+      ),
+    )
+    .orderBy(asc(tiket.id))
     .all();
 
 /** Today's most recent calls, one row per ticket (a recall moves it back to the top). */

@@ -11,8 +11,10 @@ interface Props {
   lebar?: boolean;
   /** Full-screen dark page with no container (TV monitor). */
   layar?: boolean;
+  /** Touch kiosk: everything scaled up by enlarging the root font size. */
+  kiosk?: boolean;
 }
-const { judul, lebar = false, layar = false } = Astro.props;
+const { judul, lebar = false, layar = false, kiosk = false } = Astro.props;
 const warna = warnaAman(Astro.props.warna);
 const css = `:root{--warna:${warna};--warna-teks:${warnaTeks(warna)}}`;
 // The CSS differs per instansi, so its CSP hash is added at request time.
@@ -20,7 +22,7 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('ba
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang="id" class:list={[kiosk && 'text-[150%] print:text-base']}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,7 +35,7 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('ba
     </body>
   ) : (
     <body class="min-h-screen bg-white text-slate-900">
-      <main class:list={['mx-auto p-6', lebar ? 'max-w-6xl' : 'max-w-md']}>
+      <main class:list={['mx-auto p-6 print:p-0', lebar ? 'max-w-6xl' : 'max-w-md']}>
         <slot />
       </main>
     </body>

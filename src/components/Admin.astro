@@ -1,4 +1,5 @@
 ---
+import { peranUntuk } from '../lib/auth/akses.ts';
 import type { Instansi } from '../lib/db/skema.ts';
 import { teks } from '../lib/teks.ts';
 import Dasar from './Dasar.astro';
@@ -10,15 +11,21 @@ interface Props {
 }
 const { judul, instansi } = Astro.props;
 const t = teks.admin;
-const dasar = `/${instansi.slug}/admin`;
-const menu = [
-  [dasar, t.menu.layanan],
-  [`${dasar}/pengguna`, t.menu.pengguna],
-  [`${dasar}/monitor`, t.menu.monitor],
-  [`${dasar}/pengaturan`, t.menu.pengaturan],
-  [`${dasar}/qr`, t.menu.qr],
-  [`${dasar}/audit`, t.menu.audit],
-] as const;
+const peran = Astro.locals.pengguna!.peran;
+// Only the pages this role may open (a supervisor sees just the report).
+const menu = (
+  [
+    ['', t.menu.layanan],
+    ['/pengguna', t.menu.pengguna],
+    ['/monitor', t.menu.monitor],
+    ['/pengaturan', t.menu.pengaturan],
+    ['/qr', t.menu.qr],
+    ['/laporan', t.menu.laporan],
+    ['/audit', t.menu.audit],
+  ] as const
+)
+  .filter(([akhir]) => peranUntuk(`/[instansi]/admin${akhir}`)?.includes(peran))
+  .map(([akhir, label]) => [`/${instansi.slug}/admin${akhir}`, label] as const);
 const kini = Astro.url.pathname.replace(/\/$/, '');
 ---
 

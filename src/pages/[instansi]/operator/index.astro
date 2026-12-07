@@ -15,6 +15,11 @@ const instansi = cariInstansi(db, Astro.params.instansi!)!;
   <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold">{teks.operator.judul}</h1>
     <div class="flex items-center gap-3">
+      {pengguna.peran !== 'operator' && (
+        <a href={`/${instansi.slug}/admin/laporan`} class="flex min-h-11 items-center underline">
+          {teks.admin.menu.laporan}
+        </a>
+      )}
       <span>{pengguna.nama}</span>
       <Keluar slug={instansi.slug} />
     </div>

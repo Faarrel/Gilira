@@ -1,10 +1,12 @@
 ---
+import { renderSVG } from 'uqr';
 import Dasar from '../../../components/Dasar.astro';
 import { statusTiket } from '../../../lib/antrian/info.ts';
 import { idPengunjung } from '../../../lib/antrian/pengunjung.ts';
 import { tampilanTiket } from '../../../lib/antrian/tampilan.ts';
 import { db } from '../../../lib/db/app.ts';
 import { cariInstansi } from '../../../lib/db/repo.ts';
+import { alamatPublik } from '../../../lib/http.ts';
 import { teks } from '../../../lib/teks.ts';
 
 const instansi = cariInstansi(db, Astro.params.instansi!);
@@ -15,13 +17,46 @@ if (!instansi || !status || status.instansi !== instansi.slug) {
 Astro.response.headers.set('Cache-Control', 'no-store');
 const v = tampilanTiket(status);
 const t = teks.tiket;
+
+// Kiosk: printable ticket with a QR to this page, then back to the start after 15 s.
+const kiosk = Astro.url.searchParams.get('kiosk') === '1';
+const kertas = Astro.url.searchParams.get('kertas') === '58' ? '58' : '80';
+const qr = kiosk
+  ? renderSVG(`${alamatPublik(Astro.url)}/${instansi.slug}/tiket/${status.kode}`)
+  : '';
+const diambil = new Intl.DateTimeFormat('id-ID', {
+  timeZone: instansi.zonaWaktu,
+  dateStyle: 'medium',
+  timeStyle: 'short',
+}).format(new Date()); // the kiosk shows this page right after the ticket is taken
 ---
 
-<Dasar judul={v.judul} warna={instansi.warnaUtama}>
-  <p class="mb-2 text-lg">{instansi.nama}</p>
+<Dasar judul={v.judul} warna={instansi.warnaUtama} kiosk={kiosk}>
+  {kiosk && (
+    <section
+      class:list={[
+        'tiket-cetak mx-auto hidden text-center text-[10pt] text-black print:block',
+        kertas === '58' ? 'w-[48mm]' : 'w-[72mm]',
+      ]}
+    >
+      <p class="font-bold">{instansi.nama}</p>
+      <p class="mt-[2mm]">{t.nomor}</p>
+      <p class="text-[32pt] leading-none font-bold">{status.kodeTampil}</p>
+      <p class="mt-[1mm]">{status.layanan}</p>
+      <p class="mt-[2mm]">
+        {t.diDepan}: {v.diDepan}
+      </p>
+      <p>
+        {t.diambil}: {diambil}
+      </p>
+      <div class="mx-auto mt-[2mm] w-[28mm]" set:html={qr} />
+      <p class="text-[8pt]">{t.pantau}</p>
+    </section>
+  )}
+  <p class="mb-2 text-lg print:hidden">{instansi.nama}</p>
   <div
     id="tiket"
-    class="space-y-6"
+    class="space-y-6 print:hidden"
     data-kode={status.kode}
     data-status={status.status}
     data-gagal={t.gagal}
@@ -32,6 +67,37 @@ const t = teks.tiket;
       <p class="text-7xl font-bold tracking-wider">{status.kodeTampil}</p>
       <p class="mt-2 text-lg">{status.layanan}</p>
     </section>
+
+    {/* Kiosk controls first, so they are on screen without scrolling. */}
+    {kiosk && (
+      <div
+        id="kiosk"
+        class="space-y-4"
+        data-beranda={`/${instansi.slug}/?kiosk=1&kertas=${kertas}`}
+        data-teks={t.kembali}
+      >
+        <div class="grid grid-cols-2 gap-4">
+          <button
+            id="cetak"
+            type="button"
+            class="min-h-14 rounded-lg bg-(--warna) text-lg font-semibold text-(--warna-teks)"
+          >
+            {t.cetak}
+          </button>
+          <a
+            href={`/${instansi.slug}/?kiosk=1&kertas=${kertas}`}
+            class="flex min-h-14 items-center justify-center rounded-lg border-2 border-(--warna) text-lg font-semibold"
+          >
+            {t.selesai}
+          </a>
+        </div>
+        <p data-hitung class="text-center text-slate-700" />
+        <div class="flex items-center gap-4">
+          <div class="w-28 shrink-0" aria-hidden="true" set:html={qr} />
+          <p>{t.pantau}</p>
+        </div>
+      </div>
+    )}
 
     <p
       id="loket"
@@ -75,7 +141,7 @@ const t = teks.tiket;
     </dl>
 
     <p id="galat" role="status" class="text-red-700"></p>
-    <p class="text-slate-700">{t.simpan}</p>
+    {!kiosk && <p class="text-slate-700">{t.simpan}</p>}
 
     <button
       id="batal"
@@ -150,6 +216,18 @@ const t = teks.tiket;
     );
     // Fallback while the stream is down: poll.
     cadangan = setInterval(() => terhubung || perbarui(), JEDA_MS);
+  }
+
+  const kiosk = document.getElementById('kiosk');
+  if (kiosk) {
+    const BATAS = 15;
+    let sisa = BATAS;
+    const hitung = kiosk.querySelector('[data-hitung]')!;
+    const tulis = () => (hitung.textContent = kiosk.dataset.teks!.replace('{n}', String(sisa)));
+    tulis();
+    setInterval(() => (--sisa <= 0 ? location.assign(kiosk.dataset.beranda!) : tulis()), 1000);
+    el('cetak').addEventListener('click', () => window.print());
+    addEventListener('afterprint', () => (sisa = BATAS)); // a slow print dialog gets full time
   }
 
   el('batal').addEventListener('click', async () => {

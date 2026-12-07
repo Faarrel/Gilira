@@ -27,7 +27,7 @@ const alamat = (token: string) =>
         </summary>
         {p?.aktif && (
           <div class="mt-3 flex flex-wrap items-center gap-4">
-            <div class="w-40 shrink-0" set:html={renderSVG(alamat(p.token))} />
+            <div class="w-40 shrink-0" aria-hidden="true" set:html={renderSVG(alamat(p.token))} />
             <div class="min-w-0">
               <p>{tm.alamat}</p>
               <a href={alamat(p.token)} class="break-all underline">

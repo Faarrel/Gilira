@@ -107,6 +107,33 @@
 - Log audit menampilkan paling banyak 200 entri terbaru, tanpa filter dan tanpa halaman berikutnya.
 - Kolom `tema` di `pengaturan_monitor` belum dipakai, karena monitor hanya punya satu tema gelap.
 
+## Tahap 7
+
+- Definisi di laporan, yang juga tertulis di halamannya:
+  - Waktu tunggu dihitung dari tiket diambil sampai panggilan pertama. Dipakai panggilan pertama di tabel `panggilan`, bukan `tiket.dipanggil_pada`, karena kolom itu tertimpa setiap kali tiket dipanggil ulang.
+  - Lama layanan dihitung dari "Mulai layani" sampai "Selesai".
+  - Tidak hadir = dilewati ÷ (selesai + dilewati).
+  - Jam tersibuk dihitung dari jam tiket diambil, menurut zona waktu instansi.
+  - Semua status yang dihitung adalah status tiket saat laporan dibuka.
+- Tiket yang ditransfer berstatus `selesai`, jadi ikut dihitung di "Selesai". Jumlahnya juga ditampilkan terpisah.
+- Performa per loket memakai loket terakhir yang menangani tiket itu.
+- Laporan memuat semua tiket dalam rentang ke memori, lalu menghitungnya dengan fungsi biasa (`hitungLaporan`) supaya angkanya mudah diuji. Rentang paling panjang 366 hari. Kalau data sudah sangat besar, hitungannya bisa dipindah ke SQL.
+- Filter laporan memakai form GET biasa, jadi URL-nya bisa disimpan atau dibagikan. Tanggal yang terbalik ditukar otomatis. Filter yang tidak valid kembali ke hari ini dengan pesan.
+- Ekspor CSV berisi satu baris per tiket, tanpa nama dan nomor HP. Formatnya:
+  - Pemisah koma dengan BOM UTF-8.
+  - Waktu tunggu dan lama layanan dalam detik bulat, supaya tidak ada masalah tanda desimal.
+  - Teks yang diawali `=`, `+`, `-`, atau `@` diberi awalan `'`, supaya tidak dijalankan sebagai rumus.
+  - Excel dengan pengaturan wilayah Indonesia memakai `;` sebagai pemisah. Di sana file perlu dibuka lewat Data › Dari Teks/CSV.
+- Supervisor masuk ke halaman operator dan mendapat tautan "Laporan". Menu admin hanya menampilkan halaman yang boleh dibuka sesuai peran (`peranUntuk`).
+- Mode kiosk:
+  - `?kiosk=1` memperbesar seluruh tampilan 1,5 kali lewat ukuran font root, dan hanya menampilkan isian yang wajib.
+  - Halaman beranda kiosk dimuat ulang setelah 60 detik tanpa sentuhan, supaya jumlah antrian dan jam buka tetap baru.
+  - Halaman tiket kiosk menampilkan tombol Cetak, tombol Selesai, dan QR menuju halaman tiket. Setelah 15 detik, halaman kembali ke beranda kiosk. Hitung mundur diulang dari awal setelah dialog cetak ditutup.
+- Setiap tiket dari kiosk mendapat id pengunjung acak baru, tanpa cookie. Kalau tidak, pengunjung kedua akan ditolak karena "masih punya nomor aktif". Akibatnya, aturan satu tiket aktif tidak berlaku di kiosk. Dengan cookie pun aturan ini mudah diakali, dan batas 10 tiket per menit per IP tetap berlaku.
+- Cetak thermal: `?kertas=58` atau `80` (bawaan 80) hanya mengatur lebar isi (48 mm atau 72 mm). Ukuran kertas diatur oleh driver printer. Halaman cetak bernama `thermal` membuang margin hanya untuk tiket. Isi cetakan: nama instansi, nomor, layanan, jumlah antrian di depan, waktu ambil, dan QR. Ini sudah diuji dengan media print di Chromium, tetapi belum dengan printer thermal sungguhan.
+- QR di layar disembunyikan dari pembaca layar (`aria-hidden`), karena alamatnya tidak berguna dibacakan.
+- Pemeriksaan aksesibilitas: semua isian dan tombol di halaman publik, monitor, dan admin punya label atau teks. Bahasa halaman `id`. Status tiket diumumkan lewat `aria-live`. Target sentuh minimal 44 px. Belum diperiksa dengan pembaca layar sungguhan atau dengan axe.
+
 ## Dependency
 
 | Paket                                                                                      | Alasan                                                   |

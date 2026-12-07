@@ -19,6 +19,17 @@
   }
 }
 
+/*
+ * Kiosk ticket on a thermal roll printer. The printer driver sets the paper (58 or 80 mm);
+ * we only drop the margins and size the content to the printable width.
+ */
+@page thermal {
+  margin: 0;
+}
+.tiket-cetak {
+  page: thermal;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .berjalan {
     animation: berjalan 30s linear infinite;
