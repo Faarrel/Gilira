@@ -1,1 +1,29 @@
 @import 'tailwindcss';
+
+/* Monitor: scrolling ticker and the flash on a new call. */
+@keyframes berjalan {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes kedip {
+  0%,
+  50% {
+    background-color: var(--warna);
+    color: var(--warna-teks);
+    transform: scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .berjalan {
+    animation: berjalan 30s linear infinite;
+  }
+  .kedip {
+    animation: kedip 1s ease-in-out 3;
+  }
+}

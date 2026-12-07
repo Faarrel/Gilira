@@ -22,6 +22,8 @@ import {
   loket,
   loketLayanan,
   panggilan,
+  pengaturanMonitor,
+  perangkatMonitor,
   pengguna,
   sesi,
   STATUS_AKTIF,
@@ -326,3 +328,56 @@ export const kodeTiket = (q: Kueri, id: number) =>
     .from(tiket)
     .where(eq(tiket.id, id))
     .get() ?? null;
+
+// --- monitor
+
+export const cariPerangkatMonitor = (q: Kueri, token: string) =>
+  q.select().from(perangkatMonitor).where(eq(perangkatMonitor.token, token)).get();
+
+export const tambahPerangkatMonitor = (q: Kueri, data: typeof perangkatMonitor.$inferInsert) =>
+  q.insert(perangkatMonitor).values(data).returning().get();
+
+export const cariPengaturanMonitor = (q: Kueri, instansiId: number) =>
+  q.select().from(pengaturanMonitor).where(eq(pengaturanMonitor.instansiId, instansiId)).get();
+
+export const tambahPengaturanMonitor = (q: Kueri, data: typeof pengaturanMonitor.$inferInsert) =>
+  q.insert(pengaturanMonitor).values(data).run();
+
+/** Today's most recent calls, one row per ticket (a recall moves it back to the top). */
+export function panggilanTerakhir(
+  q: Kueri,
+  instansiId: number,
+  tanggal: string,
+  layananIds: number[] | null,
+  n: number,
+) {
+  const terbaru = q
+    .select({ idTerakhir: max(panggilan.id).as('id_terakhir') })
+    .from(panggilan)
+    .innerJoin(tiket, eq(panggilan.tiketId, tiket.id))
+    .where(
+      and(
+        eq(tiket.instansiId, instansiId),
+        eq(tiket.tanggalAntrian, tanggal),
+        layananIds ? inArray(tiket.layananId, layananIds) : undefined,
+      ),
+    )
+    .groupBy(panggilan.tiketId)
+    .as('terbaru');
+  return q
+    .select({
+      id: panggilan.id,
+      kodeTampil: tiket.kodeTampil,
+      layanan: layanan.nama,
+      loket: loket.nama,
+      nomorLoket: loket.nomorTampil,
+    })
+    .from(terbaru)
+    .innerJoin(panggilan, eq(panggilan.id, terbaru.idTerakhir))
+    .innerJoin(tiket, eq(panggilan.tiketId, tiket.id))
+    .innerJoin(layanan, eq(tiket.layananId, layanan.id))
+    .innerJoin(loket, eq(panggilan.loketId, loket.id))
+    .orderBy(desc(panggilan.id))
+    .limit(n)
+    .all();
+}

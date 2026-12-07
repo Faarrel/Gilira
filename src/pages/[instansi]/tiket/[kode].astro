@@ -91,12 +91,12 @@ const t = teks.tiket;
 <script>
   import type { StatusTiketPublik } from '../../../lib/antrian/info.ts';
   import { tampilanTiket } from '../../../lib/antrian/tampilan.ts';
+  import { sambungAliran } from '../../../lib/sse-klien.ts';
 
   const akar = document.querySelector<HTMLElement>('#tiket')!;
   const el = (id: string) => document.getElementById(id)!;
   const { kode } = akar.dataset;
   const SELESAI = ['selesai', 'dibatalkan'];
-  // shortcut: polls every 10 s; Tahap 4 switches to SSE and keeps this as the fallback.
   const JEDA_MS = 10_000;
   let statusLama = akar.dataset.status!;
 
@@ -119,24 +119,38 @@ const t = teks.tiket;
     statusLama = s.status;
   }
 
+  let terhubung = false;
+  let tutupAliran = () => {};
+  let cadangan: ReturnType<typeof setInterval> | undefined;
+
+  function terima(s: StatusTiketPublik) {
+    terapkan(s);
+    el('galat').textContent = '';
+    if (SELESAI.includes(s.status)) {
+      tutupAliran();
+      clearInterval(cadangan);
+    }
+  }
+
   async function perbarui() {
     try {
       const respons = await fetch(`/api/tiket/${kode}`, { cache: 'no-store' });
       if (!respons.ok) throw new Error(String(respons.status));
-      terapkan(await respons.json());
-      el('galat').textContent = '';
+      terima(await respons.json());
     } catch {
       el('galat').textContent = akar.dataset.gagal!;
     }
-    jadwalkan();
   }
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  function jadwalkan() {
-    clearTimeout(timer);
-    if (!SELESAI.includes(statusLama)) timer = setTimeout(perbarui, JEDA_MS);
+  if (!SELESAI.includes(statusLama)) {
+    tutupAliran = sambungAliran(
+      `/api/stream?jenis=tiket&kode=${kode}`,
+      (_nama, s) => terima(s as StatusTiketPublik),
+      (ok) => (terhubung = ok),
+    );
+    // Fallback while the stream is down: poll.
+    cadangan = setInterval(() => terhubung || perbarui(), JEDA_MS);
   }
-  jadwalkan();
 
   el('batal').addEventListener('click', async () => {
     if (!confirm(akar.dataset.konfirmasi)) return;

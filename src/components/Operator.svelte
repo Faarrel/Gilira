@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { bolehDari, type JenisAksi } from '../lib/antrian/aturan.ts';
   import type { DataOperator } from '../lib/antrian/operator.ts';
+  import { sambungAliran } from '../lib/sse-klien.ts';
   import { teks } from '../lib/teks.ts';
 
   interface Props {
@@ -12,8 +13,7 @@
 
   const t = teks.operator;
   const kunciLoket = $derived(`gilira_loket_${slug}`);
-  // shortcut: polls every 5 s; Tahap 4 switches to SSE.
-  const JEDA_MS = 5000;
+  const JEDA_MS = 10_000;
   const PINTASAN: Record<string, JenisAksi> = {
     n: 'berikutnya',
     r: 'ulang',
@@ -121,9 +121,22 @@
 
   $effect(() => {
     if (!loketId) return;
-    muat();
-    const timer = setInterval(muat, JEDA_MS);
-    return () => clearInterval(timer);
+    let terhubung = false;
+    const tutup = sambungAliran(
+      `/api/stream?jenis=operator&loket=${loketId}`,
+      (_nama, d) => {
+        data = d as DataOperator;
+        putus = false;
+      },
+      (ok) => (terhubung = ok),
+    );
+    // Fallback while the stream is down. It also notices a lost session or counter (401/404),
+    // which an EventSource cannot report.
+    const timer = setInterval(() => terhubung || muat(), JEDA_MS);
+    return () => {
+      tutup();
+      clearInterval(timer);
+    };
   });
 </script>
 

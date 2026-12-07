@@ -55,6 +55,16 @@ export const teks = {
     gagal: 'Gagal memperbarui. Mencoba lagi…',
     simpan: 'Simpan alamat halaman ini untuk memantau antrian Anda.',
   },
+  monitor: {
+    judul: 'Monitor antrian',
+    nomor: 'Nomor antrian',
+    belumAda: 'Belum ada panggilan',
+    riwayat: 'Panggilan terakhir',
+    menunggu: 'Menunggu',
+    offline: 'Terputus. Menyambung ulang…',
+    mulai: 'Mulai',
+    petunjukMulai: 'Tekan untuk mengaktifkan suara dan layar penuh.',
+  },
   status: {
     menunggu: 'Menunggu',
     dipanggil: 'Dipanggil',

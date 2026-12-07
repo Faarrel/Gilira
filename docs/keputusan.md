@@ -57,6 +57,19 @@
 - `Ditolak` memakai field biasa, bukan parameter property, karena Node (skrip dan worker) hanya membuang tipe dan tidak mengubah sintaks TypeScript lain.
 - Lint: aturan `no-undef` dimatikan untuk file Svelte. TypeScript sudah memeriksa nama yang tidak dikenal.
 
+## Tahap 4
+
+- Satu kanal bus per instansi (`instansi:<id>`). Setiap aksi yang berhasil mengumumkan satu event setelah transaksinya commit: `tiket.dibuat` (ambil), `tiket.dipanggil` (panggil berikutnya, panggil nomor, panggil ulang), `tiket.diperbarui` (mulai, selesai, lewati, tahan, batal), `antrian.diubah` (transfer). `pengaturan.diubah` disiapkan untuk Tahap 6.
+- Setiap aliran SSE tidak mengirim potongan perubahan. Pada setiap event, server menghitung ulang tampilan lengkap untuk klien itu dan mengirimnya dengan nama event tersebut. `snapshot` saat tersambung memakai bentuk yang sama. Klien cukup merender, dan tidak ada keadaan yang bisa melenceng setelah koneksi putus.
+- Biayanya beberapa query SQLite per klien per event. Cukup untuk satu instansi dengan puluhan layar. Bila nanti perlu, event bisa disaring per layanan sebelum dihitung ulang.
+- Id event naik terus selama proses hidup dan mulai dari 0 lagi setelah restart. `Last-Event-ID` tidak dipakai, karena setiap sambungan ulang sudah menerima snapshot.
+- Hak akses diperiksa ulang pada setiap event. Aliran monitor ditutup bila tokennya dicabut, dan aliran operator ditutup bila sesinya berakhir.
+- Klien (`src/lib/sse-klien.ts`) menutup `EventSource` pada error apa pun, lalu membukanya lagi dengan backoff 1 sampai 30 detik. Penyambungan ulang bawaan browser tidak dipakai, karena tidak punya backoff dan berhenti total pada respons HTTP error.
+- Halaman tiket dan operator melakukan polling tiap 10 detik hanya selama SSE terputus. Pada halaman operator, polling ini juga mendeteksi sesi atau loket yang hilang (401/404), yang tidak bisa dilaporkan `EventSource`.
+- Monitor menampilkan panggilan terakhir per tiket hari ini: nomor terbaru besar di tengah, sisanya sebagai riwayat. Panggil ulang memindahkan nomor itu ke atas lagi, bukan menggandakannya.
+- Tombol "Mulai" di monitor sekarang membuka layar penuh. Tahap 5 menambahkan izin audio di tombol yang sama.
+- Seed membuat satu perangkat monitor (token acak 256 bit) beserta pengaturan monitornya, dan `npm run db:seed` mencetak URL-nya. Database yang di-seed sebelum Tahap 4 belum punya monitor sampai halaman admin di Tahap 6 tersedia.
+
 ## Dependency
 
 | Paket                                                                                      | Alasan                                                   |

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Db, Kueri } from '../db/index.ts';
 import * as repo from '../db/repo.ts';
 import type { StatusTiket, Tiket } from '../db/skema.ts';
+import type { DataPanggilan, NamaEvent } from '../bus/nama.ts';
 import { teks } from '../teks.ts';
 import { waktuLokal } from '../waktu.ts';
 import { kodePublikBaru } from './ambil.ts';
@@ -186,3 +187,21 @@ export function dataOperator(q: Kueri, instansiId: number, loketId: number, kini
 }
 
 export type DataOperator = NonNullable<ReturnType<typeof dataOperator>>;
+
+/** The bus event announcing a finished action. Publish it only after the transaction commits. */
+export function eventAksi(q: Kueri, instansiId: number, a: Aksi, t: Tiket) {
+  if (a.aksi === 'berikutnya' || a.aksi === 'panggil' || a.aksi === 'ulang') {
+    const l = repo.cariLoket(q, instansiId, a.loketId)!;
+    const data: DataPanggilan = {
+      tiketId: t.id,
+      layananId: t.layananId,
+      kodeTampil: t.kodeTampil,
+      loket: l.nama,
+      nomorLoket: l.nomorTampil,
+      jenis: a.aksi === 'ulang' ? 'ulang' : 'baru',
+    };
+    return { nama: 'tiket.dipanggil', data } as const;
+  }
+  const nama: NamaEvent = a.aksi === 'transfer' ? 'antrian.diubah' : 'tiket.diperbarui';
+  return { nama, data: { tiketId: t.id, layananId: t.layananId } };
+}

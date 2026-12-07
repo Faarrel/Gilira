@@ -3,6 +3,7 @@ import { ambilTiket, skemaAmbil } from '../../../lib/antrian/ambil.ts';
 import { Ditolak } from '../../../lib/antrian/galat.ts';
 import { pastikanPengunjung } from '../../../lib/antrian/pengunjung.ts';
 import { buatPembatas } from '../../../lib/batas-laju.ts';
+import { kabarkan } from '../../../lib/bus/index.ts';
 import { db } from '../../../lib/db/app.ts';
 import { cariInstansi } from '../../../lib/db/repo.ts';
 import { ipKlien, json } from '../../../lib/http.ts';
@@ -32,6 +33,7 @@ export const POST: APIRoute = async (context) => {
       ...data,
       idPengunjung: pastikanPengunjung(context.cookies),
     });
+    kabarkan(instansi.id, 'tiket.dibuat', { tiketId: tiket.id, layananId: tiket.layananId });
     return json({ kode: tiket.kodePublik, url: `/${slug}/tiket/${tiket.kodePublik}` }, 201);
   } catch (e) {
     if (!(e instanceof Ditolak)) throw e;

@@ -1,5 +1,14 @@
 import type { Db } from './index.ts';
-import { instansi, jamOperasional, layanan, loket, loketLayanan } from './skema.ts';
+import { randomBytes } from 'node:crypto';
+import {
+  instansi,
+  jamOperasional,
+  layanan,
+  loket,
+  loketLayanan,
+  pengaturanMonitor,
+  perangkatMonitor,
+} from './skema.ts';
 
 /** Sample data. Does nothing if any instansi already exists. */
 export function seed(db: Db): boolean {
@@ -49,6 +58,20 @@ export function seed(db: Db): boolean {
             daftarLayanan.map((s) => ({ loketId: l.id, layananId: s.id })),
           ),
         )
+        .run();
+
+      tx.insert(perangkatMonitor)
+        .values({
+          instansiId,
+          nama: 'TV ruang tunggu',
+          token: randomBytes(32).toString('base64url'), // 256 bits
+        })
+        .run();
+      tx.insert(pengaturanMonitor)
+        .values({
+          instansiId,
+          teksBerjalan: 'Selamat datang di Klinik Contoh. Siapkan kartu identitas Anda.',
+        })
         .run();
 
       return true;

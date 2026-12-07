@@ -9,8 +9,10 @@ interface Props {
   warna?: string | null;
   /** Wide layout for staff screens. */
   lebar?: boolean;
+  /** Full-screen dark page with no container (TV monitor). */
+  layar?: boolean;
 }
-const { judul, lebar = false } = Astro.props;
+const { judul, lebar = false, layar = false } = Astro.props;
 const warna = warnaAman(Astro.props.warna);
 const css = `:root{--warna:${warna};--warna-teks:${warnaTeks(warna)}}`;
 // The CSS differs per instansi, so its CSP hash is added at request time.
@@ -25,9 +27,15 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(css).digest('ba
     <title>{judul} · Gilira</title>
     <style is:inline set:html={css} />
   </head>
-  <body class="min-h-screen bg-white text-slate-900">
-    <main class:list={['mx-auto p-6', lebar ? 'max-w-6xl' : 'max-w-md']}>
+  {layar ? (
+    <body class="h-screen overflow-hidden bg-slate-950 text-white">
       <slot />
-    </main>
-  </body>
+    </body>
+  ) : (
+    <body class="min-h-screen bg-white text-slate-900">
+      <main class:list={['mx-auto p-6', lebar ? 'max-w-6xl' : 'max-w-md']}>
+        <slot />
+      </main>
+    </body>
+  )}
 </html>

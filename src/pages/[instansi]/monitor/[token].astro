@@ -1,0 +1,205 @@
+---
+import Dasar from '../../../components/Dasar.astro';
+import { keadaanMonitor } from '../../../lib/antrian/monitor.ts';
+import { db } from '../../../lib/db/app.ts';
+import { cariInstansi, cariPerangkatMonitor } from '../../../lib/db/repo.ts';
+import { teks } from '../../../lib/teks.ts';
+
+const instansi = cariInstansi(db, Astro.params.instansi!);
+const perangkat = cariPerangkatMonitor(db, Astro.params.token!);
+const awal = perangkat && keadaanMonitor(db, perangkat.token);
+if (!instansi || !awal || perangkat.instansiId !== instansi.id) {
+  return new Response('404', { status: 404 });
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+const t = teks.monitor;
+const judulBagian = 'mb-[1vh] text-[1.6vw] font-semibold text-slate-300';
+---
+
+<Dasar judul={`${t.judul} · ${instansi.nama}`} warna={instansi.warnaUtama} layar>
+  <div
+    id="monitor"
+    class="grid h-screen grid-rows-[auto_1fr_auto]"
+    data-token={perangkat.token}
+    data-awal={JSON.stringify(awal)}
+    data-belum-ada={t.belumAda}
+  >
+    <header class="flex items-center justify-between gap-[2vw] bg-(--warna) px-[2vw] py-[1.2vh] text-(--warna-teks)">
+      <div class="flex items-center gap-[1.5vw]">
+        {instansi.logoUrl && (
+          <img src={instansi.logoUrl} alt="" class="h-[6vh] w-auto rounded bg-white p-1" />
+        )}
+        <h1 class="text-[2.6vw] font-bold">{instansi.nama}</h1>
+      </div>
+      <p
+        id="offline"
+        role="status"
+        hidden
+        class="rounded bg-red-700 px-[1vw] py-[0.5vh] text-[1.4vw] font-semibold text-white"
+      >
+        {t.offline}
+      </p>
+      <div class="text-right">
+        <p id="jam" class="font-mono text-[2.6vw] font-bold tabular-nums"></p>
+        <p id="tanggal" class="text-[1.2vw]"></p>
+      </div>
+    </header>
+
+    <main class="grid min-h-0 grid-cols-[3fr_2fr] gap-[1.5vw] p-[1.5vw]">
+      <section
+        id="utama"
+        aria-live="assertive"
+        class="flex flex-col items-center justify-center rounded-[1vw] border-[0.4vw] border-(--warna) bg-slate-900 text-center"
+      >
+        <p class="text-[2.4vw] text-slate-300">{t.nomor}</p>
+        <p id="kode" class="text-[14vw] leading-none font-black tracking-wider tabular-nums"></p>
+        <p id="loket" class="mt-[2vh] text-[5vw] font-bold"></p>
+        <p id="layanan" class="text-[2vw] text-slate-300"></p>
+      </section>
+
+      <aside class="grid min-h-0 grid-rows-[auto_auto_1fr] gap-[1.5vw]">
+        <section>
+          <h2 class={judulBagian}>{t.riwayat}</h2>
+          <ol id="riwayat" class="space-y-[0.6vh] text-[2vw]"></ol>
+        </section>
+        <section>
+          <h2 class={judulBagian}>{t.menunggu}</h2>
+          <ul id="menunggu" class="space-y-[0.6vh] text-[1.6vw]"></ul>
+        </section>
+        <section id="media" class="min-h-0 overflow-hidden rounded-[1vw]"></section>
+      </aside>
+    </main>
+
+    <footer class="overflow-hidden bg-(--warna) py-[1vh] text-(--warna-teks)">
+      <p id="berjalan" class="berjalan inline-block text-[2.2vw] whitespace-nowrap"></p>
+    </footer>
+  </div>
+
+  <div
+    id="tirai"
+    class="fixed inset-0 flex flex-col items-center justify-center gap-[3vh] bg-slate-950/90"
+  >
+    <button
+      id="mulai"
+      type="button"
+      class="rounded-[1vw] bg-(--warna) px-[5vw] py-[3vh] text-[4vw] font-bold text-(--warna-teks)"
+    >
+      {t.mulai}
+    </button>
+    <p class="text-[1.6vw]">{t.petunjukMulai}</p>
+  </div>
+</Dasar>
+
+<script>
+  import type { KeadaanMonitor } from '../../../lib/antrian/monitor.ts';
+  import { sambungAliran } from '../../../lib/sse-klien.ts';
+
+  const akar = document.querySelector<HTMLElement>('#monitor')!;
+  const el = (id: string) => document.getElementById(id)!;
+  const awal = JSON.parse(akar.dataset.awal!) as KeadaanMonitor;
+  const zona = awal.instansi.zonaWaktu;
+  const MEDIA_MS = 15_000;
+
+  function isiDaftar(ul: HTMLElement, baris: [string, string][]) {
+    ul.replaceChildren(
+      ...baris.map(([kiri, kanan]) => {
+        const li = document.createElement('li');
+        li.className = 'flex justify-between gap-[1vw] border-b border-slate-800 pb-[0.4vh]';
+        const a = document.createElement('span');
+        a.className = 'font-bold tabular-nums';
+        a.textContent = kiri;
+        const b = document.createElement('span');
+        b.textContent = kanan;
+        li.append(a, b);
+        return li;
+      }),
+    );
+  }
+
+  let mediaKunci = '';
+  let mediaTimer: ReturnType<typeof setInterval> | undefined;
+  function aturMedia(media: KeadaanMonitor['media']) {
+    const kunci = JSON.stringify(media);
+    if (kunci === mediaKunci) return;
+    mediaKunci = kunci;
+    clearInterval(mediaTimer);
+    const wadah = el('media');
+    let i = 0;
+    const tampilkan = () => {
+      const m = media[i++ % media.length]!;
+      const node =
+        m.jenis === 'video' ? document.createElement('video') : document.createElement('img');
+      node.src = m.url;
+      node.className = 'h-full w-full object-cover';
+      if (node instanceof HTMLVideoElement) {
+        Object.assign(node, { muted: true, autoplay: true, loop: true, playsInline: true });
+      } else {
+        node.alt = '';
+      }
+      wadah.replaceChildren(node);
+    };
+    wadah.replaceChildren();
+    if (media.length) tampilkan();
+    if (media.length > 1) mediaTimer = setInterval(tampilkan, MEDIA_MS);
+  }
+
+  function render(k: KeadaanMonitor) {
+    const [kini, ...riwayat] = k.panggilan;
+    el('kode').textContent = kini?.kodeTampil ?? '–';
+    el('loket').textContent = kini?.loket ?? akar.dataset.belumAda!;
+    el('layanan').textContent = kini?.layanan ?? '';
+    isiDaftar(
+      el('riwayat'),
+      riwayat.map((p) => [p.kodeTampil, p.loket]),
+    );
+    isiDaftar(
+      el('menunggu'),
+      k.menunggu.map((l) => [l.nama, String(l.jumlah)]),
+    );
+    if (el('berjalan').textContent !== k.teksBerjalan) el('berjalan').textContent = k.teksBerjalan;
+    aturMedia(k.media);
+  }
+
+  function kedipkan() {
+    const utama = el('utama');
+    utama.classList.remove('kedip');
+    void utama.offsetWidth; // restart the animation
+    utama.classList.add('kedip');
+  }
+
+  const fJam = new Intl.DateTimeFormat('id-ID', {
+    timeZone: zona,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const fTanggal = new Intl.DateTimeFormat('id-ID', {
+    timeZone: zona,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  const detik = () => {
+    const kini = new Date();
+    el('jam').textContent = fJam.format(kini);
+    el('tanggal').textContent = fTanggal.format(kini);
+  };
+  detik();
+  setInterval(detik, 1000);
+
+  render(awal);
+  sambungAliran(
+    `/api/stream?jenis=monitor&token=${encodeURIComponent(akar.dataset.token!)}`,
+    (_nama, data) => {
+      const k = data as KeadaanMonitor;
+      render(k);
+      if (k.baru) kedipkan();
+    },
+    (terhubung) => (el('offline').hidden = terhubung),
+  );
+
+  el('mulai').addEventListener('click', () => {
+    el('tirai').remove();
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+</script>
