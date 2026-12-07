@@ -20,7 +20,6 @@ const t = teks.layarQr;
     data-awal={JSON.stringify(awal)}
     data-label={t.label}
     data-ajakan={t.ajakan}
-    data-langkah={JSON.stringify(t.langkah)}
     data-ditutup={t.ditutup}
     data-kosong={t.kosong}
     data-dicabut={t.dicabut}
@@ -85,56 +84,44 @@ const t = teks.layarQr;
       kotak.append(p);
       return;
     }
-    // Info first, QR second: the QR only has to scan from arm's length, the name has to read
-    // from across the room. Sizes per number of layanan (index = n).
-    const QR = ['', 'size-[38vh]', 'size-[28vh]', 'size-[24vh]', 'size-[22vh]'][n]!;
-    const NAMA = ['', 'text-[9vh]', 'text-[8vh]', 'text-[6vh]', 'text-[4.5vh]'][n]!;
-    const AJAK = ['', 'text-[4.5vh]', 'text-[3.8vh]', 'text-[3vh]', 'text-[3vh]'][n]!;
-    const LANGKAH = n <= 2 ? 'text-[2.6vh]' : 'text-[2vh]';
-    // Wide cards (one alone, or 2x2): info left, QR right. Tall ones (2–3 side by side): stacked.
-    const baris = n === 1 || n === 4;
+    // Every card reads top to bottom: what it is, the QR in the middle, what to do. The name
+    // must read from across the room; the QR only from arm's length. Sizes per count (index n).
+    const QR = ['', 'size-[40vh]', 'size-[32vh]', 'size-[28vh]', 'size-[16vh]'][n]!;
+    const NAMA = ['', 'text-[10vh]', 'text-[8.5vh]', 'text-[6vh]', 'text-[4.5vh]'][n]!;
+    const AWALAN = [
+      '',
+      'size-[12vh] text-[7.5vh]',
+      'size-[11vh] text-[7vh]',
+      'size-[8vh] text-[5vh]',
+      'size-[6.5vh] text-[4vh]',
+    ][n]!;
+    const AJAK = ['', 'text-[5vh]', 'text-[4.4vh]', 'text-[3vh]', 'text-[2.6vh]'][n]!;
     kotak.replaceChildren(
       ...k.layanan.map((l) => {
         const kartu = document.createElement('article');
-        kartu.className = `kartu flex min-h-0 items-center justify-center gap-[3vw] p-[3vh] ${
-          baris ? 'flex-row' : 'flex-col text-center'
+        kartu.className = `kartu flex min-h-0 flex-col items-center justify-center text-center ${
+          n === 4 ? 'gap-[1.2vh] p-[2vh]' : 'gap-[2.5vh] p-[3vh]'
         }`;
 
-        const info = document.createElement('div');
-        info.className = `flex min-w-0 flex-col ${n <= 2 ? 'gap-[1.6vh]' : 'gap-[1vh]'} ${baris ? 'grow' : 'items-center'}`;
-        const label = document.createElement('p');
-        label.className = 'text-[2.2vh] font-semibold tracking-wide text-ink-muted uppercase';
-        label.textContent = d.label!;
+        const atas = document.createElement('div');
+        atas.className = 'flex min-w-0 flex-col items-center gap-[1vh]';
+        if (n < 4) {
+          const label = document.createElement('p');
+          label.className = 'text-[2.2vh] font-semibold tracking-wide text-ink-muted uppercase';
+          label.textContent = d.label!;
+          atas.append(label);
+        }
         const kepala = document.createElement('div');
         kepala.className = 'flex items-center gap-[1.5vw]';
         const awalan = document.createElement('span');
         awalan.setAttribute('aria-hidden', 'true');
-        awalan.className = `flex shrink-0 items-center justify-center rounded-[2vh] bg-primary-700 font-bold text-on-primary ${
-          n <= 2 ? 'size-[12vh] text-[7vh]' : 'size-[9vh] text-[5vh]'
-        }`;
+        awalan.className = `flex shrink-0 items-center justify-center rounded-[2vh] bg-primary-700 font-bold text-on-primary ${AWALAN}`;
         awalan.textContent = l.awalan;
         const judul = document.createElement('h2');
-        judul.className = `${NAMA} min-w-0 leading-tight font-bold break-words`;
+        judul.className = `${NAMA} min-w-0 text-left leading-tight font-bold break-words`;
         judul.textContent = l.nama;
         kepala.append(awalan, judul);
-        info.append(label, kepala);
-
-        if (l.svg) {
-          const ajak = document.createElement('p');
-          ajak.className = `${AJAK} leading-tight font-bold text-primary-700`;
-          ajak.textContent = d.ajakan!;
-          const langkah = document.createElement('ol');
-          langkah.className = `${LANGKAH} list-inside list-decimal space-y-[0.6vh] text-ink-muted`;
-          for (const teks of JSON.parse(d.langkah!) as string[]) {
-            const li = document.createElement('li');
-            li.textContent = teks;
-            langkah.append(li);
-          }
-          const hitung = document.createElement('p');
-          hitung.className = 'text-[2vh] text-ink-faint tabular-nums';
-          hitung.dataset.hitung = '1';
-          info.append(ajak, langkah, hitung);
-        }
+        atas.append(kepala);
 
         const qr = document.createElement('div');
         qr.className = `${QR} shrink-0 [&>svg]:size-full`;
@@ -150,7 +137,20 @@ const t = teks.layarQr;
           tutup.textContent = d.ditutup!;
           qr.append(tutup);
         }
-        kartu.append(info, qr);
+        kartu.append(atas, qr);
+
+        if (l.svg) {
+          const bawah = document.createElement('div');
+          bawah.className = 'flex flex-col items-center gap-[0.6vh]';
+          const ajak = document.createElement('p');
+          ajak.className = `${AJAK} leading-tight font-bold text-primary-700`;
+          ajak.textContent = d.ajakan!;
+          const hitung = document.createElement('p');
+          hitung.className = 'text-[2vh] text-ink-faint tabular-nums';
+          hitung.dataset.hitung = '1';
+          bawah.append(ajak, hitung);
+          kartu.append(bawah);
+        }
         return kartu;
       }),
     );

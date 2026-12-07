@@ -113,11 +113,6 @@ export const teks = {
     judul: 'QR pendaftaran',
     label: 'Ambil nomor antrian',
     ajakan: 'Pindai QR ini untuk ambil nomor antrian',
-    langkah: [
-      'Buka kamera ponsel Anda',
-      'Arahkan kamera ke kode QR ini',
-      'Tekan "Ambil nomor antrian"',
-    ],
     berganti: (d: number) => `Kode berganti dalam ${d} detik`,
     ditutup: 'Pendaftaran sedang ditutup',
     kosong: 'Belum ada layanan untuk layar ini. Atur di menu Perangkat.',
