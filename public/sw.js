@@ -2,7 +2,7 @@
 // Keeps the monitor's call clips available when the network drops.
 // Clips are served from the cache and refreshed in the background, so a re-recorded clip
 // takes effect on the next load.
-const CACHE = 'gilira-audio-v1';
+const CACHE = 'gilira-audio-v2'; // bump when clips change, so monitors drop old copies
 const DASAR = '/audio/id/';
 // Keep in sync with SEMUA_KLIP in src/lib/audio/audio-caller.ts.
 const KLIP = [

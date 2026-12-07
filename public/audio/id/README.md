@@ -20,15 +20,17 @@ Semua file berformat MP3 dan memakai nama persis seperti di bawah (huruf kecil).
 
 Huruf yang tidak dipakai sebagai awalan layanan boleh tidak direkam.
 
-## Placeholder
+## Klip terpasang
 
-File yang ada sekarang adalah **placeholder senyap**. Monitor menganggap klip senyap sama dengan klip
-yang hilang. Selama ada klip yang hilang atau senyap untuk sebuah panggilan, monitor membacakan
-kalimat itu dengan suara bahasa Indonesia bawaan browser (`speechSynthesis`). Jika browser tidak
-punya suara bahasa Indonesia, panggilan hanya tampil di layar dan peringatan dicatat di konsol.
+Semua klip di folder ini sudah berisi suara TTS asli (MP3 mono, 44,1 kHz, 128 kbps). Placeholder
+senyap tidak dipakai lagi. Monitor tetap menganggap klip yang hilang atau senyap sebagai tidak ada,
+lalu membacakan kalimatnya dengan suara bahasa Indonesia bawaan browser (`speechSynthesis`). Jika
+browser tidak punya suara bahasa Indonesia, panggilan hanya tampil di layar dan peringatan dicatat
+di konsol.
 
-Ganti file satu per satu dengan rekaman asli. Tidak perlu restart server. Muat ulang halaman
-monitor dua kali: muatan pertama memperbarui cache service worker, muatan kedua memakainya.
+Untuk mengganti klip, timpa file dengan nama yang sama lalu naikkan versi `CACHE` di
+`public/sw.js`. Tidak perlu restart server. Monitor yang terbuka mengambil semua klip baru saat
+halamannya dimuat ulang.
 
 ## Panduan perekaman
 
