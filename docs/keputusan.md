@@ -17,7 +17,7 @@
 
 - Sesi: token acak 256 bit di cookie `gilira_sesi`. Database hanya menyimpan hash SHA-256-nya.
 - Sesi diperpanjang ke 12 jam paling sering sekali per jam, agar tidak setiap request menulis ke database.
-- Akses diatur dari pola rute di `src/lib/auth/akses.ts`: `/admin` hanya admin, `/admin/laporan` admin dan supervisor, `/operator` operator dan supervisor (lihat "Perubahan setelah desain": admin tidak lagi memanggil antrian). Hal yang sama berlaku untuk `/api/admin` dan `/api/operator`.
+- Akses diatur dari pola rute di `src/lib/auth/akses.ts`: `/admin` hanya admin, `/operator` hanya operator (lihat "Perubahan setelah desain": admin tidak lagi memanggil antrian). Hal yang sama berlaku untuk `/api/admin` dan `/api/operator`.
 - Sesi dari instansi lain tidak berlaku di halaman instansi ini.
 - CSRF: `security.checkOrigin` bawaan Astro tetap aktif. Middleware juga menolak semua request non-GET yang `Origin`-nya kosong atau tidak sama dengan `Host`. Pembanding `Host` dipakai karena Astro melaporkan host sebagai `localhost` bila `allowedDomains` tidak diisi.
 - Rate limit disimpan di memori proses. Cukup karena aplikasi berjalan sebagai satu proses.
@@ -124,7 +124,7 @@
   - Waktu tunggu dan lama layanan dalam detik bulat, supaya tidak ada masalah tanda desimal.
   - Teks yang diawali `=`, `+`, `-`, atau `@` diberi awalan `'`, supaya tidak dijalankan sebagai rumus.
   - Excel dengan pengaturan wilayah Indonesia memakai `;` sebagai pemisah. Di sana file perlu dibuka lewat Data › Dari Teks/CSV.
-- Supervisor masuk ke halaman operator dan mendapat tautan "Laporan". Menu admin hanya menampilkan halaman yang boleh dibuka sesuai peran (`peranUntuk`).
+- Menu admin hanya menampilkan halaman yang boleh dibuka sesuai peran (`peranUntuk`).
 - Mode kiosk:
   - `?kiosk=1` memperbesar seluruh tampilan 1,5 kali lewat ukuran font root, dan hanya menampilkan isian yang wajib.
   - Halaman beranda kiosk dimuat ulang setelah 60 detik tanpa sentuhan, supaya jumlah antrian dan jam buka tetap baru.
@@ -178,7 +178,7 @@
   - `jadwal` (bawaan) mengikuti jam operasional, `buka` selalu buka (juga di hari libur), `tutup` selalu tutup.
   - Diatur admin di kartu "Pendaftaran" pada halaman Layanan & loket, lewat aksi `pendaftaran.atur` yang tercatat di log audit.
   - Saat ditutup manual, pengunjung melihat "Pendaftaran sedang ditutup oleh petugas", bukan pesan jam operasional.
-- Peran admin dan operator dipisah. `/operator` dan `/api/operator` (termasuk aliran SSE operator) hanya untuk operator dan supervisor. Admin mengatur sistem dan tidak memanggil antrian.
+- Peran admin dan operator dipisah. `/operator` dan `/api/operator` (termasuk aliran SSE operator) hanya untuk operator. Admin mengatur sistem dan tidak memanggil antrian.
   - Staf yang membuka halaman di luar perannya diarahkan ke halaman awalnya, bukan mendapat teks 403. API tetap menjawab 403.
 - Hapus layanan, loket, dan pengguna memakai hapus lunak (kolom `dihapus_pada`), bukan `DELETE`:
   - Tiket, panggilan, dan log audit merujuk ke baris itu. Menghapusnya akan merusak laporan dan riwayat.
@@ -285,6 +285,9 @@
 - Izin QR diperketat:
   - Membuka tautan QR yang basi atau palsu saat wajib QR menyala langsung mencabut izin yang masih tersimpan di browser itu, dan halaman menjelaskan bahwa kodenya kedaluwarsa. Sebelumnya, browser yang baru memindai QR segar masih bisa memakai tautan lama selama izin 10 menitnya berlaku.
   - Satu pindaian berlaku untuk satu nomor: izin dihapus begitu nomor berhasil diambil.
+- Peran supervisor dihapus atas permintaan pengguna. Peran tinggal `admin` (mengatur sistem dan melihat laporan) dan `operator` (memanggil antrian dari satu loket).
+  - Migrasi 0009 membuat ulang tabel `pengguna` dengan CHECK `peran in ('admin', 'operator')`, dan mengubah supervisor yang sudah ada menjadi operator lebih dulu, supaya mereka tetap bisa memanggil dari loketnya.
+  - Drizzle menjalankan migrasi di dalam transaksi, sedangkan `PRAGMA foreign_keys=OFF` diabaikan di dalam transaksi, jadi membuat ulang tabel yang dirujuk tabel lain gagal. `migrasi()` kini mematikan foreign key di koneksi sebelum migrasi, menjalankan `foreign_key_check` setelahnya, lalu menyalakannya lagi, sesuai prosedur perubahan skema di dokumentasi SQLite.
 
 ## Dependency
 

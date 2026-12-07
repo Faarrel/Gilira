@@ -11,7 +11,7 @@ import {
   type AnySQLiteColumn,
 } from 'drizzle-orm/sqlite-core';
 
-export const PERAN = ['admin', 'supervisor', 'operator'] as const;
+export const PERAN = ['admin', 'operator'] as const;
 export const MODE_PENDAFTARAN = ['jadwal', 'buka', 'tutup'] as const;
 export type ModePendaftaran = (typeof MODE_PENDAFTARAN)[number];
 /**

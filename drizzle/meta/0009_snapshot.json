@@ -1,0 +1,1404 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "284e06e8-52be-4f81-be98-105ca166c62d",
+  "prevId": "220205d7-4b4b-40a6-b76f-dc82e93376ce",
+  "tables": {
+    "instansi": {
+      "name": "instansi",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "logo_url": {
+          "name": "logo_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "warna_utama": {
+          "name": "warna_utama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'#1d4ed8'"
+        },
+        "zona_waktu": {
+          "name": "zona_waktu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'Asia/Jakarta'"
+        },
+        "waktu_layanan_default_detik": {
+          "name": "waktu_layanan_default_detik",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 300
+        },
+        "maks_panggil_ulang": {
+          "name": "maks_panggil_ulang",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 3
+        },
+        "wajib_no_hp": {
+          "name": "wajib_no_hp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "prioritas_aktif": {
+          "name": "prioritas_aktif",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "mode_pendaftaran": {
+          "name": "mode_pendaftaran",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'jadwal'"
+        },
+        "batas_lokasi": {
+          "name": "batas_lokasi",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "lokasi_lat": {
+          "name": "lokasi_lat",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "lokasi_lng": {
+          "name": "lokasi_lng",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "radius_meter": {
+          "name": "radius_meter",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 150
+        },
+        "wajib_qr": {
+          "name": "wajib_qr",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "instansi_slug_unique": {
+          "name": "instansi_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "jam_operasional": {
+      "name": "jam_operasional",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "instansi_id": {
+          "name": "instansi_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hari": {
+          "name": "hari",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "buka": {
+          "name": "buka",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tutup": {
+          "name": "tutup",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "libur": {
+          "name": "libur",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "jam_operasional_instansi_id_hari_unique": {
+          "name": "jam_operasional_instansi_id_hari_unique",
+          "columns": [
+            "instansi_id",
+            "hari"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "jam_operasional_instansi_id_instansi_id_fk": {
+          "name": "jam_operasional_instansi_id_instansi_id_fk",
+          "tableFrom": "jam_operasional",
+          "tableTo": "instansi",
+          "columnsFrom": [
+            "instansi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "hari_valid": {
+          "name": "hari_valid",
+          "value": "hari between 0 and 6"
+        }
+      }
+    },
+    "layanan": {
+      "name": "layanan",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "instansi_id": {
+          "name": "instansi_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "awalan": {
+          "name": "awalan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "kuota_harian": {
+          "name": "kuota_harian",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "urutan_tampil": {
+          "name": "urutan_tampil",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "dihapus_pada": {
+          "name": "dihapus_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "layanan_instansi_id_awalan_unique": {
+          "name": "layanan_instansi_id_awalan_unique",
+          "columns": [
+            "instansi_id",
+            "awalan"
+          ],
+          "isUnique": true,
+          "where": "dihapus_pada is null"
+        },
+        "layanan_instansi_id_slug_unique": {
+          "name": "layanan_instansi_id_slug_unique",
+          "columns": [
+            "instansi_id",
+            "slug"
+          ],
+          "isUnique": true,
+          "where": "dihapus_pada is null"
+        }
+      },
+      "foreignKeys": {
+        "layanan_instansi_id_instansi_id_fk": {
+          "name": "layanan_instansi_id_instansi_id_fk",
+          "tableFrom": "layanan",
+          "tableTo": "instansi",
+          "columnsFrom": [
+            "instansi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "awalan_valid": {
+          "name": "awalan_valid",
+          "value": "length(awalan) between 1 and 2"
+        }
+      }
+    },
+    "log_audit": {
+      "name": "log_audit",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "instansi_id": {
+          "name": "instansi_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pengguna_id": {
+          "name": "pengguna_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "aksi": {
+          "name": "aksi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "detail": {
+          "name": "detail",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "log_audit_instansi_id_instansi_id_fk": {
+          "name": "log_audit_instansi_id_instansi_id_fk",
+          "tableFrom": "log_audit",
+          "tableTo": "instansi",
+          "columnsFrom": [
+            "instansi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "log_audit_pengguna_id_pengguna_id_fk": {
+          "name": "log_audit_pengguna_id_pengguna_id_fk",
+          "tableFrom": "log_audit",
+          "tableTo": "pengguna",
+          "columnsFrom": [
+            "pengguna_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "loket": {
+      "name": "loket",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "instansi_id": {
+          "name": "instansi_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nomor_tampil": {
+          "name": "nomor_tampil",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "dihapus_pada": {
+          "name": "dihapus_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "loket_instansi_id_instansi_id_fk": {
+          "name": "loket_instansi_id_instansi_id_fk",
+          "tableFrom": "loket",
+          "tableTo": "instansi",
+          "columnsFrom": [
+            "instansi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "loket_layanan": {
+      "name": "loket_layanan",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "loket_id": {
+          "name": "loket_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "layanan_id": {
+          "name": "layanan_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "loket_layanan_loket_id_layanan_id_unique": {
+          "name": "loket_layanan_loket_id_layanan_id_unique",
+          "columns": [
+            "loket_id",
+            "layanan_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "loket_layanan_loket_id_loket_id_fk": {
+          "name": "loket_layanan_loket_id_loket_id_fk",
+          "tableFrom": "loket_layanan",
+          "tableTo": "loket",
+          "columnsFrom": [
+            "loket_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "loket_layanan_layanan_id_layanan_id_fk": {
+          "name": "loket_layanan_layanan_id_layanan_id_fk",
+          "tableFrom": "loket_layanan",
+          "tableTo": "layanan",
+          "columnsFrom": [
+            "layanan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "panggilan": {
+      "name": "panggilan",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tiket_id": {
+          "name": "tiket_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "loket_id": {
+          "name": "loket_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pengguna_id": {
+          "name": "pengguna_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dipanggil_pada": {
+          "name": "dipanggil_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "panggilan_tiket_id_tiket_id_fk": {
+          "name": "panggilan_tiket_id_tiket_id_fk",
+          "tableFrom": "panggilan",
+          "tableTo": "tiket",
+          "columnsFrom": [
+            "tiket_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "panggilan_loket_id_loket_id_fk": {
+          "name": "panggilan_loket_id_loket_id_fk",
+          "tableFrom": "panggilan",
+          "tableTo": "loket",
+          "columnsFrom": [
+            "loket_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "panggilan_pengguna_id_pengguna_id_fk": {
+          "name": "panggilan_pengguna_id_pengguna_id_fk",
+          "tableFrom": "panggilan",
+          "tableTo": "pengguna",
+          "columnsFrom": [
+            "pengguna_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "jenis_valid": {
+          "name": "jenis_valid",
+          "value": "jenis in ('baru', 'ulang')"
+        }
+      }
+    },
+    "pengaturan_monitor": {
+      "name": "pengaturan_monitor",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "instansi_id": {
+          "name": "instansi_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "teks_berjalan": {
+          "name": "teks_berjalan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "tampilkan_riwayat": {
+          "name": "tampilkan_riwayat",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 5
+        },
+        "tema": {
+          "name": "tema",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'gelap'"
+        },
+        "media_samping": {
+          "name": "media_samping",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        }
+      },
+      "indexes": {
+        "pengaturan_monitor_instansi_id_unique": {
+          "name": "pengaturan_monitor_instansi_id_unique",
+          "columns": [
+            "instansi_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "pengaturan_monitor_instansi_id_instansi_id_fk": {
+          "name": "pengaturan_monitor_instansi_id_instansi_id_fk",
+          "tableFrom": "pengaturan_monitor",
+          "tableTo": "instansi",
+          "columnsFrom": [
+            "instansi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "pengguna": {
+      "name": "pengguna",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "instansi_id": {
+          "name": "instansi_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hash_password": {
+          "name": "hash_password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "peran": {
+          "name": "peran",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "loket_id": {
+          "name": "loket_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "dihapus_pada": {
+          "name": "dihapus_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "pengguna_instansi_id_username_unique": {
+          "name": "pengguna_instansi_id_username_unique",
+          "columns": [
+            "instansi_id",
+            "username"
+          ],
+          "isUnique": true,
+          "where": "dihapus_pada is null"
+        }
+      },
+      "foreignKeys": {
+        "pengguna_instansi_id_instansi_id_fk": {
+          "name": "pengguna_instansi_id_instansi_id_fk",
+          "tableFrom": "pengguna",
+          "tableTo": "instansi",
+          "columnsFrom": [
+            "instansi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "pengguna_loket_id_loket_id_fk": {
+          "name": "pengguna_loket_id_loket_id_fk",
+          "tableFrom": "pengguna",
+          "tableTo": "loket",
+          "columnsFrom": [
+            "loket_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "peran_valid": {
+          "name": "peran_valid",
+          "value": "peran in ('admin', 'operator')"
+        }
+      }
+    },
+    "perangkat_monitor": {
+      "name": "perangkat_monitor",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "instansi_id": {
+          "name": "instansi_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'panggilan'"
+        },
+        "layanan_ditampilkan": {
+          "name": "layanan_ditampilkan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "loket_ditampilkan": {
+          "name": "loket_ditampilkan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "perangkat_monitor_token_unique": {
+          "name": "perangkat_monitor_token_unique",
+          "columns": [
+            "token"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "perangkat_monitor_instansi_id_instansi_id_fk": {
+          "name": "perangkat_monitor_instansi_id_instansi_id_fk",
+          "tableFrom": "perangkat_monitor",
+          "tableTo": "instansi",
+          "columnsFrom": [
+            "instansi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "sesi": {
+      "name": "sesi",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pengguna_id": {
+          "name": "pengguna_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hash_id_sesi": {
+          "name": "hash_id_sesi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kedaluwarsa_pada": {
+          "name": "kedaluwarsa_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "sesi_hash_id_sesi_unique": {
+          "name": "sesi_hash_id_sesi_unique",
+          "columns": [
+            "hash_id_sesi"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "sesi_pengguna_id_pengguna_id_fk": {
+          "name": "sesi_pengguna_id_pengguna_id_fk",
+          "tableFrom": "sesi",
+          "tableTo": "pengguna",
+          "columnsFrom": [
+            "pengguna_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "tiket": {
+      "name": "tiket",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dibuat_pada": {
+          "name": "dibuat_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "diubah_pada": {
+          "name": "diubah_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "instansi_id": {
+          "name": "instansi_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "layanan_id": {
+          "name": "layanan_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tanggal_antrian": {
+          "name": "tanggal_antrian",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nomor_urut": {
+          "name": "nomor_urut",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kode_tampil": {
+          "name": "kode_tampil",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kode_publik": {
+          "name": "kode_publik",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'menunggu'"
+        },
+        "prioritas": {
+          "name": "prioritas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "nama_pengunjung": {
+          "name": "nama_pengunjung",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "no_hp": {
+          "name": "no_hp",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_pengunjung": {
+          "name": "id_pengunjung",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "loket_id": {
+          "name": "loket_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "jumlah_dipanggil": {
+          "name": "jumlah_dipanggil",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "dipanggil_pada": {
+          "name": "dipanggil_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "mulai_dilayani_pada": {
+          "name": "mulai_dilayani_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "selesai_pada": {
+          "name": "selesai_pada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "catatan": {
+          "name": "catatan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "transfer_ke_id": {
+          "name": "transfer_ke_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "tiket_kode_publik_unique": {
+          "name": "tiket_kode_publik_unique",
+          "columns": [
+            "kode_publik"
+          ],
+          "isUnique": true
+        },
+        "tiket_antrian": {
+          "name": "tiket_antrian",
+          "columns": [
+            "instansi_id",
+            "tanggal_antrian",
+            "status"
+          ],
+          "isUnique": false
+        },
+        "tiket_layanan_id_tanggal_antrian_nomor_urut_unique": {
+          "name": "tiket_layanan_id_tanggal_antrian_nomor_urut_unique",
+          "columns": [
+            "layanan_id",
+            "tanggal_antrian",
+            "nomor_urut"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "tiket_instansi_id_instansi_id_fk": {
+          "name": "tiket_instansi_id_instansi_id_fk",
+          "tableFrom": "tiket",
+          "tableTo": "instansi",
+          "columnsFrom": [
+            "instansi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tiket_layanan_id_layanan_id_fk": {
+          "name": "tiket_layanan_id_layanan_id_fk",
+          "tableFrom": "tiket",
+          "tableTo": "layanan",
+          "columnsFrom": [
+            "layanan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tiket_loket_id_loket_id_fk": {
+          "name": "tiket_loket_id_loket_id_fk",
+          "tableFrom": "tiket",
+          "tableTo": "loket",
+          "columnsFrom": [
+            "loket_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tiket_transfer_ke_id_tiket_id_fk": {
+          "name": "tiket_transfer_ke_id_tiket_id_fk",
+          "tableFrom": "tiket",
+          "tableTo": "tiket",
+          "columnsFrom": [
+            "transfer_ke_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "status_valid": {
+          "name": "status_valid",
+          "value": "status in ('menunggu', 'dipanggil', 'dilayani', 'selesai', 'dilewati', 'ditahan', 'dibatalkan')"
+        },
+        "prioritas_valid": {
+          "name": "prioritas_valid",
+          "value": "prioritas in (0, 1)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

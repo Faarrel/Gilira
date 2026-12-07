@@ -18,5 +18,21 @@ export type Db = ReturnType<typeof bukaDb>;
 /** A connection or an open transaction: repository functions accept either. */
 export type Kueri = BaseSQLiteDatabase<'sync', RunResult, typeof skema>;
 
-// Resolved from the working directory: run from the project root.
-export const migrasi = (db: Db) => migrate(db, { migrationsFolder: './drizzle' });
+/**
+ * Applies pending migrations (folder resolved from the working directory: run from the project
+ * root). A migration that rebuilds a table (SQLite cannot alter a CHECK) drops a table others
+ * point at, and the migrator runs inside a transaction, where PRAGMA foreign_keys is ignored.
+ * So, as the SQLite docs prescribe for schema changes: foreign keys off around the run, then a
+ * full check before switching them back on.
+ */
+export function migrasi(db: Db) {
+  const sqlite = db.$client;
+  sqlite.pragma('foreign_keys = OFF');
+  try {
+    migrate(db, { migrationsFolder: './drizzle' });
+    const rusak = sqlite.pragma('foreign_key_check') as unknown[];
+    if (rusak.length) throw new Error(`Migrasi meninggalkan ${rusak.length} rujukan yang rusak.`);
+  } finally {
+    sqlite.pragma('foreign_keys = ON');
+  }
+}

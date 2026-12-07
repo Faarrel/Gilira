@@ -65,7 +65,7 @@ Gunakan nama tabel dan kolom berbahasa Indonesia seperti berikut. Semua tabel pu
 
 - **instansi**: `slug` (unik), `nama`, `logo_url`, `warna_utama`, `zona_waktu` (default `Asia/Jakarta`), `waktu_layanan_default_detik` (default 300), `maks_panggil_ulang` (default 3).
 - **jam_operasional**: `instansi_id`, `hari` (0 sampai 6), `buka`, `tutup`, `libur` (boolean).
-- **pengguna**: `instansi_id`, `nama`, `email` atau `username` (unik per instansi), `hash_password`, `peran` (`admin`, `supervisor`, `operator`), `aktif`.
+- **pengguna**: `instansi_id`, `nama`, `email` atau `username` (unik per instansi), `hash_password`, `peran` (`admin`, `operator`), `aktif`.
 - **sesi**: `pengguna_id`, `hash_id_sesi`, `kedaluwarsa_pada`.
 - **layanan**: `instansi_id`, `nama`, `awalan` (satu atau dua huruf, unik per instansi), `kuota_harian` (boleh kosong), `aktif`, `urutan_tampil`.
 - **loket**: `instansi_id`, `nama` (misalnya "Loket 1"), `nomor_tampil`, `aktif`.
@@ -153,7 +153,7 @@ Tulis tes konkurensi: dua operator memanggil bersamaan tidak boleh mendapat tike
 - Daftar diperbarui real-time lewat SSE.
 
 ### 7.5 Admin (`/[instansi]/admin`)
-- Hanya peran `admin` (dan `supervisor` untuk laporan).
+- Hanya peran `admin`.
 - **Layanan dan loket**: tambah, ubah, nonaktifkan, atur relasi loket dan layanan.
 - **Pengguna**: tambah, ubah peran, reset password, nonaktifkan.
 - **Perangkat monitor**: buat token, tampilkan URL dan QR, cabut token.
