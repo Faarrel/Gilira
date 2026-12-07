@@ -36,7 +36,7 @@ const namaLoket = (ids: number[]) =>
     </button>
     <div class="grid gap-4 p-5 lg:grid-cols-2">
       {aktif.map((p) => (
-        <article class="flex gap-4 rounded-xl border border-line p-4">
+        <article class="flex flex-col gap-4 rounded-xl border border-line p-4 sm:flex-row">
           <div class="w-28 shrink-0" aria-hidden="true" set:html={renderSVG(alamat(p.token))} />
           <div class="min-w-0 grow space-y-2">
             <div class="flex flex-wrap items-center gap-2">

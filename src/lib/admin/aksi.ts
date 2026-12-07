@@ -12,6 +12,9 @@ import { teks } from '../teks.ts';
 import { waktuLokal } from '../waktu.ts';
 
 const t = teks.admin.galat;
+// Phone GPS indoors is often off by tens of metres: a smaller circle would turn away people
+// standing at the counter.
+const MIN_RADIUS = 50;
 
 // Admin forms post strings: an empty field means "not set", an unticked box is absent.
 const kosong = (v: unknown) => (v === '' || v === null ? undefined : v);
@@ -103,6 +106,15 @@ export const skemaAdmin = z.discriminatedUnion('aksi', [
       .refine((h) => h.every((j) => j.libur || j.buka < j.tutup), t.bukaTutup),
   }),
   z.object({ aksi: z.literal('pendaftaran.atur'), mode: z.enum(MODE_PENDAFTARAN) }),
+  z
+    .object({
+      aksi: z.literal('lokasi.simpan'),
+      batasLokasi: centang,
+      lat: z.preprocess(kosong, z.coerce.number().min(-90).max(90).optional()),
+      lng: z.preprocess(kosong, z.coerce.number().min(-180).max(180).optional()),
+      radiusMeter: bulat(MIN_RADIUS, 5000),
+    })
+    .refine((a) => !a.batasLokasi || (a.lat !== undefined && a.lng !== undefined), t.titikLokasi),
   z.object({
     aksi: z.literal('tampilan.simpan'),
     teksBerjalan: z.string().trim().max(500),
@@ -280,6 +292,15 @@ function ubah(q: Kueri, { instansiId, penggunaId }: Pelaku, a: AksiAdmin, hash?:
         instansiId,
         a.jam.map((j, hari) => ({ ...j, hari })),
       );
+      return { pesan: p, id: instansiId };
+    }
+    case 'lokasi.simpan': {
+      repo.ubahInstansi(q, instansiId, {
+        batasLokasi: a.batasLokasi,
+        lokasiLat: a.lat ?? null,
+        lokasiLng: a.lng ?? null,
+        radiusMeter: a.radiusMeter,
+      });
       return { pesan: p, id: instansiId };
     }
     case 'pendaftaran.atur': {

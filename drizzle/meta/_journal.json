@@ -50,6 +50,13 @@
       "when": 1796664565261,
       "tag": "0006_operator-loket",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796665661661,
+      "tag": "0007_batas-lokasi",
+      "breakpoints": true
     }
   ]
 }

@@ -2,16 +2,19 @@
 import { sambungAliran } from './sse-klien.ts';
 
 /**
- * Registration pages: reload as soon as registration opens or closes, so the cards and the
- * form always match what the server accepts. Reads `data-slug` and `data-buka` from `el`.
+ * Registration pages: reload as soon as registration opens or closes or the location limit is
+ * switched, so the form always matches what the server accepts. Reads `data-slug`,
+ * `data-buka` and `data-lokasi` from `el`.
  */
 export function pantauPendaftaran(el: HTMLElement | null) {
   if (!el) return;
-  const buka = el.dataset.buka === 'true';
   sambungAliran(
     `/api/stream?jenis=daftar&instansi=${encodeURIComponent(el.dataset.slug!)}`,
     (_nama, data) => {
-      if ((data as { buka: boolean }).buka !== buka) location.reload();
+      const d = data as { buka: boolean; lokasi: boolean };
+      if (String(d.buka) !== el.dataset.buka || String(d.lokasi) !== el.dataset.lokasi) {
+        location.reload();
+      }
     },
   );
 }

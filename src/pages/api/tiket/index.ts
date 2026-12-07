@@ -10,7 +10,8 @@ import { ipKlien, json } from '../../../lib/http.ts';
 import { teks } from '../../../lib/teks.ts';
 
 // Anti-spam per IP (there is no identity check on visitors): a short burst limit and an
-// hourly cap. A kiosk or guest Wi-Fi shared by many visitors is listed in IP_KIOSK and exempt.
+// hourly cap. A kiosk or guest Wi-Fi shared by many visitors is listed in IP_KIOSK and exempt
+// (from the location limit too: such a network is on site).
 const perMenit = buatPembatas(3, 60_000);
 const perJam = buatPembatas(10, 3_600_000);
 const ipBebas = new Set(
@@ -51,6 +52,7 @@ export const POST: APIRoute = async (context) => {
     const tiket = ambilTiket(db, instansi, {
       ...data,
       idPengunjung: kiosk ? idPengunjungBaru() : pastikanPengunjung(context.cookies),
+      bebasLokasi: ipBebas.has(ip),
     });
     kabarkan(instansi.id, 'tiket.dibuat', { tiketId: tiket.id, layananId: tiket.layananId });
     return json({ kode: tiket.kodePublik, url: `/ticket/${tiket.kodePublik}` }, 201);

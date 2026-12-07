@@ -336,6 +336,29 @@ describe('pengguna', () => {
     await ditolak(jalankan(ubah), 'Data tidak ditemukan.');
   });
 
+  it('batas lokasi butuh titik, radius minimal 50 m', async () => {
+    const atur = (data: object) => skemaAdmin.safeParse({ aksi: 'lokasi.simpan', ...data });
+    expect(pesanSalah(atur({ batasLokasi: 'on', radiusMeter: '150' }).error!)).toBe(
+      'Isi titik lokasi (lintang dan bujur) sebelum menyalakan batas lokasi.',
+    );
+    expect(atur({ lat: '-6.2', lng: '106.8', radiusMeter: '10' }).success).toBe(false);
+    await jalankan({
+      aksi: 'lokasi.simpan',
+      batasLokasi: 'on',
+      lat: '-6.2',
+      lng: '106.8',
+      radiusMeter: '200',
+    });
+    expect(repo.cariInstansiId(db, 1)).toMatchObject({
+      batasLokasi: true,
+      lokasiLat: -6.2,
+      lokasiLng: 106.8,
+      radiusMeter: 200,
+    });
+    await jalankan({ aksi: 'lokasi.simpan', lat: '', lng: '', radiusMeter: '200' });
+    expect(repo.cariInstansiId(db, 1)?.batasLokasi).toBe(false);
+  });
+
   it('password pendek ditolak', () => {
     const r = skemaAdmin.safeParse({ aksi: 'pengguna.reset', id: 1, password: 'pendek' });
     expect(pesanSalah(r.error!)).toBe('Password minimal 8 karakter.');

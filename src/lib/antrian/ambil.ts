@@ -7,6 +7,7 @@ import { teks } from '../teks.ts';
 import { waktuLokal } from '../waktu.ts';
 import { kodeTampil } from './format.ts';
 import { Ditolak } from './galat.ts';
+import { jarakMeter } from './lokasi.ts';
 
 const t = teks.ambil;
 
@@ -28,11 +29,31 @@ export const skemaAmbil = z.object({
     .transform((v) => v || null),
   noHp: skemaHp.optional().transform((v) => v ?? null),
   prioritas: z.boolean().optional().default(false),
+  // The visitor's browser location; used for the check only, never stored.
+  lokasi: z
+    .object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) })
+    .optional(),
 });
 
 export type AmbilMasukan = Omit<z.output<typeof skemaAmbil>, 'instansi'> & {
   idPengunjung: string;
+  /** A listed kiosk is on site by definition (and may have no location sensor). */
+  bebasLokasi?: boolean;
 };
+
+/**
+ * Rejects a visitor outside the instansi's radius when the location limit is on.
+ * shortcut: trusts the location the browser sends, which a determined user can fake; it
+ * stops casual remote sign-ups, not fraud.
+ */
+function periksaLokasi(inst: Instansi, m: AmbilMasukan) {
+  if (!inst.batasLokasi || m.bebasLokasi || inst.lokasiLat === null || inst.lokasiLng === null) {
+    return;
+  }
+  if (!m.lokasi) throw new Ditolak(t.perluLokasi, 403);
+  const jarak = jarakMeter(m.lokasi, { lat: inst.lokasiLat, lng: inst.lokasiLng });
+  if (jarak > inst.radiusMeter) throw new Ditolak(t.diluarRadius(inst.radiusMeter), 403);
+}
 
 const ALFABET = 'abcdefghjkmnpqrstuvwxyz23456789'; // no 0/o, 1/i/l
 export const kodePublikBaru = () =>
@@ -51,6 +72,7 @@ export function sedangBuka(q: Kueri, inst: Instansi, kini: Date) {
 
 export function ambilTiket(db: Db, inst: Instansi, m: AmbilMasukan, kini = new Date()) {
   if (inst.wajibNoHp && !m.noHp) throw new Ditolak(t.wajibHp, 400);
+  periksaLokasi(inst, m);
 
   // IMMEDIATE takes the write lock first, so two requests cannot read the same max number.
   return db.transaction(

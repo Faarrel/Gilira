@@ -247,6 +247,17 @@
   - Satu loket boleh dipakai beberapa akun (misalnya shift pagi dan sore).
 - Halaman operator tanpa pintasan keyboard, karena tombol bisa tertekan tanpa sengaja. Kartu tiket aktif punya satu tombol besar yang berganti sesuai langkah: Panggil berikutnya, lalu Mulai layani, lalu Selesai. Panggil ulang, Lewati, dan Tahan hanya muncul saat ada tiket aktif.
 - Logo Gilira (`public/logo/gilira.webp`, 256 px, dari `public/logo/Gilira.png`) dipakai di header situs, login, menu staf, dan favicon. Logo yang diunggah admin hanya tampil di monitor.
+  - Warna logo disamakan dengan palet situs oleh `scripts/warna-logo.ts`: biru tua menjadi `primary-900`, biru menjadi `primary-500`. Varian `gilira-terang.webp` (putih dan teal muda) dipakai di sidebar staf yang gelap, tanpa kotak putih. Skrip memakai `sharp` yang sudah terpasang bersama Astro, jadi tidak ada dependency baru. Jalankan ulang bila `Gilira.png` diganti.
+- Font tetap Poppins, tetapi teks dasar 16 px dengan ketebalan 500 (sebelumnya 14 px, 400), tombol dan label 600, dan `text-xs`/`text-sm` naik satu langkah (13 dan 15 px). Tidak ada file font baru: berat 500 sudah ada.
+- Halaman 404 khusus (`src/pages/404.astro`). Halaman yang tidak menemukan datanya mengembalikan `new Response(null, { status: 404 })`; Astro hanya menampilkan 404.astro untuk respons 404 tanpa isi.
+  - Di `npm run dev`, halaman 404 tampil tanpa CSS karena CSP memblokir style inline dari Vite di halaman error. Build produksi tidak terkena (diuji di e2e).
+- Responsive: tabel di dalam wadah gulir diberi `position: relative`, karena label `sr-only` di dalamnya (posisi absolut) melebarkan seluruh halaman di ponsel. Tombol boleh turun baris. Di ponsel, kartu tiket aktif operator tampil paling atas dan statistik jadi satu baris. Diperiksa di 375, 768, 1280×720, dan 1440 px.
+- Batas lokasi pendaftaran, bisa dinyalakan dan dimatikan admin di Pengaturan (kolom `batas_lokasi`, `lokasi_lat`, `lokasi_lng`, `radius_meter`, migrasi 0007).
+  - Saat menyala, halaman layanan meminta lokasi browser sebelum mengambil nomor, dan server menolak bila lokasi tidak dikirim atau jaraknya (haversine) melebihi radius. Lokasi pengunjung hanya dipakai untuk pengecekan, tidak disimpan atau dicatat.
+  - Radius minimal 50 m (bawaan 150 m), karena GPS di dalam gedung bisa meleset puluhan meter.
+  - IP di `IP_KIOSK` dibebaskan: kiosk ada di lokasi dan sering tidak punya GPS. Penanda `kiosk` dari browser tidak membebaskan, karena bisa dipalsukan.
+  - Batasan: lokasi dikirim oleh browser, jadi orang yang sengaja memalsukan GPS tetap bisa lolos. Fitur ini mencegah pendaftaran iseng dari jauh, bukan penipuan. Geolocation hanya berjalan di HTTPS (atau localhost).
+  - Halaman layanan yang terbuka memuat ulang sendiri saat fitur dinyalakan atau dimatikan (aliran `jenis=daftar` kini juga mengirim `lokasi`).
 
 ## Dependency
 

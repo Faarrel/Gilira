@@ -84,7 +84,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
 
   await admin.goto('/admin/settings');
   await admin.getByLabel('Nama', { exact: true }).fill('Klinik E2E');
-  await admin.getByRole('button', { name: 'Simpan' }).click();
+  await admin.getByRole('button', { name: 'Simpan' }).first().click(); // the identity form
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
   await expect(monitor.locator('#nama')).toHaveText('Klinik E2E', REALTIME);
   await expect(monitor.locator('#kode')).toHaveText('A001'); // still the same page
@@ -100,4 +100,11 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(pengunjung.getByText('Pendaftaran sedang ditutup oleh petugas.')).toBeVisible(
     REALTIME,
   );
+
+  // Unknown addresses get the styled 404 page, not a bare error.
+  const tidakAda = await pengunjung.goto('/alamat-yang-tidak-ada');
+  expect(tidakAda?.status()).toBe(404);
+  const judul = pengunjung.getByRole('heading', { name: 'Halaman tidak ditemukan' });
+  await expect(judul).toBeVisible();
+  expect(await judul.evaluate((h) => getComputedStyle(h).fontFamily)).toContain('Poppins');
 });

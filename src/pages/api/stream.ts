@@ -49,12 +49,13 @@ export const GET: APIRoute = ({ url, request, cookies }) => {
     const inst = cariInstansi(db, m.instansi);
     if (!inst) return json({ pesan: teks.galat.masukan }, 404);
     instansiId = inst.id;
-    // Registration pages reload when this flips (an admin opening or closing registration).
+    // Registration pages reload when this flips (an admin opening or closing registration, or
+    // switching the location limit).
     // shortcut: a scheduled opening/closing time shows on the next event of the instansi, not
     // exactly on the minute; add a timer here if that matters.
     lihat = () => {
       const kini = cariInstansi(db, m.instansi);
-      return kini && { buka: sedangBuka(db, kini, new Date()) };
+      return kini && { buka: sedangBuka(db, kini, new Date()), lokasi: kini.batasLokasi };
     };
   } else {
     const token = cookies.get(COOKIE_SESI)?.value;

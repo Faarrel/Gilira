@@ -128,6 +128,66 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
       <p data-pesan role="alert" class="galat"></p>
     </div>
   </form>
+
+  <form data-aksi="lokasi.simpan" id="lokasi" class="mt-6 space-y-6" data-gagal={tp.lokasiGagal}>
+    <Kartu judul={tp.lokasi}>
+      <div class="space-y-4 p-5">
+        <label class="centang">
+          <input name="batasLokasi" type="checkbox" checked={instansi.batasLokasi} class="kotak" />
+          {tp.lokasiAktif}
+        </label>
+        <p class="bantu">{tp.bantuLokasi}</p>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <Isian label={tp.lat}>
+            <input
+              name="lat"
+              type="number"
+              step="any"
+              min="-90"
+              max="90"
+              value={instansi.lokasiLat ?? ''}
+              class="kolom"
+            />
+          </Isian>
+          <Isian label={tp.lng}>
+            <input
+              name="lng"
+              type="number"
+              step="any"
+              min="-180"
+              max="180"
+              value={instansi.lokasiLng ?? ''}
+              class="kolom"
+            />
+          </Isian>
+          <Isian label={tp.radius} bantu={tp.bantuRadius}>
+            <input
+              name="radiusMeter"
+              type="number"
+              required
+              min="50"
+              max="5000"
+              value={instansi.radiusMeter}
+              class="kolom"
+            />
+          </Isian>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" data-pakai-lokasi class="tombol tombol-sekunder">
+            <Ikon nama="lokasi" />
+            {tp.pakaiLokasi}
+          </button>
+          <a data-peta target="_blank" rel="noopener noreferrer" class="text-primary-700 underline">
+            {tp.lihatPeta}
+          </a>
+        </div>
+      </div>
+    </Kartu>
+    <div class="flex items-center gap-4">
+      <button class="tombol tombol-utama">{t.simpan}</button>
+      <p data-pesan role="alert" class="galat"></p>
+    </div>
+  </form>
 </Admin>
 
 <script>
@@ -172,6 +232,36 @@ if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
     } catch {
       pesan.textContent = akar.dataset.gagal!;
     }
+  });
+
+  // Location limit: fill the point from this device and link to a map to check it.
+  const lokasi = document.querySelector<HTMLFormElement>('#lokasi')!;
+  const lat = lokasi.querySelector<HTMLInputElement>('[name="lat"]')!;
+  const lng = lokasi.querySelector<HTMLInputElement>('[name="lng"]')!;
+  const peta = lokasi.querySelector<HTMLAnchorElement>('[data-peta]')!;
+  const perbaruiPeta = () => {
+    peta.hidden = !lat.value || !lng.value;
+    peta.href = `https://www.openstreetmap.org/?mlat=${lat.value}&mlon=${lng.value}#map=18/${lat.value}/${lng.value}`;
+  };
+  perbaruiPeta();
+  lat.addEventListener('input', perbaruiPeta);
+  lng.addEventListener('input', perbaruiPeta);
+  lokasi.querySelector('[data-pakai-lokasi]')!.addEventListener('click', () => {
+    const pesanLokasi = lokasi.querySelector<HTMLElement>('[data-pesan]')!;
+    pesanLokasi.textContent = '';
+    if (!navigator.geolocation) {
+      pesanLokasi.textContent = lokasi.dataset.gagal!;
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        lat.value = coords.latitude.toFixed(6);
+        lng.value = coords.longitude.toFixed(6);
+        perbaruiPeta();
+      },
+      () => (pesanLokasi.textContent = lokasi.dataset.gagal!),
+      { enableHighAccuracy: true, timeout: 15_000 },
+    );
   });
 
   akar.querySelector('[data-hapus-logo]')?.addEventListener('click', async () => {

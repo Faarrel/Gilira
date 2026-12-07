@@ -1,0 +1,23 @@
+---
+// Rendered by Astro for unknown paths and for pages that return an empty 404 response.
+import Dasar from '../components/Dasar.astro';
+import Ikon from '../components/Ikon.astro';
+import { teks } from '../lib/teks.ts';
+
+const t = teks.tidakDitemukan;
+---
+
+<Dasar judul={t.judul} class="flex items-center justify-center p-4">
+  <main class="kartu flex w-full max-w-md flex-col items-center gap-4 p-8 text-center">
+    <img src="/logo/gilira.webp" alt="Gilira" class="size-16 object-contain" />
+    <p class="text-6xl font-bold text-primary-700 tabular-nums" aria-hidden="true">
+      404
+    </p>
+    <h1 class="text-xl font-semibold">{t.judul}</h1>
+    <p class="text-ink-muted">{t.isi}</p>
+    <a href="/" class="tombol tombol-utama">
+      <Ikon nama="kembali" />
+      {t.beranda}
+    </a>
+  </main>
+</Dasar>

@@ -10,7 +10,7 @@ const perangkat = cariPerangkatMonitor(db, Astro.params.token!);
 const awal = perangkat && keadaanMonitor(db, perangkat.token);
 const instansi = awal && cariInstansiId(db, perangkat.instansiId);
 if (!instansi) {
-  return new Response('404', { status: 404 });
+  return new Response(null, { status: 404 });
 }
 Astro.response.headers.set('Cache-Control', 'no-store');
 const t = teks.monitor;

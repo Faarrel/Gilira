@@ -143,7 +143,7 @@ Contoh compose memakai port `127.0.0.1:4321`, jadi hanya bisa dibuka lewat rever
 1. Masuk di `https://<domain>/login` dengan akun admin.
 2. **Layanan & loket**: tambah layanan (awalan 1–2 huruf, misalnya A), tambah loket, lalu centang layanan yang dilayani tiap loket.
 3. **Pengguna**: buat akun operator untuk petugas loket dan pilih loketnya. Satu akun hanya memanggil dari satu loket; operator tidak bisa berganti loket sendiri. Supervisor bisa melihat laporan.
-4. **Pengaturan**: nama, logo untuk monitor (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional. Halaman lain selalu memakai logo Gilira.
+4. **Pengaturan**: nama, logo untuk monitor (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional. Halaman lain selalu memakai logo Gilira. Nyalakan **Batas lokasi pendaftaran** bila nomor hanya boleh diambil di tempat: tekan "Pakai lokasi perangkat ini" saat berada di lokasi, atur radiusnya (minimal 50 m), lalu simpan. Fitur ini butuh HTTPS. Kiosk yang IP-nya ada di `IP_KIOSK` tidak diperiksa.
 5. **Monitor**: buat token untuk tiap TV. Buka alamatnya di browser TV, lalu tekan **Mulai** sekali untuk mengaktifkan suara dan layar penuh. Kalau token bocor, cabut lalu buat yang baru.
 6. **Alamat & QR**: semua alamat ada di sini. Cetak QR tiap layanan lalu tempel di lokasinya. Pengunjung tidak punya halaman daftar semua layanan: mereka masuk lewat QR atau alamat layanan.
 

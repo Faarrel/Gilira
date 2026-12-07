@@ -4,6 +4,7 @@ import { ambilTiket, batalTiket, skemaAmbil, type AmbilMasukan } from '../src/li
 import { formatEstimasi, kodeTampil } from '../src/lib/antrian/format.ts';
 import { Ditolak } from '../src/lib/antrian/galat.ts';
 import { infoLayanan, statusTiket } from '../src/lib/antrian/info.ts';
+import { jarakMeter } from '../src/lib/antrian/lokasi.ts';
 import { bukaDb, migrasi, type Db } from '../src/lib/db/index.ts';
 import * as repo from '../src/lib/db/repo.ts';
 import { seed } from '../src/lib/db/seed.ts';
@@ -257,5 +258,29 @@ describe('status tiket dan estimasi', () => {
     db.update(s.layanan).set({ aktif: false }).where(eq(s.layanan.id, 2)).run();
     expect(infoLayanan(db, inst, 2, undefined, senin('09:05'))).toBeNull();
     expect(infoLayanan(db, inst, 99, undefined)).toBeNull();
+  });
+});
+
+describe('batas lokasi', () => {
+  // Monas, Jakarta; 0.001 degree of latitude is about 111 m.
+  const pusat = { lat: -6.1754, lng: 106.8272 };
+  const geser = (meterUtara: number) => ({ ...pusat, lat: pusat.lat + meterUtara / 111_195 });
+
+  it('menghitung jarak dalam meter', () => {
+    expect(jarakMeter(pusat, pusat)).toBe(0);
+    expect(jarakMeter(pusat, geser(100))).toBeCloseTo(100, 0);
+    // Jakarta to Bandung, roughly 120 km in a straight line.
+    expect(jarakMeter(pusat, { lat: -6.9175, lng: 107.6191 }) / 1000).toBeCloseTo(120, -1);
+  });
+
+  it('hanya menerima pengunjung di dalam radius saat dinyalakan', () => {
+    ubahInstansi({ lokasiLat: pusat.lat, lokasiLng: pusat.lng, radiusMeter: 150 });
+    expect(ambil().nomorUrut).toBe(1); // off: no location needed
+
+    ubahInstansi({ batasLokasi: true });
+    expect(ditolak(() => ambil()).message).toBe(teks.ambil.perluLokasi);
+    expect(ditolak(() => ambil({ lokasi: geser(200) })).message).toBe(teks.ambil.diluarRadius(150));
+    expect(ambil({ lokasi: geser(140) }).nomorUrut).toBe(2);
+    expect(ambil({ bebasLokasi: true }).nomorUrut).toBe(3); // a listed kiosk
   });
 });

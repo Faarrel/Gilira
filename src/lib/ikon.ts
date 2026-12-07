@@ -43,6 +43,8 @@ export const IKON = {
   terputus:
     '<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8a15 15 0 0 0-11-3.7M12 20h.01"/>',
   kembali: '<path d="M15 18l-6-6 6-6"/>',
+  lokasi:
+    '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   kanan: '<path d="M9 18l6-6-6-6"/>',
 } as const;
 

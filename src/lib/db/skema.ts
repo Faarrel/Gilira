@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  real,
   sqliteTable,
   text,
   unique,
@@ -63,6 +64,12 @@ export const instansi = sqliteTable('instansi', {
   prioritasAktif: bool('prioritas_aktif').notNull().default(false),
   // jadwal: follow jam_operasional; buka / tutup: set by hand until changed back.
   modePendaftaran: text('mode_pendaftaran', { enum: MODE_PENDAFTARAN }).notNull().default('jadwal'),
+  // Registration only within radiusMeter of (lokasiLat, lokasiLng), checked against the
+  // visitor's browser location.
+  batasLokasi: bool('batas_lokasi').notNull().default(false),
+  lokasiLat: real('lokasi_lat'),
+  lokasiLng: real('lokasi_lng'),
+  radiusMeter: integer('radius_meter').notNull().default(150),
 });
 
 export const jamOperasional = sqliteTable(

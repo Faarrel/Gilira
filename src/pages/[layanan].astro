@@ -12,9 +12,11 @@ import { instansiUtama, cariLayananSlug } from '../lib/db/repo.ts';
 import { teks } from '../lib/teks.ts';
 
 const instansi = instansiUtama(db);
-if (!instansi) return new Response('404', { status: 404 });
+if (!instansi) return new Response(null, { status: 404 });
 const t = teks.daftar;
 const dicari = cariLayananSlug(db, instansi.id, Astro.params.layanan!);
+// An empty 404 renders src/pages/404.astro: this route catches every unknown top-level path.
+if (!dicari) return new Response(null, { status: 404 });
 const l = dicari && infoLayanan(db, instansi, dicari.id, idPengunjung(Astro.cookies));
 if (!l) Astro.response.status = 404;
 Astro.response.headers.set('Cache-Control', 'no-store');
@@ -37,6 +39,7 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
     data-kiosk={kiosk ? '' : undefined}
     data-slug={instansi.slug}
     data-buka={String(buka)}
+    data-lokasi={String(instansi.batasLokasi)}
   ></div>
 
   {!l ? (
@@ -112,6 +115,8 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
           data-gagal={t.gagal}
           data-lihat={t.lihatTiket}
           data-kiosk={akhiranKiosk || undefined}
+          data-lokasi={instansi.batasLokasi ? '' : undefined}
+          data-mencari={teks.ambil.mencariLokasi}
         >
           {adaIsian ? (
             <h2 class="text-base font-semibold">{t.dataAnda}</h2>
@@ -164,6 +169,20 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
       tombol.disabled = true;
       pesan.replaceChildren();
       const data = new FormData(form);
+      // Location limit on: send where the visitor is. Without it (denied, no GPS) the server
+      // answers with what to do, or lets a listed kiosk through.
+      let lokasi: { lat: number; lng: number } | undefined;
+      if (form.dataset.lokasi !== undefined && navigator.geolocation) {
+        pesan.append(form.dataset.mencari!);
+        lokasi = await new Promise((selesai) =>
+          navigator.geolocation.getCurrentPosition(
+            ({ coords }) => selesai({ lat: coords.latitude, lng: coords.longitude }),
+            () => selesai(undefined),
+            { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+          ),
+        );
+        pesan.replaceChildren();
+      }
       try {
         const respons = await fetch('/api/tiket', {
           method: 'POST',
@@ -174,6 +193,7 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0;
             nama: data.get('nama') ?? undefined,
             noHp: data.get('noHp') ?? undefined,
             kiosk: !!form.dataset.kiosk,
+            lokasi,
           }),
         });
         const hasil = await respons.json();

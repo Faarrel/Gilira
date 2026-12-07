@@ -5,7 +5,7 @@ import { instansiUtama } from '../lib/db/repo.ts';
 import { teks } from '../lib/teks.ts';
 
 const instansi = instansiUtama(db);
-if (!instansi) return new Response('404', { status: 404 });
+if (!instansi) return new Response(null, { status: 404 });
 const t = teks.masuk;
 ---
 

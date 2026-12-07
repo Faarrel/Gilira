@@ -86,13 +86,13 @@ const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak)
 
   {l.total === 0 && <p class="kartu p-5 text-ink-muted">{t.kosong}</p>}
   {l.total > 0 && (
-    <div class="grid gap-6 lg:grid-cols-2">
+    <div class="grid gap-6 *:min-w-0 lg:grid-cols-2">
       <Kartu judul={t.perStatus}>
         <table class="tabel">
           <tbody>
             {STATUS_TIKET.map((s) => (
               <tr>
-                <th scope="row" class="w-40">
+                <th scope="row" class="w-32 sm:w-40">
                   <span class="lencana" data-status={s}>
                     {teks.status[s]}
                   </span>
@@ -108,7 +108,7 @@ const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak)
                     )}
                   </svg>
                 </td>
-                <td class="angka w-16">{l.perStatus[s]}</td>
+                <td class="angka w-12 sm:w-16">{l.perStatus[s]}</td>
               </tr>
             ))}
           </tbody>
@@ -120,7 +120,7 @@ const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak)
           <tbody>
             {jamTerisi.map(({ jam, n }) => (
               <tr>
-                <th scope="row" class="w-32 font-normal tabular-nums">
+                <th scope="row" class="w-24 font-normal tabular-nums sm:w-32">
                   {t.jam(jam)}
                 </th>
                 <td aria-hidden="true">
@@ -132,7 +132,7 @@ const lebar = (n: number, puncak: number) => Math.max(1, Math.round((n / puncak)
                     />
                   </svg>
                 </td>
-                <td class="angka w-16">{n}</td>
+                <td class="angka w-12 sm:w-16">{n}</td>
               </tr>
             ))}
           </tbody>

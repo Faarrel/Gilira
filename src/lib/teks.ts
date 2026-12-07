@@ -9,9 +9,10 @@ export const teks = {
     gagal: 'Gagal masuk. Coba lagi.',
   },
   keluar: 'Keluar',
-  beranda: {
-    kosong: 'Belum ada instansi. Buat dengan: npm run buat-admin',
-    pilih: 'Pilih instansi',
+  tidakDitemukan: {
+    judul: 'Halaman tidak ditemukan',
+    isi: 'Alamat yang Anda buka tidak ada atau sudah tidak berlaku. Periksa lagi alamatnya, atau pindai ulang QR di lokasi.',
+    beranda: 'Ke halaman utama',
   },
   daftar: {
     pindaiJudul: 'Ambil nomor antrian',
@@ -50,6 +51,13 @@ export const teks = {
       'Terlalu banyak nomor diambil dari jaringan ini. Coba lagi nanti atau minta bantuan petugas.',
     tiketTidakAda: 'Tiket tidak ditemukan.',
     tidakBisaBatal: 'Tiket hanya bisa dibatalkan selama masih menunggu.',
+    perluLokasi:
+      'Nomor hanya bisa diambil di lokasi. Izinkan akses lokasi di browser Anda, lalu coba lagi.',
+    diluarRadius: (m: number) =>
+      `Anda berada di luar area pendaftaran (${m} m dari lokasi). Ambil nomor saat sudah di tempat.`,
+    mencariLokasi: 'Memeriksa lokasi Anda…',
+    lokasiGagal:
+      'Lokasi Anda tidak bisa dibaca. Nyalakan GPS dan izinkan akses lokasi untuk situs ini, lalu coba lagi.',
   },
   tiket: {
     judul: 'Tiket antrian',
@@ -295,6 +303,17 @@ export const teks = {
       buka: 'Buka',
       tutup: 'Tutup',
       libur: 'Libur',
+      lokasi: 'Batas lokasi pendaftaran',
+      lokasiAktif: 'Hanya bisa ambil nomor di lokasi',
+      bantuLokasi:
+        'Pengunjung harus mengizinkan akses lokasi dan berada di dalam radius. Butuh HTTPS. Kiosk yang IP-nya ada di IP_KIOSK tidak diperiksa.',
+      lat: 'Lintang (latitude)',
+      lng: 'Bujur (longitude)',
+      radius: 'Radius (meter)',
+      bantuRadius: 'Minimal 50 m, karena GPS di dalam gedung bisa meleset puluhan meter.',
+      pakaiLokasi: 'Pakai lokasi perangkat ini',
+      lokasiGagal: 'Lokasi perangkat ini tidak bisa dibaca. Izinkan akses lokasi lalu coba lagi.',
+      lihatPeta: 'Lihat titik di peta',
     },
     qr: {
       judul: 'Alamat & QR',
@@ -357,6 +376,7 @@ export const teks = {
       jam: 'Jam harus berformat JJ:MM.',
       bukaTutup: 'Jam buka harus lebih awal dari jam tutup.',
       zona: 'Zona waktu tidak dikenal.',
+      titikLokasi: 'Isi titik lokasi (lintang dan bujur) sebelum menyalakan batas lokasi.',
     },
   },
   laporan: {

@@ -230,11 +230,11 @@
         <p role="status" class="umpan umpan-bahaya"><Ikon nama="terputus" />{t.gagal}</p>
       {/if}
 
-      <dl class="grid gap-4 sm:grid-cols-3">
+      <dl class="grid grid-cols-3 gap-2 sm:gap-4">
         {#each statistik as { label, nilai, ikon } (label)}
-          <div class="kartu flex items-center gap-4 p-4">
+          <div class="kartu flex items-center gap-4 p-3 sm:p-4">
             <span
-              class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-700"
+              class="hidden size-11 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-700 sm:flex"
             >
               <Ikon nama={ikon} kelas="size-6" />
             </span>
@@ -347,8 +347,9 @@
       </div>
     </div>
 
-    <aside class="min-w-0">
-      <section class="kartu sticky top-6 overflow-hidden" aria-labelledby="judul-aktif">
+    <!-- First on phones: the active ticket and its buttons matter most at the counter. -->
+    <aside class="order-first min-w-0 xl:order-none">
+      <section class="kartu overflow-hidden xl:sticky xl:top-6" aria-labelledby="judul-aktif">
         <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <h2 id="judul-aktif" class="text-base font-semibold">{t.tiketAktif}</h2>
           {#if aktif}
