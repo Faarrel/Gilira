@@ -70,6 +70,14 @@
 - Tombol "Mulai" di monitor sekarang membuka layar penuh. Tahap 5 menambahkan izin audio di tombol yang sama.
 - Seed membuat satu perangkat monitor (token acak 256 bit) beserta pengaturan monitornya, dan `npm run db:seed` mencetak URL-nya. Database yang di-seed sebelum Tahap 4 belum punya monitor sampai halaman admin di Tahap 6 tersedia.
 
+### Tes end-to-end
+
+- Playwright berjalan di build produksi (`npm run build` lalu `node dist/server/entry.mjs`) pada port 4398, dengan database terpisah `data/e2e.db`. Database ini dibuat ulang oleh `e2e/siapkan.ts` setiap kali tes dijalankan.
+- Data e2e tidak punya jam operasional, jadi tes bisa dijalankan kapan saja. Token monitor dan akun admin-nya adalah nilai uji tetap di `e2e/konstanta.ts`, dan hanya berlaku di database sekali pakai itu.
+- File tes berakhiran `.e2e.ts` agar tidak ikut dijalankan Vitest.
+- Pembaruan real-time diperiksa dengan batas waktu 3 detik, jauh di bawah polling cadangan 10 detik. Jadi tes hanya lulus bila pembaruan datang lewat SSE. Hal ini sudah dibuktikan: dengan pengumuman event dimatikan, tes gagal.
+- Hanya Chromium yang dipasang. Setelah diekstrak, ukurannya sekitar 744 MB di `%LOCALAPPDATA%ms-playwright`, di luar folder proyek.
+
 ## Dependency
 
 | Paket                                                                                      | Alasan                                                   |

@@ -1,0 +1,58 @@
+import { expect, test, type Browser } from '@playwright/test';
+import { E2E } from './konstanta.ts';
+
+// Well under the 10 s polling fallback: passing proves the update came over SSE.
+const REALTIME = { timeout: 3000 };
+
+/** Each role gets its own browser context, so cookies and storage stay apart. */
+const halamanBaru = async (browser: Browser) => (await browser.newContext()).newPage();
+
+test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', async ({ browser }) => {
+  // Visitor takes a number.
+  const pengunjung = await halamanBaru(browser);
+  await pengunjung.goto('/');
+  await expect(pengunjung).toHaveURL(/\/contoh\/$/);
+  await pengunjung.getByRole('radio', { name: /Pendaftaran/ }).check();
+  await pengunjung.getByRole('button', { name: 'Ambil nomor antrian' }).click();
+  await expect(pengunjung).toHaveURL(/\/contoh\/tiket\/[a-z2-9]{10}$/);
+  await expect(pengunjung.getByText('A001', { exact: true })).toBeVisible();
+  await expect(pengunjung.locator('#status')).toHaveText('Menunggu');
+
+  // TV monitor, unlocked with its start button.
+  const monitor = await halamanBaru(browser);
+  await monitor.goto(`/contoh/monitor/${E2E.tokenMonitor}`);
+  await monitor.getByRole('button', { name: 'Mulai' }).click();
+  await expect(monitor.locator('#kode')).toHaveText('–');
+  await expect(monitor.locator('#menunggu')).toContainText('Pendaftaran1');
+
+  // Operator logs in and picks a counter.
+  const operator = await halamanBaru(browser);
+  await operator.goto('/contoh/operator');
+  await expect(operator).toHaveURL(/\/contoh\/masuk$/);
+  await operator.getByLabel('Username atau email').fill(E2E.username);
+  await operator.getByLabel('Password').fill(E2E.password);
+  await operator.getByRole('button', { name: 'Masuk' }).click();
+  await expect(operator).toHaveURL(/\/contoh\/admin$/);
+  await operator.goto('/contoh/operator');
+  await operator.getByRole('button', { name: 'Loket 1' }).click();
+  await expect(
+    operator.getByRole('heading', { name: /Menunggu: Pendaftaran \(1\)/ }),
+  ).toBeVisible();
+
+  // Call: the monitor and the visitor's ticket update without a reload.
+  await operator.keyboard.press('n');
+  await expect(monitor.locator('#kode')).toHaveText('A001', REALTIME);
+  await expect(monitor.locator('#loket')).toHaveText('Loket 1', REALTIME);
+  await expect(pengunjung.locator('#status')).toHaveText('Dipanggil', REALTIME);
+  await expect(pengunjung.locator('#loket')).toHaveText('Silakan menuju Loket 1', REALTIME);
+  await expect(pengunjung).toHaveTitle(/^Dipanggil! A001/, REALTIME);
+
+  // Serve and finish.
+  await operator.getByRole('button', { name: /Mulai layani/ }).click();
+  await expect(pengunjung.locator('#status')).toHaveText('Sedang dilayani', REALTIME);
+  await operator.getByRole('button', { name: /^Selesai/ }).click();
+  await expect(pengunjung.locator('#status')).toHaveText('Selesai', REALTIME);
+  await expect(operator.getByText('Belum ada tiket yang dipanggil.')).toBeVisible();
+  // The last call stays on the TV until the next one.
+  await expect(monitor.locator('#kode')).toHaveText('A001');
+});
