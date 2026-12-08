@@ -27,6 +27,8 @@ if (existsSync(path)) {
     process.exit(1);
   }
   for (const akhiran of ['', '-wal', '-shm']) rmSync(path + akhiran, { force: true });
+  // Uploaded logos belong to the old database.
+  rmSync(join(dirname(path), 'unggahan'), { recursive: true, force: true });
 }
 
 const db = bukaDb(path);

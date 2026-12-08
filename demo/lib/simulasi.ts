@@ -9,7 +9,7 @@ import { formatEstimasi, kodeTampil } from '../../src/lib/antrian/format.ts';
 import { skemaHp, skemaNama } from '../../src/lib/antrian/masukan.ts';
 import { teks } from '../../src/lib/teks.ts';
 
-export type Status = 'menunggu' | 'dipanggil' | 'selesai' | 'dilewati' | 'dibatalkan';
+type Status = 'menunggu' | 'dipanggil' | 'selesai' | 'dilewati' | 'dibatalkan';
 
 export interface Layanan {
   id: number;

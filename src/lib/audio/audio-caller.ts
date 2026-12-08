@@ -1,7 +1,7 @@
 import { teks } from '../teks.ts';
 
 // Keep in sync with public/sw.js, which caches the same files.
-export const DASAR_KLIP = '/audio/id';
+const DASAR_KLIP = '/audio/id';
 export const SEMUA_KLIP = [
   'nomor-antrian',
   'silakan-menuju',
@@ -10,7 +10,7 @@ export const SEMUA_KLIP = [
   ...[...'0123456789'].map((a) => `angka-${a}`),
 ];
 /** Chime played before every call. Optional: without it the call starts with the words. */
-export const KLIP_INTRO = `${DASAR_KLIP}/intro-antrian.wav`;
+const KLIP_INTRO = `${DASAR_KLIP}/intro-antrian.wav`;
 const JEDA_DETIK = 0.05;
 const BATAS_UCAP_MS = 20_000;
 

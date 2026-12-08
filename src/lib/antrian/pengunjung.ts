@@ -2,7 +2,7 @@ import type { AstroCookies } from 'astro';
 import { randomBytes } from 'node:crypto';
 import { opsiCookie } from '../http.ts';
 
-export const COOKIE_PENGUNJUNG = 'gilira_pengunjung';
+const COOKIE_PENGUNJUNG = 'gilira_pengunjung';
 const SETAHUN_MS = 365 * 24 * 60 * 60 * 1000;
 
 export const idPengunjung = (cookies: AstroCookies) => cookies.get(COOKIE_PENGUNJUNG)?.value;

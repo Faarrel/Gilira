@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 /** Same limit as the picker in the browser: the WebP it sends is far smaller in practice. */
 export const MAKS_UNGGAHAN = 2 * 1024 * 1024;
-export const AWALAN_URL = '/unggahan/';
+const AWALAN_URL = '/unggahan/';
 const NAMA_SAH = /^logo-\d+-[a-f0-9]{16}\.webp$/;
 
 /** Uploads live next to the database, so one backup of the data folder covers both. */

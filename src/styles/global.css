@@ -442,10 +442,6 @@
   .umpan:empty {
     display: none;
   }
-  .umpan-sukses {
-    color: var(--success);
-    background: var(--success-bg);
-  }
   .umpan-peringatan {
     color: var(--warning);
     background: var(--warning-bg);

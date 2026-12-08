@@ -47,7 +47,7 @@ function periksaLokasi(inst: Instansi, m: AmbilMasukan) {
 }
 
 const ALFABET = 'abcdefghjkmnpqrstuvwxyz23456789'; // no 0/o, 1/i/l
-export const kodePublikBaru = () =>
+const kodePublikBaru = () =>
   Array.from({ length: 10 }, () => ALFABET[randomInt(ALFABET.length)]).join('');
 
 /**

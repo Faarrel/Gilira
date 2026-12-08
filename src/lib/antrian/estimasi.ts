@@ -5,7 +5,7 @@ const SAMPEL = 20;
 const MIN_SAMPEL = 5;
 
 /** Mean service time of the last 20 finished tickets, or the default with fewer than 5. */
-export function rataDurasi(q: Kueri, layananId: number, defaultDetik: number) {
+function rataDurasi(q: Kueri, layananId: number, defaultDetik: number) {
   const d = repo.durasiTerakhir(q, layananId, SAMPEL);
   return d.length < MIN_SAMPEL ? defaultDetik : d.reduce((a, b) => a + b, 0) / d.length;
 }

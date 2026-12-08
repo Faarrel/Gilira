@@ -30,16 +30,12 @@ export const IKON = {
   mulai: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   selesai: '<path d="M5 12l5 5L20 7"/>',
   lewati: '<path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/>',
-  tahan:
-    '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
   jam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   antrian:
     '<circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/><path d="M3 11h.01M21 11h.01"/>',
   sukses: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
   peringatan: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-  gerigi:
-    '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
   terputus:
     '<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8a15 15 0 0 0-11-3.7M12 20h.01"/>',
   kembali: '<path d="M15 18l-6-6 6-6"/>',

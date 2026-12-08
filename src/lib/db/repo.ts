@@ -378,9 +378,6 @@ export const tambahPerangkatMonitor = (q: Kueri, data: typeof perangkatMonitor.$
 export const cariPengaturanMonitor = (q: Kueri, instansiId: number) =>
   q.select().from(pengaturanMonitor).where(eq(pengaturanMonitor.instansiId, instansiId)).get();
 
-export const tambahPengaturanMonitor = (q: Kueri, data: typeof pengaturanMonitor.$inferInsert) =>
-  q.insert(pengaturanMonitor).values(data).run();
-
 // --- admin
 
 export const ubahInstansi = (q: Kueri, id: number, data: Partial<typeof instansi.$inferInsert>) =>
