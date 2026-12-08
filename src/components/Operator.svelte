@@ -77,12 +77,12 @@
     if (halaman >= jumlahHalaman) halaman = jumlahHalaman - 1;
   });
 
-  // The first card is the highlighted one; an arrow scrolls to the matching list.
+  // The first card is the highlighted one.
   const statistik = $derived([
-    { label: t.statistik.menunggu, nilai: data?.statistik.menunggu, ke: 'judul-menunggu' },
-    { label: t.statistik.dilayani, nilai: data?.statistik.dilayani, ke: '' },
-    { label: t.statistik.selesai, nilai: data?.statistik.selesai, ke: '' },
-    { label: t.dilewati, nilai: data?.dilewati.length, ke: 'judul-dilewati' },
+    { label: t.statistik.menunggu, nilai: data?.statistik.menunggu },
+    { label: t.statistik.dilayani, nilai: data?.statistik.dilayani },
+    { label: t.statistik.selesai, nilai: data?.statistik.selesai },
+    { label: t.dilewati, nilai: data?.dilewati.length },
   ]);
   const saringan = $derived([
     { id: null as number | null, nama: t.semua, jumlah: semuaMenunggu.length },
@@ -237,29 +237,17 @@
 
   <div class="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
     <dl class="contents">
-      {#each statistik as { label, nilai, ke }, i (label)}
+      {#each statistik as { label, nilai }, i (label)}
         <div
           class={[
-            'relative flex justify-between gap-2 p-4 max-sm:items-center sm:flex-col sm:p-5',
+            'flex justify-between gap-2 p-4 max-sm:items-center sm:flex-col sm:p-5',
             i === 0 ? 'sorotan' : 'kartu',
           ]}
         >
-          <dt class="font-medium sm:pr-11 sm:text-[1.0625rem]">{label}</dt>
+          <dt class="font-medium sm:text-[1.0625rem]">{label}</dt>
           <dd class="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
             {nilai ?? '–'}
           </dd>
-          {#if ke}
-            <a
-              href={`#${ke}`}
-              aria-label={t.lihatDaftar(label)}
-              class={[
-                'tombol tombol-ikon absolute top-4 right-4 size-10 min-h-10 max-sm:hidden',
-                i === 0 ? 'bg-white text-primary-900' : 'tombol-garis border-ink',
-              ]}
-            >
-              <Ikon nama="serong" />
-            </a>
-          {/if}
         </div>
       {/each}
     </dl>

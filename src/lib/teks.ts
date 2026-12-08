@@ -139,7 +139,6 @@ export const teks = {
     judul: 'Halaman operator',
     subjudul: (nama: string) =>
       `Masuk sebagai ${nama}. Panggil, layani, dan selesaikan antrian dari sini.`,
-    lihatDaftar: (daftar: string) => `Lihat daftar ${daftar.toLowerCase()}`,
     salam: {
       pagi: 'Selamat pagi',
       siang: 'Selamat siang',

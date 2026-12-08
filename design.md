@@ -17,7 +17,7 @@ Pola yang diambil:
 | Sidebar berlabel dengan grup "MENU" dan "UMUM", penanda aktif di tepi kiri | Navigasi admin dan operator |
 | Bilah atas dengan kolom cari berbentuk pil, tombol ikon bulat, dan profil | Semua halaman staf |
 | Judul halaman besar dengan subjudul, tombol pil di kanan | Kepala setiap halaman staf |
-| Empat kartu statistik, kartu pertama bergradien hijau, tombol panah bulat | Ringkasan operator dan laporan |
+| Empat kartu statistik, kartu pertama bergradien hijau (tanpa tombol panah) | Ringkasan operator dan laporan |
 | Grafik batang berbentuk pil, batang kosong bergaris miring | Jam tersibuk dan tiket per hari di laporan |
 | Setengah lingkaran (gauge) dengan persen di tengah dan legenda titik | Persentase status tiket di laporan |
 | Kartu daftar dengan ikon atau avatar, subteks, dan chip status | Daftar antrian, pengguna, layanan, loket |
@@ -233,13 +233,13 @@ Definisikan di `src/styles/global.css`, lalu petakan ke Tailwind (`@theme inline
 
 **Kartu**
 - Putih, radius 20 px, padding 20 px (16 px di ponsel), tanpa garis dan bayangan.
-- Kepala kartu: judul 17 px di kiri, aksi kecil di kanan (tombol pil kecil atau tombol panah bulat).
+- Kepala kartu: judul 17 px di kiri, aksi kecil di kanan (tombol pil kecil).
 
 **Kartu statistik**
-- Judul 17 px di kiri atas, tombol panah bulat 36 px (ikon ↗, garis `ink`) di kanan atas yang menuju halaman atau daftar terkait.
+- Judul 17 px di kiri atas. Tanpa tombol panah: kartu statistik hanya menampilkan angka.
 - Angka 48 px di bawahnya.
 - Kaki: chip kecil bergaris (angka perubahan atau ikon) dan keterangan 13 px `primary-700`.
-- Kartu pertama dalam satu baris boleh menjadi kartu sorotan (bagian 3.6) dengan tombol panah putih penuh.
+- Kartu pertama dalam satu baris boleh menjadi kartu sorotan (bagian 3.6).
 
 **Grafik batang**
 - Batang berbentuk pil (radius penuh), lebar sama, jarak sama. Nilai tertinggi `primary-900`, nilai biasa `primary-600`, nilai yang sedang disorot `primary-300`, nilai kosong atau belum terjadi memakai pola garis miring.
@@ -279,7 +279,7 @@ Definisikan di `src/styles/global.css`, lalu petakan ke Tailwind (`@theme inline
 ### 7.1 Operator
 Memakai kerangka staf.
 - Kepala: nama loket sebagai judul, subjudul daftar layanan yang dilayani, tombol utama **Panggil berikutnya** di kanan.
-- Baris statistik: Menunggu (kartu sorotan), Ditahan, Dilewati hari ini, dan satu angka lain yang sudah tersedia di halaman. Tombol panah menggulir ke daftar terkait.
+- Baris statistik: Menunggu (kartu sorotan), Ditahan, Dilewati hari ini, dan satu angka lain yang sudah tersedia di halaman.
 - Baris tengah:
   - Kartu tiket aktif (pola kartu pengingat): label "Tiket aktif", kode tiket besar `primary-700`, layanan dan waktu panggil di bawahnya, lalu tombol pil gelap memanjang untuk aksi berikutnya yang sah (Mulai layani atau Selesai).
   - Kartu gelap pewaktu: "Lama layanan", pewaktu besar, dan tombol bulat untuk aksi lain (Panggil ulang, Tahan, Lewati, Transfer) dengan label teks di bawah atau tooltip.
