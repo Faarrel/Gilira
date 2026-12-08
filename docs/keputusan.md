@@ -288,6 +288,7 @@
 - Peran supervisor dihapus atas permintaan pengguna. Peran tinggal `admin` (mengatur sistem dan melihat laporan) dan `operator` (memanggil antrian dari satu loket).
   - Migrasi 0009 membuat ulang tabel `pengguna` dengan CHECK `peran in ('admin', 'operator')`, dan mengubah supervisor yang sudah ada menjadi operator lebih dulu, supaya mereka tetap bisa memanggil dari loketnya.
   - Drizzle menjalankan migrasi di dalam transaksi, sedangkan `PRAGMA foreign_keys=OFF` diabaikan di dalam transaksi, jadi membuat ulang tabel yang dirujuk tabel lain gagal. `migrasi()` kini mematikan foreign key di koneksi sebelum migrasi, menjalankan `foreign_key_check` setelahnya, lalu menyalakannya lagi, sesuai prosedur perubahan skema di dokumentasi SQLite.
+- `design.md` diganti dengan desain baru dari gambar referensi pengguna (branch `desain-baru`): palet Hijau Hutan, bingkai putih dengan panel abu dan kartu putih bersudut besar, sidebar berlabel, tombol pil, kartu sorotan bergradien, dan grafik batang pil dengan pola garis miring. Fitur tidak berubah. Keputusan lama yang tetap berlaku: monitor bertema terang dengan warna per loket, dan tanpa warna per instansi. Font diusulkan pindah dari Poppins ke Plus Jakarta Sans, disalin dari `@fontsource` seperti Poppins, saat desain diterapkan.
 
 ## Dependency
 
