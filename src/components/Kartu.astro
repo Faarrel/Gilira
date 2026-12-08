@@ -1,5 +1,5 @@
 ---
-// Card with a header row: title on the left, actions (slot "aksi") on the right.
+// Card with a header row: title on the left, actions (slot "aksi") on the right (design.md §6).
 interface Props {
   judul?: string;
   class?: string;
@@ -9,8 +9,8 @@ const { judul, class: kelas } = Astro.props;
 
 <section class:list={['kartu', kelas]}>
   {(judul || Astro.slots.has('aksi')) && (
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
-      {judul && <h2 class="text-base font-semibold">{judul}</h2>}
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
+      {judul && <h2 class="text-[1.0625rem] font-semibold">{judul}</h2>}
       <div class="flex flex-wrap gap-2">
         <slot name="aksi" />
       </div>

@@ -21,109 +21,97 @@ const namaLayanan = new Map(layanan.map((l) => [l.id, l.nama]));
 const status = (aktif: boolean) => (aktif ? 'aktif' : 'nonaktif');
 ---
 
-<Admin judul={t.menu.layanan} instansi={instansi}>
-  <Kartu judul={t.layanan.judul}>
-    <button slot="aksi" type="button" data-buka="layanan-baru" class="tombol tombol-utama">
-      <Ikon nama="tambah" />
-      {t.layanan.baru}
-    </button>
-    <div class="overflow-x-auto">
-      <table class="tabel">
-        <thead>
-          <tr>
-            <th>{t.layanan.kolomAwalan}</th>
-            <th>{t.nama}</th>
-            <th class="angka">{t.layanan.kolomKuota}</th>
-            <th class="angka">{t.layanan.kolomUrutan}</th>
-            <th>{t.status}</th>
-            <th>
-              <span class="sr-only">{t.aksiKolom}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {layanan.map((l) => (
-            <tr>
-              <td class="font-semibold">{l.awalan}</td>
-              <td>{l.nama}</td>
-              <td class="angka">{l.kuotaHarian ?? t.tanpaBatas}</td>
-              <td class="angka">{l.urutanTampil}</td>
-              <td>
-                <span class="lencana" data-status={status(l.aktif)}>
-                  {l.aktif ? t.aktif : t.nonaktif}
-                </span>
-              </td>
-              <td class="text-right whitespace-nowrap">
-                <button
-                  type="button"
-                  data-buka={`layanan-${l.id}`}
-                  class="tombol tombol-hantu"
-                  aria-label={`${t.ubah} ${l.nama}`}
-                >
-                  <Ikon nama="ubah" />
-                  {t.ubah}
-                </button>
-                <TombolHapus aksi="layanan.hapus" id={l.id} nama={l.nama} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {layanan.length === 0 && <p class="p-5 text-ink-muted">{t.kosong}</p>}
-    </div>
-  </Kartu>
+<Admin judul={t.menu.layanan} subjudul={teks.admin.subjudul.layanan} instansi={instansi}>
+  <div class="grid gap-4 *:min-w-0 xl:grid-cols-2">
+    <Kartu judul={t.layanan.judul}>
+      <button
+        slot="aksi"
+        type="button"
+        data-buka="layanan-baru"
+        class="tombol tombol-garis min-h-9 border-ink"
+      >
+        <Ikon nama="tambah" />
+        {t.layanan.baru}
+      </button>
+      <ul class="daftar-baris">
+        {layanan.map((l) => (
+          <li>
+            <span aria-hidden="true" class="bulat bg-primary-600 text-on-primary">
+              {l.awalan}
+            </span>
+            <span class="min-w-0 grow">
+              <span class="block font-semibold">{l.nama}</span>
+              <span class="block text-sm text-ink-muted">
+                {t.layanan.kolomKuota}: {l.kuotaHarian ?? t.tanpaBatas} · {t.layanan.kolomUrutan}{' '}
+                {l.urutanTampil}
+              </span>
+            </span>
+            <span class="lencana" data-status={status(l.aktif)}>
+              {l.aktif ? t.aktif : t.nonaktif}
+            </span>
+            <span class="flex gap-2">
+              <button
+                type="button"
+                data-buka={`layanan-${l.id}`}
+                class="tombol tombol-ikon tombol-garis"
+                aria-label={`${t.ubah} ${l.nama}`}
+                title={t.ubah}
+              >
+                <Ikon nama="ubah" />
+              </button>
+              <TombolHapus aksi="layanan.hapus" id={l.id} nama={l.nama} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {layanan.length === 0 && <p class="px-5 pb-5 text-ink-muted">{t.kosong}</p>}
+    </Kartu>
 
-  <Kartu judul={t.loket.judul}>
-    <button slot="aksi" type="button" data-buka="loket-baru" class="tombol tombol-utama">
-      <Ikon nama="tambah" />
-      {t.loket.baru}
-    </button>
-    <div class="overflow-x-auto">
-      <table class="tabel">
-        <thead>
-          <tr>
-            <th>{t.nama}</th>
-            <th class="angka">{t.loket.kolomNomor}</th>
-            <th>{t.loket.melayani}</th>
-            <th>{t.status}</th>
-            <th>
-              <span class="sr-only">{t.aksiKolom}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {loket.map((k) => (
-            <tr>
-              <td class="font-medium">{k.nama}</td>
-              <td class="angka">{k.nomorTampil}</td>
-              <td class="text-ink-muted">
+    <Kartu judul={t.loket.judul}>
+      <button
+        slot="aksi"
+        type="button"
+        data-buka="loket-baru"
+        class="tombol tombol-garis min-h-9 border-ink"
+      >
+        <Ikon nama="tambah" />
+        {t.loket.baru}
+      </button>
+      <ul class="daftar-baris">
+        {loket.map((k) => (
+          <li>
+            <span aria-hidden="true" class="bulat tabular-nums">
+              {k.nomorTampil}
+            </span>
+            <span class="min-w-0 grow">
+              <span class="block font-semibold">{k.nama}</span>
+              <span class="block text-sm text-ink-muted">
+                {t.loket.melayani}:{' '}
                 {[...melayani(k.id)].map((id) => namaLayanan.get(id)).join(', ') ||
                   t.loket.tanpaLayanan}
-              </td>
-              <td>
-                <span class="lencana" data-status={status(k.aktif)}>
-                  {k.aktif ? t.aktif : t.nonaktif}
-                </span>
-              </td>
-              <td class="text-right whitespace-nowrap">
-                <button
-                  type="button"
-                  data-buka={`loket-${k.id}`}
-                  class="tombol tombol-hantu"
-                  aria-label={`${t.ubah} ${k.nama}`}
-                >
-                  <Ikon nama="ubah" />
-                  {t.ubah}
-                </button>
-                <TombolHapus aksi="loket.hapus" id={k.id} nama={k.nama} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {loket.length === 0 && <p class="p-5 text-ink-muted">{t.kosong}</p>}
-    </div>
-  </Kartu>
+              </span>
+            </span>
+            <span class="lencana" data-status={status(k.aktif)}>
+              {k.aktif ? t.aktif : t.nonaktif}
+            </span>
+            <span class="flex gap-2">
+              <button
+                type="button"
+                data-buka={`loket-${k.id}`}
+                class="tombol tombol-ikon tombol-garis"
+                aria-label={`${t.ubah} ${k.nama}`}
+                title={t.ubah}
+              >
+                <Ikon nama="ubah" />
+              </button>
+              <TombolHapus aksi="loket.hapus" id={k.id} nama={k.nama} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {loket.length === 0 && <p class="px-5 pb-5 text-ink-muted">{t.kosong}</p>}
+    </Kartu>
+  </div>
 
   {[...layanan, undefined].map((l) => (
     <ModalForm

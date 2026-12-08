@@ -235,6 +235,51 @@
     width: 2.75rem;
     padding: 0;
   }
+  /* Round outlined icon button for row actions and card corners. */
+  .tombol-garis {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .tombol-garis:hover {
+    background: var(--bg);
+  }
+  /* A list inside a card: rows with a round badge, text, then status and actions. */
+  .daftar-baris {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0 0.75rem 0.75rem;
+  }
+  .daftar-baris > li {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    border-radius: 12px;
+    padding: 0.625rem 0.5rem;
+  }
+  /* Phones: status and actions drop below the name. */
+  @media (max-width: 639.98px) {
+    .daftar-baris > li {
+      flex-wrap: wrap;
+    }
+  }
+  .daftar-baris > li:hover {
+    background: var(--primary-50);
+  }
+  .bulat {
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--primary-100);
+    color: var(--primary-700);
+    font-weight: 700;
+  }
 
   .label {
     display: block;

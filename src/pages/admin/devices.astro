@@ -54,17 +54,22 @@ const menampilkan = (p: {
     : nama(layanan, p.layananDitampilkan) || '–';
 ---
 
-<Admin judul={tp.judul} instansi={instansi}>
+<Admin judul={tp.judul} subjudul={teks.admin.subjudul.perangkat} instansi={instansi}>
   {kelompok.map((k) => (
     <Kartu judul={k.teks.judul}>
-      <button slot="aksi" type="button" data-buka={`baru-${k.jenis}`} class="tombol tombol-utama">
+      <button
+        slot="aksi"
+        type="button"
+        data-buka={`baru-${k.jenis}`}
+        class="tombol tombol-garis min-h-9 border-ink"
+      >
         <Ikon nama="tambah" />
         {k.teks.baru}
       </button>
-      <p class="bantu border-b border-line px-5 py-3">{k.teks.bantu}</p>
+      <p class="bantu mt-0 px-5 pb-3">{k.teks.bantu}</p>
       <div class="grid gap-4 p-5 lg:grid-cols-2">
         {k.aktif.map((p) => (
-          <article class="flex flex-col gap-4 rounded-xl border border-line p-4 sm:flex-row">
+          <article class="flex flex-col gap-4 rounded-2xl bg-bg p-4 sm:flex-row">
             <div class="w-28 shrink-0" aria-hidden="true" set:html={renderSVG(alamat(p))} />
             <div class="min-w-0 grow space-y-2">
               <h3 class="flex items-center gap-2 font-semibold">
@@ -94,7 +99,7 @@ const menampilkan = (p: {
         {k.aktif.length === 0 && <p class="text-ink-muted">{k.teks.kosong}</p>}
       </div>
       {k.dicabut.length > 0 && (
-        <p class="border-t border-line px-5 py-3 text-ink-muted">
+        <p class="px-5 pb-5 text-ink-muted">
           {tp.labelDicabut}: {k.dicabut.map((p) => p.nama).join(', ')}
         </p>
       )}

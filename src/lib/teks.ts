@@ -137,6 +137,9 @@ export const teks = {
   },
   operator: {
     judul: 'Halaman operator',
+    subjudul: (nama: string) =>
+      `Masuk sebagai ${nama}. Panggil, layani, dan selesaikan antrian dari sini.`,
+    lihatDaftar: (daftar: string) => `Lihat daftar ${daftar.toLowerCase()}`,
     salam: {
       pagi: 'Selamat pagi',
       siang: 'Selamat siang',
@@ -216,6 +219,15 @@ export const teks = {
       laporan: 'Laporan',
     },
     navigasi: 'Menu staf',
+    subjudul: {
+      layanan: 'Atur layanan yang bisa diambil pengunjung dan loket yang melayaninya.',
+      pengguna: 'Kelola akun operator loket dan admin.',
+      pendaftaran: 'Buka atau tutup pengambilan nomor, dan atur cara pengunjung mendaftar.',
+      perangkat: 'Layar yang dipasang di lokasi: monitor panggilan, layar QR, dan kiosk.',
+      pengaturan: 'Identitas instansi, jam operasional, dan aturan antrian.',
+      laporan: 'Ringkasan antrian per rentang tanggal dan layanan.',
+      audit: 'Catatan aksi penting oleh staf.',
+    },
     grupMenu: 'Menu',
     grupUmum: 'Umum',
     statusPendaftaran: 'Pendaftaran saat ini',
@@ -489,6 +501,14 @@ export const teks = {
     tidakHadir: 'Tidak hadir',
     jamTersibuk: 'Jam tersibuk',
     perStatus: 'Tiket per status',
+    rincianStatus: 'Rincian per status',
+    kelompok: {
+      judul: 'Tiket selesai',
+      selesai: 'Selesai',
+      berjalan: 'Sedang berjalan',
+      menunggu: 'Menunggu',
+      batal: 'Dilewati atau batal',
+    },
     perJam: 'Tiket diambil per jam',
     jumlah: 'Jumlah',
     perLoket: 'Performa per loket',

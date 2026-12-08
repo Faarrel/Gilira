@@ -23,7 +23,7 @@ const zona = Intl.supportedValuesOf('timeZone');
 if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
 ---
 
-<Admin judul={tp.judul} instansi={instansi}>
+<Admin judul={tp.judul} subjudul={teks.admin.subjudul.pengaturan} instansi={instansi}>
   <form data-aksi="instansi.simpan" class="space-y-6">
     <Kartu judul={tp.identitas}>
       <div class="grid gap-4 p-5 sm:grid-cols-2">

@@ -17,9 +17,6 @@
   const t = teks.operator;
   const JEDA_MS = 10_000;
   const PER_HALAMAN = 10;
-  // Icon over label, so three secondary actions fit side by side in the narrow panel.
-  const KECIL =
-    'tombol-sekunder h-auto flex-col gap-1 px-1 py-2 text-sm leading-tight whitespace-normal';
   const IKON_AKSI: Record<JenisAksi, NamaIkon> = {
     berikutnya: 'panggil',
     panggil: 'panggil',
@@ -80,10 +77,12 @@
     if (halaman >= jumlahHalaman) halaman = jumlahHalaman - 1;
   });
 
+  // The first card is the highlighted one; an arrow scrolls to the matching list.
   const statistik = $derived([
-    { label: t.statistik.menunggu, nilai: data?.statistik.menunggu, ikon: 'antrian' as NamaIkon },
-    { label: t.statistik.dilayani, nilai: data?.statistik.dilayani, ikon: 'mulai' as NamaIkon },
-    { label: t.statistik.selesai, nilai: data?.statistik.selesai, ikon: 'selesai' as NamaIkon },
+    { label: t.statistik.menunggu, nilai: data?.statistik.menunggu, ke: 'judul-menunggu' },
+    { label: t.statistik.dilayani, nilai: data?.statistik.dilayani, ke: '' },
+    { label: t.statistik.selesai, nilai: data?.statistik.selesai, ke: '' },
+    { label: t.dilewati, nilai: data?.dilewati.length, ke: 'judul-dilewati' },
   ]);
   const saringan = $derived([
     { id: null as number | null, nama: t.semua, jumlah: semuaMenunggu.length },
@@ -183,32 +182,45 @@
   </button>
 {/snippet}
 
-{#snippet tabelRingkas(
+{#snippet tombolBulat(aksi: JenisAksi)}
+  <button
+    type="button"
+    class="flex flex-col items-center gap-2 text-sm font-medium text-white disabled:opacity-40"
+    disabled={!bisa(aksi)}
+    onclick={() => jalankan(aksi)}
+  >
+    <span class="flex size-14 items-center justify-center rounded-full bg-white text-primary-900">
+      <Ikon nama={IKON_AKSI[aksi]} kelas="size-6" />
+    </span>
+    {t.aksi[aksi]}
+  </button>
+{/snippet}
+
+{#snippet daftarRingkas(
   judul: string,
   status: 'ditahan' | 'dilewati',
   daftar: DataOperator['ditahan'],
+  kelas: string,
 )}
-  <section class="kartu min-w-0" aria-labelledby={`judul-${status}`}>
-    <h2 id={`judul-${status}`} class="border-b border-line px-5 py-3 text-base font-semibold">
+  <section class={['kartu min-w-0', kelas]} aria-labelledby={`judul-${status}`}>
+    <h2 id={`judul-${status}`} class="px-5 pt-5 pb-3 text-[1.0625rem] font-semibold">
       {judul} ({daftar.length})
     </h2>
     {#if daftar.length === 0}
-      <p class="px-5 py-4 text-ink-muted">{t.tidakAda}</p>
+      <p class="px-5 pb-5 text-ink-muted">{t.tidakAda}</p>
     {:else}
-      <div class="max-h-80 overflow-auto">
-        <table class="tabel">
-          <tbody>
-            {#each daftar as tiket (tiket.id)}
-              <tr>
-                <td class="font-semibold tabular-nums">{tiket.kodeTampil}</td>
-                <td>{tiket.layanan}</td>
-                <td><span class="lencana" data-status={status}>{teks.status[status]}</span></td>
-                <td class="text-right">{@render tombolPanggil(tiket.id, tiket.kodeTampil)}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
+      <ul class="daftar-baris max-h-96 overflow-auto">
+        {#each daftar as tiket (tiket.id)}
+          <li>
+            <span class="bulat text-sm tabular-nums">{tiket.kodeTampil}</span>
+            <span class="min-w-0 grow">
+              <span class="block truncate font-semibold">{tiket.layanan}</span>
+              <span class="lencana mt-0.5" data-status={status}>{teks.status[status]}</span>
+            </span>
+            {@render tombolPanggil(tiket.id, tiket.kodeTampil)}
+          </li>
+        {/each}
+      </ul>
     {/if}
   </section>
 {/snippet}
@@ -219,202 +231,202 @@
     <p class="umpan umpan-info mt-4">{t.tanpaLoket}</p>
   </section>
 {:else}
-  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-    <div class="min-w-0 space-y-6">
-      <section class="kartu p-6">
-        <p class="text-ink-muted">{salam}, {nama}</p>
-        <h2 class="text-xl font-semibold">{loket.nama}</h2>
-      </section>
+  {#if putus}
+    <p role="status" class="umpan umpan-bahaya mb-4"><Ikon nama="terputus" />{t.gagal}</p>
+  {/if}
 
-      {#if putus}
-        <p role="status" class="umpan umpan-bahaya"><Ikon nama="terputus" />{t.gagal}</p>
-      {/if}
-
-      <dl class="grid grid-cols-3 gap-2 sm:gap-4">
-        {#each statistik as { label, nilai, ikon } (label)}
-          <div class="kartu flex items-center gap-4 p-3 sm:p-4">
-            <span
-              class="hidden size-11 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-700 sm:flex"
-            >
-              <Ikon nama={ikon} kelas="size-6" />
-            </span>
-            <div class="flex flex-col-reverse">
-              <dt class="text-xs text-ink-muted">{label}</dt>
-              <dd class="text-2xl font-bold tabular-nums">{nilai ?? '–'}</dd>
-            </div>
-          </div>
-        {/each}
-      </dl>
-
-      <section class="kartu min-w-0" aria-labelledby="judul-menunggu">
+  <div class="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+    <dl class="contents">
+      {#each statistik as { label, nilai, ke }, i (label)}
         <div
-          class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3"
+          class={[
+            'relative flex justify-between gap-2 p-4 max-sm:items-center sm:flex-col sm:p-5',
+            i === 0 ? 'sorotan' : 'kartu',
+          ]}
         >
-          <h2 id="judul-menunggu" class="text-base font-semibold">
-            {t.antrianMenunggu} ({semuaMenunggu.length})
-          </h2>
-          <div class="flex flex-wrap gap-2" role="group" aria-label={t.saring}>
-            {#each saringan as pilihan (pilihan.id)}
-              <button
-                type="button"
-                aria-pressed={filter === pilihan.id}
-                class="tombol min-h-9 rounded-full border-line px-3 text-xs aria-pressed:border-primary-600 aria-pressed:bg-primary-600 aria-pressed:text-on-primary"
-                onclick={() => {
-                  filter = pilihan.id;
-                  halaman = 0;
-                }}
-              >
-                {pilihan.nama} ({pilihan.jumlah})
-              </button>
-            {/each}
-          </div>
-        </div>
-        {#if tersaring.length === 0}
-          <p class="px-5 py-8 text-center text-ink-muted">{t.tidakAda}</p>
-        {:else}
-          <div class="overflow-x-auto">
-            <table class="tabel">
-              <thead>
-                <tr>
-                  <th class="angka">{t.kolom.no}</th>
-                  <th>{t.kolom.kode}</th>
-                  <th>{t.kolom.layanan}</th>
-                  <th>{t.kolom.nama}</th>
-                  <th>{t.kolom.jenis}</th>
-                  <th>{t.kolom.status}</th>
-                  <th>{t.kolom.waktu}</th>
-                  <th><span class="sr-only">{t.kolom.aksi}</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each baris as tiket, i (tiket.id)}
-                  <tr>
-                    <td class="angka text-ink-muted">{halaman * PER_HALAMAN + i + 1}</td>
-                    <td class="text-base font-semibold tabular-nums">{tiket.kodeTampil}</td>
-                    <td>{tiket.layanan}</td>
-                    <td>{tiket.nama ?? '–'}</td>
-                    <td>
-                      {#if tiket.prioritas}
-                        <span class="lencana" data-status="prioritas">{t.prioritas}</span>
-                      {:else}
-                        <span class="text-ink-muted">{t.biasa}</span>
-                      {/if}
-                    </td>
-                    <td>
-                      <span class="lencana" data-status="menunggu">{teks.status.menunggu}</span>
-                    </td>
-                    <td class="tabular-nums">{fJam.format(tiket.dibuatPada)}</td>
-                    <td class="text-right">{@render tombolPanggil(tiket.id, tiket.kodeTampil)}</td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
-          {#if jumlahHalaman > 1}
-            <nav
-              class="flex items-center justify-end gap-2 border-t border-line px-5 py-2"
-              aria-label={t.halaman}
+          <dt class="font-medium sm:pr-11 sm:text-[1.0625rem]">{label}</dt>
+          <dd class="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+            {nilai ?? '–'}
+          </dd>
+          {#if ke}
+            <a
+              href={`#${ke}`}
+              aria-label={t.lihatDaftar(label)}
+              class={[
+                'tombol tombol-ikon absolute top-4 right-4 size-10 min-h-10 max-sm:hidden',
+                i === 0 ? 'bg-white text-primary-900' : 'tombol-garis border-ink',
+              ]}
             >
-              <span class="text-xs text-ink-muted">
-                {t.halamanDari(halaman + 1, jumlahHalaman)}
-              </span>
-              <button
-                type="button"
-                class="tombol tombol-hantu tombol-ikon"
-                aria-label={t.sebelumnya}
-                disabled={halaman === 0}
-                onclick={() => halaman--}
-              >
-                <Ikon nama="kembali" />
-              </button>
-              <button
-                type="button"
-                class="tombol tombol-hantu tombol-ikon"
-                aria-label={t.berikutnyaHalaman}
-                disabled={halaman >= jumlahHalaman - 1}
-                onclick={() => halaman++}
-              >
-                <Ikon nama="kanan" />
-              </button>
-            </nav>
+              <Ikon nama="serong" />
+            </a>
           {/if}
-        {/if}
-      </section>
-
-      <div class="grid gap-6 lg:grid-cols-2">
-        {@render tabelRingkas(t.ditahan, 'ditahan', data?.ditahan ?? [])}
-        {@render tabelRingkas(t.dilewati, 'dilewati', data?.dilewati ?? [])}
-      </div>
-    </div>
+        </div>
+      {/each}
+    </dl>
 
     <!-- First on phones: the active ticket and its buttons matter most at the counter. -->
-    <aside class="order-first min-w-0 xl:order-none">
-      <section class="kartu overflow-hidden xl:sticky xl:top-6" aria-labelledby="judul-aktif">
-        <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-          <h2 id="judul-aktif" class="text-base font-semibold">{t.tiketAktif}</h2>
-          {#if aktif}
-            <span class="lencana" data-status={aktif.status}>{teks.status[aktif.status]}</span>
-          {/if}
-        </div>
-        <div class="space-y-4 p-5">
-          <div aria-live="polite">
-            {#if aktif}
-              <div
-                class={[
-                  'rounded-xl px-4 py-6 text-center',
-                  aktif.status === 'dipanggil' ? 'bg-accent-100 text-accent-ink' : 'bg-primary-50',
-                ]}
-              >
-                <p class="text-7xl leading-none font-bold tracking-wide tabular-nums">
-                  {aktif.kodeTampil}
-                </p>
-                <p class="mt-3 font-medium">{aktif.layanan}</p>
-                {#if aktif.nama}<p class="text-sm opacity-75">{aktif.nama}</p>{/if}
-              </div>
-              <dl class="mt-4 grid grid-cols-2 gap-3 text-center">
-                <div class="rounded-lg border border-line px-3 py-2">
-                  <dt class="text-xs text-ink-muted">{t.dipanggil}</dt>
-                  <dd class="text-xl font-semibold tabular-nums">{aktif.jumlahDipanggil}×</dd>
-                </div>
-                <div class="rounded-lg border border-line px-3 py-2">
-                  <dt class="text-xs text-ink-muted">
-                    {aktif.status === 'dilayani' ? t.lamaLayanan : t.lamaPanggil}
-                  </dt>
-                  <dd class="text-xl font-semibold tabular-nums" role="timer">{lama}</dd>
-                </div>
-              </dl>
-            {:else}
-              <div class="flex flex-col items-center gap-3 py-6 text-center">
-                <span
-                  class="flex size-14 items-center justify-center rounded-full bg-primary-50 text-primary-700"
-                >
-                  <Ikon nama="antrian" kelas="size-7" />
-                </span>
-                <p class="font-medium">{t.kosong}</p>
-                <p class="text-sm text-ink-muted">{t.jumlahMenunggu(semuaMenunggu.length)}</p>
-              </div>
-            {/if}
-          </div>
+    <section
+      class="kartu flex min-w-0 flex-col gap-4 p-5 max-md:-order-2 sm:col-span-2"
+      aria-labelledby="judul-aktif"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="judul-aktif" class="text-[1.0625rem] font-semibold">{t.tiketAktif}</h2>
+        {#if aktif}
+          <span class="lencana" data-status={aktif.status}>{teks.status[aktif.status]}</span>
+        {/if}
+      </div>
+      <div aria-live="polite" class="grow">
+        {#if aktif}
+          <p
+            class={[
+              'text-7xl leading-none font-bold tracking-tight tabular-nums',
+              aktif.status === 'dipanggil' ? 'text-accent-ink' : 'text-primary-700',
+            ]}
+          >
+            <span class={aktif.status === 'dipanggil' ? 'rounded-xl bg-accent-100 px-2' : ''}>
+              {aktif.kodeTampil}
+            </span>
+          </p>
+          <p class="mt-3 text-lg font-medium">{aktif.layanan}</p>
+          {#if aktif.nama}<p class="text-ink-muted">{aktif.nama}</p>{/if}
+        {:else}
+          <p class="text-2xl font-semibold text-primary-700">{t.kosong}</p>
+          <p class="mt-1 text-ink-muted">{t.jumlahMenunggu(semuaMenunggu.length)}</p>
+        {/if}
+      </div>
+      {#if aktif?.batasUlang}
+        <p role="alert" class="umpan umpan-peringatan">
+          <Ikon nama="peringatan" />{t.batasUlang}
+        </p>
+      {/if}
+      {#if pesan}
+        <p role="alert" class="umpan umpan-bahaya"><Ikon nama="info" />{pesan}</p>
+      {/if}
+      {@render tombolAksi(
+        langkah,
+        'tombol-utama tombol-besar w-full bg-primary-900 hover:bg-primary-800',
+      )}
+    </section>
 
-          {#if aktif?.batasUlang}
-            <p role="alert" class="umpan umpan-peringatan">
-              <Ikon nama="peringatan" />{t.batasUlang}
-            </p>
-          {/if}
-          {#if pesan}
-            <p role="alert" class="umpan umpan-bahaya"><Ikon nama="info" />{pesan}</p>
-          {/if}
+    <section
+      class="kartu-gelap flex min-w-0 flex-col justify-between gap-5 p-5 max-md:-order-1"
+      aria-labelledby="judul-lama"
+    >
+      <div>
+        <h2 id="judul-lama" class="text-[1.0625rem] font-medium text-white/85">
+          {aktif?.status === 'dilayani' ? t.lamaLayanan : t.lamaPanggil}
+        </h2>
+        <p class="mt-2 text-5xl font-semibold tracking-tight tabular-nums" role="timer">
+          {lama || '0:00'}
+        </p>
+        {#if aktif}
+          <p class="mt-1 text-sm text-primary-300">{t.dipanggil} {aktif.jumlahDipanggil}×</p>
+        {/if}
+      </div>
+      <div class="flex justify-around gap-2">
+        {@render tombolBulat('ulang')}
+        {@render tombolBulat('lewati')}
+        {@render tombolBulat('tahan')}
+      </div>
+    </section>
 
-          {@render tombolAksi(langkah, 'tombol-utama tombol-besar w-full')}
-          {#if aktif}
-            <div class="grid grid-cols-3 gap-2">
-              {@render tombolAksi('ulang', KECIL)}
-              {@render tombolAksi('lewati', KECIL)}
-              {@render tombolAksi('tahan', KECIL)}
-            </div>
-          {/if}
+    {@render daftarRingkas(t.ditahan, 'ditahan', data?.ditahan ?? [], '')}
+
+    <section class="kartu min-w-0 sm:col-span-2 xl:col-span-3" aria-labelledby="judul-menunggu">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
+        <h2 id="judul-menunggu" class="text-[1.0625rem] font-semibold">
+          {t.antrianMenunggu} ({semuaMenunggu.length})
+        </h2>
+        <div class="flex flex-wrap gap-2" role="group" aria-label={t.saring}>
+          {#each saringan as pilihan (pilihan.id)}
+            <button
+              type="button"
+              aria-pressed={filter === pilihan.id}
+              class="tombol min-h-9 border-line px-3 text-xs aria-pressed:border-primary-600 aria-pressed:bg-primary-600 aria-pressed:text-on-primary"
+              onclick={() => {
+                filter = pilihan.id;
+                halaman = 0;
+              }}
+            >
+              {pilihan.nama} ({pilihan.jumlah})
+            </button>
+          {/each}
         </div>
-      </section>
-    </aside>
+      </div>
+      {#if tersaring.length === 0}
+        <p class="px-5 pt-3 pb-8 text-center text-ink-muted">{t.tidakAda}</p>
+      {:else}
+        <div class="overflow-x-auto">
+          <table class="tabel">
+            <thead>
+              <tr>
+                <th class="angka">{t.kolom.no}</th>
+                <th>{t.kolom.kode}</th>
+                <th>{t.kolom.layanan}</th>
+                <th>{t.kolom.nama}</th>
+                <th>{t.kolom.jenis}</th>
+                <th>{t.kolom.status}</th>
+                <th>{t.kolom.waktu}</th>
+                <th><span class="sr-only">{t.kolom.aksi}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each baris as tiket, i (tiket.id)}
+                <tr>
+                  <td class="angka text-ink-muted">{halaman * PER_HALAMAN + i + 1}</td>
+                  <td class="text-base font-semibold tabular-nums">{tiket.kodeTampil}</td>
+                  <td>{tiket.layanan}</td>
+                  <td>{tiket.nama ?? '–'}</td>
+                  <td>
+                    {#if tiket.prioritas}
+                      <span class="lencana" data-status="prioritas">{t.prioritas}</span>
+                    {:else}
+                      <span class="text-ink-muted">{t.biasa}</span>
+                    {/if}
+                  </td>
+                  <td>
+                    <span class="lencana" data-status="menunggu">{teks.status.menunggu}</span>
+                  </td>
+                  <td class="tabular-nums">{fJam.format(tiket.dibuatPada)}</td>
+                  <td class="text-right">{@render tombolPanggil(tiket.id, tiket.kodeTampil)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        {#if jumlahHalaman > 1}
+          <nav class="flex items-center justify-end gap-2 px-5 py-3" aria-label={t.halaman}>
+            <span class="text-xs text-ink-muted">
+              {t.halamanDari(halaman + 1, jumlahHalaman)}
+            </span>
+            <button
+              type="button"
+              class="tombol tombol-ikon tombol-garis"
+              aria-label={t.sebelumnya}
+              disabled={halaman === 0}
+              onclick={() => halaman--}
+            >
+              <Ikon nama="kembali" />
+            </button>
+            <button
+              type="button"
+              class="tombol tombol-ikon tombol-garis"
+              aria-label={t.berikutnyaHalaman}
+              disabled={halaman >= jumlahHalaman - 1}
+              onclick={() => halaman++}
+            >
+              <Ikon nama="kanan" />
+            </button>
+          </nav>
+        {/if}
+      {/if}
+    </section>
+
+    {@render daftarRingkas(
+      t.dilewati,
+      'dilewati',
+      data?.dilewati ?? [],
+      'sm:col-span-2 xl:col-span-1',
+    )}
   </div>
 {/if}

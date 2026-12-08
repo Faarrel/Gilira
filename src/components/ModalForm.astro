@@ -19,14 +19,14 @@ const { id, judul, aksi, tambah, konfirmasi, tombol = teks.admin.simpan, bahaya 
 <dialog id={id} class="modal" data-tambah={tambah ? '' : undefined} aria-labelledby={`${id}-judul`}>
   <form data-aksi={aksi} data-konfirmasi={konfirmasi} class="flex min-h-0 flex-col">
     <div class="modal-kepala">
-      <h2 id={`${id}-judul`} class="text-base font-semibold">
+      <h2 id={`${id}-judul`} class="text-xl font-semibold">
         {judul}
       </h2>
       <button
         type="button"
         data-tutup
         aria-label={teks.admin.tutup}
-        class="tombol tombol-hantu tombol-ikon"
+        class="tombol tombol-ikon tombol-garis"
       >
         <Ikon nama="tutup" />
       </button>

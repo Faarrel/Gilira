@@ -47,6 +47,7 @@ export const IKON = {
     '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   kanan: '<path d="M9 18l6-6-6-6"/>',
   bawah: '<path d="M6 9l6 6 6-6"/>',
+  serong: '<path d="M7 17 17 7M8 7h9v9"/>',
 } as const;
 
 export type NamaIkon = keyof typeof IKON;
