@@ -84,7 +84,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(monitor.locator('#berjalan')).toHaveText('Pengumuman dari admin', REALTIME);
 
   await admin.goto('/admin/settings');
-  await admin.getByLabel('Nama', { exact: true }).fill('Klinik E2E');
+  await admin.locator('form[data-aksi="instansi.simpan"] input[name="nama"]').fill('Klinik E2E');
   await admin.getByRole('button', { name: 'Simpan' }).first().click(); // the identity form
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
   await expect(monitor.locator('#nama')).toHaveText('Klinik E2E', REALTIME);
