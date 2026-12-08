@@ -374,6 +374,8 @@ export const teks = {
     pengaturan: {
       judul: 'Pengaturan instansi',
       identitas: 'Identitas',
+      bantuNama:
+        'Tampil di monitor, layar QR, kiosk, dan tiket cetak kiosk. Halaman lain memakai nama Gilira.',
       logo: 'Logo di monitor',
       pilihLogo: 'Pilih gambar',
       gantiLogo: 'Ganti gambar',

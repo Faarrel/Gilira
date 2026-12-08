@@ -71,7 +71,7 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
 const terkunci = perluQr && !l?.tiketSaya;
 ---
 
-<Publik judul={l?.nama ?? instansi.nama} instansi={instansi} kiosk={kiosk}>
+<Publik judul={l?.nama ?? t.tidakAda} instansi={instansi} kiosk={kiosk}>
   <div
     id="halaman"
     hidden

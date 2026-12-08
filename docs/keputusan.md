@@ -316,6 +316,10 @@
   - Browser hanya mengizinkan layar penuh dan suara setelah ada ketukan, kecuali Chrome dijalankan dengan `--kiosk` (layar penuh) dan `--autoplay-policy=no-user-gesture-required` (suara). README memuat perintahnya. Di browser biasa, ketukan atau tombol apa pun yang pertama di layar membukanya.
   - Selama suara masih diblokir, monitor menampilkan pil kecil "Suara belum aktif", agar monitor tidak bisu tanpa ketahuan. Panggilan yang datang selama itu hanya tampil di layar, tidak diputar belakangan.
   - Kiosk tidak diberi layar penuh lewat JavaScript. Kiosk berpindah halaman di setiap langkah, dan setiap perpindahan halaman keluar dari layar penuh, sehingga layar akan berkedip. Mode kiosk Chrome (sudah dianjurkan di README) yang menanganinya.
+- Identitas instansi (nama dan logo dari Pengaturan) hanya tampil di layar perangkat: monitor panggilan, layar QR, kiosk, dan tiket cetak kiosk. Atas permintaan pengguna.
+  - Sidebar staf selalu menampilkan logo dan tulisan "Gilira" yang lebih besar (28 px) dan berada di tengah. Bilah atas tidak lagi menampilkan nama instansi.
+  - Halaman pengunjung lewat ponsel (ambil nomor, status tiket), halaman login, dan judul tab memakai "Gilira". Pengunjung sudah berada di lokasi saat memindai QR, jadi nama tempat tidak diperlukan di sana.
+  - Poster QR cetak di menu Pendaftaran menampilkan nama layanan saja.
 
 ## Dependency
 

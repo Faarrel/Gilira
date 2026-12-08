@@ -60,15 +60,16 @@ const pendaftaran = boleh(['/admin/registration', '', 'qr'])
       aria-label={t.navigasi}
       class="sticky top-2 flex h-[calc(100dvh-1rem)] w-[72px] shrink-0 flex-col overflow-y-auto rounded-3xl bg-bg py-4 sm:top-4 sm:h-[calc(100dvh-2rem)] lg:w-62 lg:py-6 print:hidden"
     >
+      <!-- Always the Gilira brand: the instansi's own name and logo are for the device screens. -->
       <a
         href={beranda}
-        aria-label={instansi.nama}
-        data-tip={instansi.nama}
-        class="mx-3 mb-6 flex items-center gap-3 rounded-xl lg:mx-6"
+        aria-label="Gilira"
+        data-tip="Gilira"
+        class="mx-3 mb-6 flex items-center justify-center gap-3 rounded-xl"
       >
         <img src="/logo/gilira.webp" alt="" class="size-12 shrink-0 object-contain" />
-        <span class="hidden min-w-0 text-[1.0625rem] leading-tight font-semibold lg:block">
-          {instansi.nama}
+        <span class="hidden text-[1.75rem] leading-none font-bold tracking-tight lg:block">
+          Gilira
         </span>
       </a>
 
@@ -116,8 +117,7 @@ const pendaftaran = boleh(['/admin/registration', '', 'qr'])
     </nav>
 
     <div class="flex min-w-0 grow flex-col gap-2 sm:gap-4">
-      <header class="flex min-h-[72px] shrink-0 items-center justify-between gap-3 rounded-3xl bg-bg px-4 sm:px-6 print:hidden">
-        <p class="truncate text-ink-muted">{instansi.nama}</p>
+      <header class="flex min-h-[72px] shrink-0 items-center justify-end gap-3 rounded-3xl bg-bg px-4 sm:px-6 print:hidden">
         <div class="flex items-center gap-3">
           <slot name="kanan" />
           <Profil nama={pengguna.nama} peran={t.pengguna.namaPeran[pengguna.peran]} />

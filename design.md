@@ -185,7 +185,7 @@ Definisikan di `src/styles/global.css`, lalu petakan ke Tailwind (`@theme inline
 ```
 ┌ kanvas (putih, padding 16 px) ─────────────────────────────────────┐
 │ ┌ sidebar (panel, 248 px) ┐ ┌ bilah atas (panel, 72 px) ──────────┐│
-│ │ logo + nama instansi    │ │ cari (pil)        ikon ○ ○  profil  ││
+│ │ logo + Gilira (tengah)  │ │ cari (pil)        ikon ○ ○  profil  ││
 │ │ MENU                    │ └─────────────────────────────────────┘│
 │ │ ▌ item aktif            │ ┌ area konten (panel) ────────────────┐│
 │ │   item                  │ │ Judul halaman          [+ Utama] [ ]││
@@ -207,7 +207,7 @@ Definisikan di `src/styles/global.css`, lalu petakan ke Tailwind (`@theme inline
 ## 6. Komponen
 
 **Sidebar**
-- Atas: logo Gilira dan nama instansi (17 px, 600).
+- Atas: logo Gilira dan tulisan "Gilira" (28 px, 700), di tengah sidebar. Selalu brand Gilira, bukan nama instansi. Bilah atas tidak menampilkan nama instansi.
 - Grup "MENU" (halaman kerja) dan "UMUM" (pengaturan, keluar), label 12 px kapital `ink-muted`.
 - Item: tinggi 44 px, ikon garis 20 px dan label, warna `ink-muted`. Hover: teks `ink`.
 - Item aktif: teks `ink` 600, ikon `primary-600` versi isi, dan batang 4 px `primary-600` membulat yang menempel di tepi kiri sidebar.
@@ -298,7 +298,7 @@ Semua halaman admin memakai kerangka staf dan kepala halaman dengan aksi "+ Tamb
 
 ### 7.3 Daftar (pengunjung)
 - Tanpa sidebar. Latar `panel`, isi satu kolom selebar maksimal 480 px.
-- Kepala: logo dan nama instansi di kartu putih.
+- Kepala: logo dan tulisan "Gilira" (20 px, 700) di kartu putih. Hanya kiosk yang menampilkan nama instansi.
 - Kartu sorotan berisi nama layanan dan jumlah menunggu dalam angka besar, lalu kartu putih berisi estimasi.
 - Formulir di kartu putih. Tombol **Ambil nomor antrian** pil 56 px memanjang penuh.
 - Tampilan terkunci (QR wajib, ditutup, di luar jam, kedaluwarsa): kartu putih di tengah dengan ikon bulat besar, judul, dan penjelasan singkat.

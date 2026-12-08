@@ -199,8 +199,7 @@ const staf = [
   >
     {layanan.map((l) => (
       <section class="kartu break-inside-avoid p-6 text-center print:border-2 print:border-black print:shadow-none">
-        <p class="text-lg font-semibold">{instansi.nama}</p>
-        <p class="mb-4 text-primary-700 print:text-black">{l.nama}</p>
+        <p class="mb-4 text-lg font-semibold text-primary-700 print:text-black">{l.nama}</p>
         <div class="mx-auto w-52" aria-hidden="true" set:html={renderSVG(l.url)} />
         <p class="mt-4 font-semibold">{td.ajakan}</p>
         <a href={l.url} class="bantu block break-all underline print:no-underline">
