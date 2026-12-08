@@ -523,6 +523,8 @@ export const teks = {
   // Static demo site (demo/): everything runs in the visitor's browser.
   demo: {
     instansi: 'Klinik Contoh',
+    gambarPratinjau:
+      'Gilira: logo dan monitor TV yang menampilkan nomor antrian yang sedang dipanggil',
     github: 'https://github.com/Faarrel/Gilira',
     nav: { fitur: 'Fitur', tampilan: 'Tampilan', coba: 'Coba demo', github: 'GitHub' },
     hero: {

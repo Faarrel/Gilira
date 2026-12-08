@@ -345,6 +345,9 @@
   - Dihapus: `scripts/warna-logo.ts` (sumbernya, `public/logo/Gilira.png`, sudah tidak ada), `tambahPengaturanMonitor` di repo, ikon `tahan` dan `gerigi`, kelas `.umpan-sukses`, dan delapan teks yang tidak dipakai.
   - Export yang hanya dipakai di file sendiri dijadikan lokal. `JENIS_AKSI` menjadi tipe `JenisAksi` saja.
   - `public/sw.js` tetap: `knip` tidak melihatnya karena dipanggil lewat `register('/sw.js')`.
+- Pratinjau link demo (Discord, WhatsApp, X, Facebook, mesin pencari): `demo/components/Meta.astro` memasang meta description, Open Graph, kartu X, `theme-color`, dan canonical di tiap halaman demo, lewat slot `head` baru di `Dasar.astro`. Aplikasi utama tidak memakainya karena halamannya untuk staf dan perangkat di lokasi.
+  - Gambar `demo/assets/og.jpg` berukuran 1200×630, berisi logo, slogan, alamat demo, dan screenshot monitor. Formatnya JPEG (65 KB), karena WhatsApp tidak menampilkan thumbnail yang terlalu besar.
+  - `site: 'https://gilira.pages.dev'` di `astro.demo.config.mjs`, karena `og:image` harus alamat lengkap. Ganti bila domain demo berubah.
 
 ## Dependency
 
