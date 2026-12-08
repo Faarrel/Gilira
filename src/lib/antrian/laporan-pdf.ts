@@ -18,15 +18,15 @@ const hex = (h: string) =>
   rgb(...([1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number]));
 // Same tokens as src/styles/global.css.
 const W = {
-  primer: hex('#0f766e'),
-  primerMuda: hex('#f0fdfa'),
-  primerGaris: hex('#ccfbf1'),
-  batang: hex('#14b8a6'),
+  primer: hex('#712655'),
+  primerMuda: hex('#f9f0f6'),
+  primerGaris: hex('#f1dbea'),
+  batang: hex('#a8437f'),
   aksen: hex('#f59e0b'),
-  tinta: hex('#1c1917'),
-  redup: hex('#57534e'),
-  garis: hex('#e7e5e4'),
-  latar: hex('#fafaf9'),
+  tinta: hex('#171316'),
+  redup: hex('#5f585d'),
+  garis: hex('#e8e4e7'),
+  latar: hex('#f5f4f5'),
   putih: rgb(1, 1, 1),
 };
 

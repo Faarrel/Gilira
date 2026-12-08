@@ -4,7 +4,7 @@ Acuan tampilan untuk seluruh antarmuka Gilira. Baca bersama `CLAUDE.md`. Dokumen
 
 ## 1. Cara memakai gambar referensi
 
-Referensi adalah dashboard manajemen proyek bernuansa hijau. Ambil **gaya visual, tata letak, dan pola komponennya**, bukan isinya.
+Referensi adalah dashboard manajemen proyek bernuansa hijau; warnanya kemudian diganti palet Ungu Terong (§3). Ambil **gaya visual, tata letak, dan pola komponennya**, bukan isinya.
 
 - Jangan menyalin nama produk, logo, foto, avatar, atau teks dari gambar.
 - Jangan menambah fitur yang tidak ada di Gilira hanya karena ada di referensi (kotak masuk, notifikasi, unduh aplikasi, rapat). Pola komponennya dipakai untuk fitur Gilira yang sudah ada (bagian 7).
@@ -17,39 +17,39 @@ Pola yang diambil:
 | Sidebar berlabel dengan grup "MENU" dan "UMUM", penanda aktif di tepi kiri | Navigasi admin dan operator |
 | Bilah atas dengan kolom cari berbentuk pil, tombol ikon bulat, dan profil | Semua halaman staf |
 | Judul halaman besar dengan subjudul, tombol pil di kanan | Kepala setiap halaman staf |
-| Empat kartu statistik, kartu pertama bergradien hijau (tanpa tombol panah) | Ringkasan operator dan laporan |
+| Empat kartu statistik, kartu pertama bergradien ungu terong (tanpa tombol panah) | Ringkasan operator dan laporan |
 | Grafik batang berbentuk pil, batang kosong bergaris miring | Jam tersibuk dan tiket per hari di laporan |
 | Setengah lingkaran (gauge) dengan persen di tengah dan legenda titik | Persentase status tiket di laporan |
 | Kartu daftar dengan ikon atau avatar, subteks, dan chip status | Daftar antrian, pengguna, layanan, loket |
 | Kartu pengingat dengan tombol pil gelap memanjang | Tiket aktif operator |
-| Kartu hijau gelap bertekstur dengan pewaktu besar dan tombol bulat | Pewaktu lama layanan di operator |
-| Kartu hijau gelap di dasar sidebar | Status pendaftaran (buka atau ditutup) |
+| Kartu ungu gelap bertekstur dengan pewaktu besar dan tombol bulat | Pewaktu lama layanan di operator |
+| Kartu ungu gelap di dasar sidebar | Status pendaftaran (buka atau ditutup) |
 
 ## 2. Prinsip
 
-1. **Tenang dan lega.** Latar terang, kartu putih tanpa garis tebal, jarak lapang. Satu warna utama (hijau).
-2. **Satu sorotan per layar.** Hanya satu elemen bergradien hijau atau hijau gelap per kelompok: aksi atau angka terpenting.
+1. **Tenang dan lega.** Latar terang, kartu putih tanpa garis tebal, jarak lapang. Satu warna utama (ungu terong).
+2. **Satu sorotan per layar.** Hanya satu elemen bergradien ungu atau ungu gelap per kelompok: aksi atau angka terpenting.
 3. **Status dikenali tanpa membaca.** Warna, ikon, dan teks selalu bersama. Pola garis miring menandai "belum" atau "kosong".
 4. **Monitor dibaca dari jauh.** Nomor panggilan tetap elemen terbesar di layar.
 5. **Konsisten.** Komponen yang sama tampil sama di semua halaman.
 
 ## 3. Palet warna
 
-Nama palet: **Hijau Hutan**. Hijau memberi kesan tenang, rapi, dan terpercaya untuk jenis usaha apa pun.
+Nama palet: **Ungu Terong** (aubergine). Ungu kemerahan yang gelap: berbeda dari aplikasi antrian lain yang umumnya hijau atau biru, tetap tenang dan serius untuk jenis usaha apa pun. Netral diberi sedikit rona ungu agar menyatu.
 
-### 3.1 Warna utama (hijau)
+### 3.1 Warna utama (ungu terong)
 
 | Token | Hex | Pemakaian |
 |---|---|---|
-| `primary-50` | `#EEF6F0` | Latar baris terpilih, hover lembut |
-| `primary-100` | `#D6EBDD` | Latar ikon, chip "dipanggil" versi lembut |
-| `primary-300` | `#86C9A0` | Batang grafik terang, teks aksen di atas hijau gelap |
-| `primary-500` | `#2F8A5A` | Batang grafik sedang, ikon dekoratif. **Bukan untuk teks kecil** (4,3:1) |
-| `primary-600` | `#1F6B45` | **Tombol utama, tautan, penanda aktif** (6,5:1 dengan putih) |
-| `primary-700` | `#185737` | Hover tombol utama, teks hijau di latar terang |
-| `primary-800` | `#12432A` | Ujung gradien kartu sorotan |
-| `primary-900` | `#0D3320` | Kartu gelap (pewaktu, status sidebar), batang grafik tergelap |
-| `primary-950` | `#072215` | Dasar tekstur kartu gelap |
+| `primary-50` | `#F9F0F6` | Latar baris terpilih, hover lembut |
+| `primary-100` | `#F1DBEA` | Latar ikon, chip "dipanggil" versi lembut |
+| `primary-300` | `#D99CC6` | Batang grafik terang, teks aksen di atas ungu gelap |
+| `primary-500` | `#A8437F` | Batang grafik sedang, ikon dekoratif, garis fokus (5,6:1 dengan putih) |
+| `primary-600` | `#8A3068` | **Tombol utama, tautan, penanda aktif** (7,8:1 dengan putih) |
+| `primary-700` | `#712655` | Hover tombol utama, teks berwarna di latar terang (9,1:1 di panel) |
+| `primary-800` | `#5A1E44` | Ujung gradien kartu sorotan |
+| `primary-900` | `#461735` | Kartu gelap (pewaktu, status sidebar), batang grafik tergelap |
+| `primary-950` | `#2D0E22` | Dasar tekstur kartu gelap |
 | `on-primary` | `#FFFFFF` | Teks di atas `primary-600` ke atas |
 
 ### 3.2 Aksen (amber)
@@ -59,7 +59,7 @@ Amber hanya untuk yang perlu perhatian segera: nomor yang sedang dipanggil di ha
 | Token | Hex | Pemakaian |
 |---|---|---|
 | `accent-100` | `#FEF3C7` | Latar sorotan lembut |
-| `accent-400` | `#FBBF24` | Teks atau cincin sorotan di atas hijau gelap (8,3:1) |
+| `accent-400` | `#FBBF24` | Teks atau cincin sorotan di atas ungu gelap (8,8:1 di `primary-900`) |
 | `accent-500` | `#F59E0B` | Penanda "sedang dipanggil" di latar terang (bukan untuk teks) |
 | `accent-ink` | `#451A03` | Teks di atas amber |
 
@@ -70,13 +70,13 @@ Tiga lapis latar, dari luar ke dalam: **kanvas** putih, **panel** abu muda, **ka
 | Token | Hex | Pemakaian |
 |---|---|---|
 | `kanvas` | `#FFFFFF` | Latar halaman (bingkai luar) |
-| `panel` | `#F4F5F4` | Sidebar, bilah atas, area konten |
+| `panel` | `#F5F4F5` | Sidebar, bilah atas, area konten |
 | `surface` | `#FFFFFF` | Kartu, modal, tabel, kolom cari |
-| `line` | `#E5E7E5` | Garis pemisah dan garis tabel |
-| `line-strong` | `#7A817C` | Garis input, kotak centang, garis miring pola (4:1) |
-| `ink` | `#121714` | Teks utama |
-| `ink-muted` | `#59605B` | Subjudul, label, subteks (5,9:1 di panel) |
-| `ink-faint` | `#858C87` | Placeholder saja, jangan untuk informasi |
+| `line` | `#E8E4E7` | Garis pemisah dan garis tabel |
+| `line-strong` | `#7F777D` | Garis input, kotak centang, garis miring pola (4,3:1) |
+| `ink` | `#171316` | Teks utama |
+| `ink-muted` | `#5F585D` | Subjudul, label, subteks (6,3:1 di panel) |
+| `ink-faint` | `#878086` | Placeholder saja, jangan untuk informasi |
 
 ### 3.4 Chip status tiket
 
@@ -88,7 +88,7 @@ Chip berbentuk kotak bersudut 6 px, tinggi 24 px, dengan ikon, teks, latar lembu
 | `dipanggil` | `#FFFFFF` | `primary-600` (chip penuh, tanpa garis) | pengeras suara |
 | `dilayani` | `#6D28D9` | `#EDE9FE` | orang |
 | `selesai` | `#15803D` | `#DCFCE7` | centang |
-| `dilewati` | `#4B524D` | `#ECEEEC` | lompat |
+| `dilewati` | `#514A4F` | `#EEECEE` | lompat |
 | `ditahan` | `#C2410C` | `#FFEDD5` | jeda |
 | `dibatalkan` | `#B91C1C` | `#FEE2E2` | silang |
 

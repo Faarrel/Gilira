@@ -1,4 +1,4 @@
-// Recolours public/logo/Gilira.png (navy + blue artwork) into the site's green palette (design.md §8).
+// Recolours public/logo/Gilira.png (navy + blue artwork) into the site's aubergine palette (design.md §8).
 // Run: node scripts/warna-logo.ts. Writes gilira.webp (light backgrounds), gilira-terang.webp
 // (dark cards) and favicon.png.
 import sharp from 'sharp';
@@ -31,8 +31,8 @@ async function warnai(tujuan: [Rgb, Rgb, Rgb]) {
 }
 
 const kosong = { r: 0, g: 0, b: 0, alpha: 0 };
-const terang = await (await warnai([hex('#0d3320'), hex('#2f8a5a'), hex('#ffffff')])).toBuffer();
-const gelap = await (await warnai([hex('#ffffff'), hex('#86c9a0'), hex('#12432a')])).toBuffer();
+const terang = await (await warnai([hex('#461735'), hex('#a8437f'), hex('#ffffff')])).toBuffer();
+const gelap = await (await warnai([hex('#ffffff'), hex('#d99cc6'), hex('#5a1e44')])).toBuffer();
 const kotak = (n: number) => ({ width: n, height: n, fit: 'contain' as const, background: kosong });
 
 await sharp(terang).resize(kotak(256)).webp({ quality: 90 }).toFile('public/logo/gilira.webp');

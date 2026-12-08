@@ -320,6 +320,12 @@
   - Sidebar staf selalu menampilkan logo dan tulisan "Gilira" yang lebih besar (28 px) dan berada di tengah. Bilah atas tidak lagi menampilkan nama instansi.
   - Halaman pengunjung lewat ponsel (ambil nomor, status tiket), halaman login, dan judul tab memakai "Gilira". Pengunjung sudah berada di lokasi saat memindai QR, jadi nama tempat tidak diperlukan di sana.
   - Poster QR cetak di menu Pendaftaran menampilkan nama layanan saja.
+- Warna utama diganti dari Hijau Hutan ke **Ungu Terong** (aubergine, `primary-600` #8A3068), atas permintaan pengguna: bukan hijau atau biru, punya ciri sendiri, dan teks tetap jelas.
+  - Hanya token di `src/styles/global.css` yang berubah; komponen memakai nama token, jadi tidak ada halaman yang diubah. Netral (panel, garis, teks) diberi sedikit rona ungu agar menyatu.
+  - Kontras: teks putih di tombol utama 7,8:1, teks `primary-700` di panel 9,1:1, `ink-muted` di panel 6,3:1, amber di kartu gelap 8,8:1. Semua di atas WCAG AA.
+  - Warna status tetap (selesai hijau, batal merah, menunggu amber), karena artinya umum dan berbeda jelas dari ungu.
+  - Warna loket ketiga di monitor diganti dari ungu ke teal (#0F766E, 5,5:1 dengan putih), agar tidak tertukar dengan kartu panggilan utama yang kini ungu.
+  - Logo, logo terang, dan favicon diwarnai ulang dari versi hijau karena `public/logo/Gilira.png` tidak ada di disk. `scripts/warna-logo.ts` sudah memakai warna baru untuk dijalankan lagi bila sumbernya ada. PDF laporan memakai warna yang sama.
 
 ## Dependency
 

@@ -27,16 +27,16 @@
 }
 
 :root {
-  /* Palette "Hijau Hutan" (design.md §3). */
-  --primary-50: #eef6f0;
-  --primary-100: #d6ebdd;
-  --primary-300: #86c9a0;
-  --primary-500: #2f8a5a;
-  --primary-600: #1f6b45;
-  --primary-700: #185737;
-  --primary-800: #12432a;
-  --primary-900: #0d3320;
-  --primary-950: #072215;
+  /* Palette "Ungu Terong" (design.md §3): aubergine, neither green nor blue. */
+  --primary-50: #f9f0f6;
+  --primary-100: #f1dbea;
+  --primary-300: #d99cc6;
+  --primary-500: #a8437f;
+  --primary-600: #8a3068;
+  --primary-700: #712655;
+  --primary-800: #5a1e44;
+  --primary-900: #461735;
+  --primary-950: #2d0e22;
   --on-primary: #ffffff;
 
   --accent-100: #fef3c7;
@@ -46,13 +46,13 @@
 
   /* Three layers, outside in: white canvas, grey panel (bg), white card (surface). */
   --kanvas: #ffffff;
-  --bg: #f4f5f4;
+  --bg: #f5f4f5;
   --surface: #ffffff;
-  --border: #e5e7e5;
-  --border-strong: #7a817c;
-  --text: #121714;
-  --text-muted: #59605b;
-  --text-faint: #858c87;
+  --border: #e8e4e7;
+  --border-strong: #7f777d;
+  --text: #171316;
+  --text-muted: #5f585d;
+  --text-faint: #878086;
 
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
@@ -60,13 +60,13 @@
   --success-bg: #dcfce7;
   --warning: #b45309;
   --warning-bg: #fef3c7;
-  --info: #185737;
-  --info-bg: #eef6f0;
+  --info: #712655;
+  --info-bg: #f9f0f6;
 
   --st-dilayani: #6d28d9;
   --st-dilayani-bg: #ede9fe;
-  --st-dilewati: #4b524d;
-  --st-dilewati-bg: #eceeec;
+  --st-dilewati: #514a4f;
+  --st-dilewati-bg: #eeecee;
   --st-ditahan: #c2410c;
   --st-ditahan-bg: #ffedd5;
 }
@@ -82,7 +82,7 @@
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
   --shadow-kartu: 0 0 #0000;
-  --shadow-modal: 0 16px 40px rgb(18 23 20 / 0.16);
+  --shadow-modal: 0 16px 40px rgb(23 19 22 / 0.16);
 }
 
 @theme inline {
@@ -144,11 +144,11 @@
     border-radius: 20px;
     background: var(--surface);
   }
-  /* The one highlighted card of a group: green gradient, white text (design.md §3.6). */
+  /* The one highlighted card of a group: aubergine gradient, white text (design.md §3.6). */
   .sorotan {
     border-radius: 20px;
     background:
-      radial-gradient(120% 90% at 0% 100%, rgb(134 201 160 / 0.28), transparent 60%),
+      radial-gradient(120% 90% at 0% 100%, rgb(217 156 198 / 0.28), transparent 60%),
       linear-gradient(160deg, var(--primary-600), var(--primary-800));
     color: #fff;
   }
@@ -156,9 +156,9 @@
   .kartu-gelap {
     border-radius: 20px;
     background:
-      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2312432a' stroke-width='1.2'><path d='M-20 160c60-80 120-10 240-90M-20 175c60-80 120-10 240-90M-20 190c60-80 120-10 240-90M-20 205c60-80 120-10 240-90M-20 220c60-80 120-10 240-90M-20 145c60-80 120-10 240-90M-20 130c60-80 120-10 240-90'/></svg>")
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%235a1e44' stroke-width='1.2'><path d='M-20 160c60-80 120-10 240-90M-20 175c60-80 120-10 240-90M-20 190c60-80 120-10 240-90M-20 205c60-80 120-10 240-90M-20 220c60-80 120-10 240-90M-20 145c60-80 120-10 240-90M-20 130c60-80 120-10 240-90'/></svg>")
         center / cover no-repeat,
-      radial-gradient(90% 70% at 100% 0%, rgb(31 107 69 / 0.55), transparent 70%),
+      radial-gradient(90% 70% at 100% 0%, rgb(138 48 104 / 0.55), transparent 70%),
       var(--primary-950);
     color: #fff;
   }
@@ -533,7 +533,7 @@
     box-shadow: var(--shadow-modal);
   }
   .modal::backdrop {
-    background: rgb(18 23 20 / 0.45);
+    background: rgb(23 19 22 / 0.45);
   }
   .modal[open] {
     display: flex;
@@ -623,9 +623,9 @@
   --w-tua: #be123c;
 }
 [data-warna='2'] {
-  --w-tipis: #f5f3ff;
-  --w-garis: #c4b5fd;
-  --w-tua: #6d28d9;
+  --w-tipis: #f0fdfa;
+  --w-garis: #5eead4;
+  --w-tua: #0f766e;
 }
 [data-warna='3'] {
   --w-tipis: #fff7ed;
