@@ -24,7 +24,9 @@ export const teks = {
     pindaiJudul: 'Ambil nomor antrian',
     pindai:
       'Pindai kode QR layanan yang Anda tuju di lokasi, atau buka alamat yang diberikan petugas.',
-    bantuHp: 'Hanya dipakai petugas bila perlu menghubungi Anda.',
+    bantuHp:
+      'Angka saja, diawali 08, 10 sampai 13 digit. Hanya dipakai petugas bila perlu menghubungi Anda.',
+    bantuNama: 'Huruf saja, paling banyak 50 karakter.',
     estimasi: 'Perkiraan tunggu',
     tutup: 'Saat ini di luar jam operasional.',
     ditutup: 'Pendaftaran sedang ditutup oleh petugas.',
@@ -60,7 +62,9 @@ export const teks = {
     kuotaHabis: 'Kuota layanan ini untuk hari ini sudah habis.',
     sudahPunya: 'Anda masih punya nomor aktif di layanan ini.',
     wajibHp: 'Nomor HP wajib diisi.',
-    hpTidakValid: 'Nomor HP tidak valid.',
+    hpTidakValid: 'Nomor HP harus angka saja, diawali 08, dan 10 sampai 13 digit.',
+    namaTidakValid:
+      'Nama hanya boleh huruf, spasi, titik, tanda petik, atau tanda hubung, 2 sampai 50 karakter.',
     terlaluSering: 'Terlalu banyak permintaan. Coba lagi dalam satu menit.',
     batasJam:
       'Terlalu banyak nomor diambil dari jaringan ini. Coba lagi nanti atau minta bantuan petugas.',

@@ -3,7 +3,7 @@
 // this layanan only. Visitors arrive from its QR code or link; there is no list of layanan.
 import Ikon from '../components/Ikon.astro';
 import Publik from '../components/Publik.astro';
-import { sedangBuka } from '../lib/antrian/ambil.ts';
+import { BATAS_HP, BATAS_NAMA, sedangBuka } from '../lib/antrian/ambil.ts';
 import { formatEstimasi } from '../lib/antrian/format.ts';
 import { infoLayanan } from '../lib/antrian/info.ts';
 import { akhiranKiosk as akhiran, berandaKiosk, kioskSah } from '../lib/antrian/kiosk.ts';
@@ -181,7 +181,15 @@ const terkunci = perluQr && !l?.tiketSaya;
           {tanyaNama && (
             <label class="block">
               <span class="label">{t.nama}</span>
-              <input name="nama" autocomplete="name" maxlength="100" class="kolom" />
+              <input
+                name="nama"
+                autocomplete="name"
+                minlength={BATAS_NAMA.min}
+                maxlength={BATAS_NAMA.maks}
+                data-saring="nama"
+                class="kolom"
+              />
+              <span class="bantu block">{t.bantuNama}</span>
             </label>
           )}
           {tanyaHp && (
@@ -190,9 +198,14 @@ const terkunci = perluQr && !l?.tiketSaya;
               <input
                 name="noHp"
                 type="tel"
-                inputmode="tel"
-                autocomplete="tel"
+                inputmode="numeric"
+                autocomplete="tel-national"
+                minlength={BATAS_HP.min}
+                pattern={`08[0-9]{${BATAS_HP.min - 2},${BATAS_HP.maks - 2}}`}
+                title={t.bantuHp}
                 required={instansi.wajibNoHp}
+                data-saring="hp"
+                data-maks={BATAS_HP.maks}
                 class="kolom"
               />
               <span class="bantu block">{t.bantuHp}</span>
@@ -216,6 +229,19 @@ const terkunci = perluQr && !l?.tiketSaya;
   pantauPendaftaran(document.getElementById('halaman'));
 
   const form = document.querySelector<HTMLFormElement>('#ambil');
+  // Drop characters the server refuses as they are typed or pasted (the server checks again).
+  // The phone length is cut after filtering, so a pasted "+62 812-…" keeps all its digits.
+  const SARING: Record<string, (v: string) => string> = {
+    nama: (v) => v.replace(/[^\p{L}\p{M} .'’-]/gu, '').replace(/\s{2,}/g, ' '),
+    hp: (v) => v.replace(/\D/g, '').replace(/^62(?=8)/, '0'), // +62 812… becomes 0812…
+  };
+  for (const kolom of form?.querySelectorAll<HTMLInputElement>('[data-saring]') ?? []) {
+    kolom.addEventListener('input', () => {
+      const maks = Number(kolom.dataset.maks) || Infinity;
+      const bersih = SARING[kolom.dataset.saring!]!(kolom.value).slice(0, maks);
+      if (bersih !== kolom.value) kolom.value = bersih;
+    });
+  }
   if (form) {
     const pesan = form.querySelector<HTMLElement>('#pesan')!;
     const tombol = form.querySelector('button')!;

@@ -307,6 +307,11 @@
   - Aksi `tahan` dihapus dari `aturan.ts`, API operator, dan halaman operator. Kartu pewaktu tinggal dua tombol (Panggil ulang, Lewati), dan kartu daftar ditahan diganti kartu dilewati.
   - Status `ditahan` tetap ada untuk tiket lama, tanpa migrasi. Tiket lama yang ditahan tampil di daftar dilewati dan tetap bisa dipanggil.
   - Akibatnya "Tidak hadir" di laporan (dilewati ÷ (selesai + dilewati)) kini juga mencakup pengunjung yang dilewati karena masih ada urusan, jadi angkanya bukan lagi murni tidak hadir.
+- Form pendaftaran diperketat atas permintaan pengguna. Batas ada di satu tempat (`BATAS_NAMA`, `BATAS_HP` di `src/lib/antrian/ambil.ts`) dan dipakai form maupun server.
+  - Nama (opsional): 2–50 karakter setelah spasi dirapikan, hanya huruf (semua aksara), spasi, titik, tanda petik, dan tanda hubung, diawali huruf. Angka, simbol, emoji, markup, karakter kontrol, dan karakter tak terlihat ditolak. Ini juga mencegah rumus spreadsheet di ekspor.
+  - Nomor HP (opsional, bisa diwajibkan): hanya angka, nomor seluler Indonesia diawali 08, 10–13 digit. Awalan 62 diubah menjadi 0, tanda + ditolak di server. Ini mengandaikan pengunjung memakai nomor Indonesia; nomor luar negeri tidak bisa dipakai.
+  - Form menyaring karakter yang tidak boleh saat diketik atau ditempel (+62 812-… menjadi 0812…), memotong panjang setelah disaring, dan memakai `minlength`, `maxlength`, `pattern`, `inputmode="numeric"`. Server tetap memeriksa ulang.
+  - `POST /api/tiket` menolak body lebih dari 2 KB (413) sebelum diurai. Pembatasan laju per IP (3 per menit, 10 per jam) tetap berlaku.
 
 ## Dependency
 
