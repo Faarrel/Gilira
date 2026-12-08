@@ -147,7 +147,7 @@ export const teks = {
     },
     statistik: {
       menunggu: 'Menunggu',
-      dilayani: 'Sedang dipanggil atau dilayani',
+      dilayani: 'Sedang dipanggil',
       selesai: 'Selesai di loket ini hari ini',
     },
     antrianMenunggu: 'Antrian menunggu',
@@ -183,7 +183,6 @@ export const teks = {
     aksi: {
       berikutnya: 'Panggil berikutnya',
       ulang: 'Panggil ulang',
-      mulai: 'Mulai layani',
       selesai: 'Selesai',
       lewati: 'Lewati',
       tahan: 'Tahan',
@@ -516,7 +515,7 @@ export const teks = {
     dilewati: 'Dilewati',
     jam: (j: number) => `${String(j).padStart(2, '0')}.00–${String(j).padStart(2, '0')}.59`,
     definisi:
-      'Waktu tunggu dihitung dari nomor diambil sampai panggilan pertama. Lama layanan dihitung dari "Mulai layani" sampai "Selesai". Tidak hadir = dilewati ÷ (selesai + dilewati). Jam memakai zona waktu instansi.',
+      'Waktu tunggu dihitung dari nomor diambil sampai panggilan pertama. Lama layanan dihitung dari panggilan terakhir sampai "Selesai". Tidak hadir = dilewati ÷ (selesai + dilewati). Jam memakai zona waktu instansi.',
   },
   galat: {
     asal: 'Permintaan ditolak: asal tidak dikenal.',

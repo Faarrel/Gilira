@@ -13,7 +13,7 @@ const t = teks.operator.galat;
 export const skemaAksi = z.discriminatedUnion('aksi', [
   z.object({ aksi: z.literal('berikutnya'), loketId: z.number().int() }),
   z.object({
-    aksi: z.enum(['ulang', 'mulai', 'selesai', 'lewati', 'tahan', 'panggil']),
+    aksi: z.enum(['ulang', 'selesai', 'lewati', 'tahan', 'panggil']),
     loketId: z.number().int(),
     tiketId: z.number().int(),
   }),
@@ -102,10 +102,13 @@ function aksi(tx: Kueri, pelaku: Pelaku, a: Aksi, kini: Date): Tiket {
       });
       return hasil;
     }
-    case 'mulai':
-      return ubah(tiket, 'dilayani', { mulaiDilayaniPada: kini });
     case 'selesai':
-      return ubah(tiket, 'selesai', { selesaiPada: kini });
+      // Service time runs from the last call (the visitor came to the counter) to now; the
+      // estimate and the report read it from mulai_dilayani_pada.
+      return ubah(tiket, 'selesai', {
+        mulaiDilayaniPada: tiket.mulaiDilayaniPada ?? tiket.dipanggilPada,
+        selesaiPada: kini,
+      });
     case 'lewati':
       return ubah(tiket, 'dilewati');
     case 'tahan':

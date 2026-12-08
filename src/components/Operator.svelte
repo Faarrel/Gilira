@@ -21,7 +21,6 @@
     berikutnya: 'panggil',
     panggil: 'panggil',
     ulang: 'ulang',
-    mulai: 'mulai',
     selesai: 'selesai',
     lewati: 'lewati',
     tahan: 'tahan',
@@ -41,10 +40,8 @@
     if (aksi === 'berikutnya' || aksi === 'panggil') return !aktif;
     return !!aktif && bolehDari(aksi, aktif.status);
   };
-  // The one big button: call, then start serving, then finish.
-  const langkah = $derived<JenisAksi>(
-    !aktif ? 'berikutnya' : aktif.status === 'dipanggil' ? 'mulai' : 'selesai',
-  );
+  // The one big button: call, then finish.
+  const langkah = $derived<JenisAksi>(!aktif ? 'berikutnya' : 'selesai');
   const lama = $derived.by(() => {
     const sejak = aktif?.mulaiDilayaniPada ?? aktif?.dipanggilPada;
     if (!sejak) return '';

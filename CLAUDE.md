@@ -104,15 +104,14 @@ Tulis tes konkurensi: dua operator memanggil bersamaan tidak boleh mendapat tike
 
 **Aksi operator**
 - *Panggil ulang*: naikkan `jumlah_dipanggil`. Jika melewati `maks_panggil_ulang`, tampilkan peringatan dan sarankan "Lewati".
-- *Mulai layani*: status `dilayani`, isi `mulai_dilayani_pada`.
-- *Selesai*: status `selesai`, isi `selesai_pada`.
+- *Selesai*: langsung dari `dipanggil` (tidak ada langkah "Mulai layani"). Status `selesai`, isi `selesai_pada`, dan isi `mulai_dilayani_pada` dengan `dipanggil_pada` (panggilan terakhir) bila masih kosong. Status `dilayani` hanya tersisa untuk tiket lama.
 - *Lewati*: status `dilewati` (pengunjung tidak hadir).
 - *Tahan*: status `ditahan`. Tiket yang ditahan muncul di daftar khusus dan bisa dipanggil kembali kapan saja.
 - *Transfer*: pindahkan tiket ke layanan lain. Buat nomor baru di layanan tujuan dan tandai tiket lama `selesai` dengan catatan transfer. Pertahankan prioritas.
 - *Panggil nomor tertentu*: boleh untuk tiket `menunggu`, `ditahan`, atau `dilewati`.
 
 **Estimasi waktu tunggu** = rata-rata durasi layanan × jumlah tiket di depan ÷ jumlah loket aktif untuk layanan itu (minimal 1).
-- Rata-rata durasi dihitung dari 20 tiket `selesai` terakhir pada layanan itu (`selesai_pada` dikurangi `mulai_dilayani_pada`).
+- Rata-rata durasi dihitung dari 20 tiket `selesai` terakhir pada layanan itu (`selesai_pada` dikurangi `mulai_dilayani_pada`, yaitu waktu panggilan terakhir).
 - Jika data kurang dari 5 tiket, pakai `waktu_layanan_default_detik`.
 - Tampilkan sebagai rentang yang dibulatkan, misalnya "sekitar 10 menit".
 
@@ -146,7 +145,7 @@ Tulis tes konkurensi: dua operator memanggil bersamaan tidak boleh mendapat tike
 
 ### 7.4 Operator (`/[instansi]/operator`)
 - Wajib login. Setelah login, operator memilih loket yang aktif.
-- Panel utama: tiket aktif (nomor, layanan, timer lama layanan), tombol aksi (Panggil berikutnya, Panggil ulang, Mulai layani, Selesai, Lewati, Tahan, Transfer).
+- Panel utama: tiket aktif (nomor, layanan, timer lama layanan), tombol aksi (Panggil berikutnya, Panggil ulang, Selesai, Lewati, Tahan, Transfer).
 - Panel samping: daftar menunggu per layanan (dengan penanda prioritas), daftar ditahan, daftar dilewati hari ini.
 - Pintasan keyboard yang bisa dilihat lewat tombol bantuan. Contoh: `N` panggil berikutnya, `R` panggil ulang, `S` selesai, `L` lewati.
 - Tombol dinonaktifkan sesuai status agar tidak ada aksi yang salah.

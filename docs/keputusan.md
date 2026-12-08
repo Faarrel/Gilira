@@ -46,7 +46,7 @@
 
 - "Operator masih punya tiket aktif" diperiksa per loket: tiket hari ini berstatus `dipanggil` atau `dilayani` dengan `loket_id` loket itu. Tiket tidak menyimpan operator, dan satu loket dipakai satu operator. Tiket kemarin yang tertinggal tidak mengunci loket.
 - Panggil berikutnya mengambil dari semua layanan yang dilayani loket, dengan urutan prioritas lalu urutan dibuat.
-- Transisi yang sah ada di satu tabel, `src/lib/antrian/aturan.ts`. Server memakainya untuk menolak aksi, dan halaman operator memakainya untuk menonaktifkan tombol. `selesai` hanya dari `dilayani`, agar durasi layanan selalu tercatat untuk estimasi.
+- Transisi yang sah ada di satu tabel, `src/lib/antrian/aturan.ts`. Server memakainya untuk menolak aksi, dan halaman operator memakainya untuk menonaktifkan tombol. (Diganti) `selesai` dulu hanya dari `dilayani`; sekarang juga dari `dipanggil`, lihat entri penghapusan "Mulai layani".
 - Peringatan panggil ulang muncul bila jumlah panggilan ulang (panggilan setelah yang pertama) melewati `maks_panggil_ulang`. Aksi tidak diblokir.
 - `loket_id` tetap tersimpan setelah tiket dilewati, ditahan, atau selesai, sebagai riwayat. Memanggil kembali tiket ditahan atau dilewati menggantinya dengan loket yang memanggil.
 - Panggil nomor tertentu untuk tiket ditahan atau dilewati dicatat sebagai panggilan `baru`. Hanya tombol "Panggil ulang" yang dicatat `ulang`.
@@ -111,7 +111,7 @@
 
 - Definisi di laporan, yang juga tertulis di halamannya:
   - Waktu tunggu dihitung dari tiket diambil sampai panggilan pertama. Dipakai panggilan pertama di tabel `panggilan`, bukan `tiket.dipanggil_pada`, karena kolom itu tertimpa setiap kali tiket dipanggil ulang.
-  - Lama layanan dihitung dari "Mulai layani" sampai "Selesai".
+  - Lama layanan dihitung dari panggilan terakhir sampai "Selesai" (dulu dari "Mulai layani").
   - Tidak hadir = dilewati ÷ (selesai + dilewati).
   - Jam tersibuk dihitung dari jam tiket diambil, menurut zona waktu instansi.
   - Semua status yang dihitung adalah status tiket saat laporan dibuka.
@@ -245,7 +245,7 @@
   - Server mengambil loket dari akun, bukan dari permintaan: `/api/operator/aksi`, `/api/operator/data`, dan aliran SSE operator mengabaikan loket yang dikirim klien.
   - Akun tanpa loket aktif melihat pesan untuk menghubungi admin. Aliran SSE ditutup saat admin mengganti loket akun, lalu halaman memuat ulang.
   - Satu loket boleh dipakai beberapa akun (misalnya shift pagi dan sore).
-- Halaman operator tanpa pintasan keyboard, karena tombol bisa tertekan tanpa sengaja. Kartu tiket aktif punya satu tombol besar yang berganti sesuai langkah: Panggil berikutnya, lalu Mulai layani, lalu Selesai. Panggil ulang, Lewati, dan Tahan hanya muncul saat ada tiket aktif.
+- Halaman operator tanpa pintasan keyboard, karena tombol bisa tertekan tanpa sengaja. Kartu tiket aktif punya satu tombol besar yang berganti sesuai langkah: Panggil berikutnya, lalu Selesai. Panggil ulang, Lewati, dan Tahan hanya muncul saat ada tiket aktif.
 - Logo Gilira (`public/logo/gilira.webp`, 256 px, dari `public/logo/Gilira.png`) dipakai di header situs, login, menu staf, dan favicon. Logo yang diunggah admin hanya tampil di monitor.
   - Warna logo disamakan dengan palet situs oleh `scripts/warna-logo.ts`: biru tua menjadi `primary-900`, biru menjadi `primary-500`. Varian `gilira-terang.webp` (putih dan teal muda) dipakai di sidebar staf yang gelap, tanpa kotak putih. Skrip memakai `sharp` yang sudah terpasang bersama Astro, jadi tidak ada dependency baru. Jalankan ulang bila `Gilira.png` diganti.
 - Font tetap Poppins, tetapi teks dasar 16 px dengan ketebalan 500 (sebelumnya 14 px, 400), tombol dan label 600, dan `text-xs`/`text-sm` naik satu langkah (13 dan 15 px). Tidak ada file font baru: berat 500 sudah ada.
@@ -299,6 +299,10 @@
   - Pengunjung: kepala berupa kartu putih di panel abu. Halaman daftar membuka dengan kartu sorotan (awalan, nama layanan, jumlah menunggu), lalu dua kartu kecil (estimasi, sedang dipanggil) dan kartu formulir. Halaman tiket memakai kartu sorotan dengan nomor 80 px; saat dipanggil kartu menjadi hijau gelap dengan cincin dan teks loket amber.
   - Monitor dan layar QR: bilah atas dan bilah bawah menjadi kartu putih membulat di atas panel abu. Kartu panggilan utama di monitor menjadi kartu sorotan dengan nomor putih dan nama loket dalam pil putih. Panggilan baru ditandai cincin amber, bukan perubahan latar. Warna per loket tetap.
   - Kiosk: kartu layanan dengan awalan dalam lingkaran sorotan dan tombol panah.
+- Langkah "Mulai layani" dihapus atas permintaan pengguna, karena kurang berguna di loket. Operator menekan Selesai langsung setelah memanggil.
+  - Aksi `mulai` dihapus dari `aturan.ts`, API operator, dan halaman operator. `selesai` diterima dari `dipanggil` (dan dari `dilayani` untuk tiket lama).
+  - Status `dilayani` dan kolom `mulai_dilayani_pada` tetap ada, jadi tidak perlu migrasi dan langkahnya mudah dikembalikan. Saat Selesai, `mulai_dilayani_pada` diisi waktu panggilan terakhir, sehingga estimasi waktu tunggu dan laporan lama layanan tetap jalan tanpa diubah.
+  - Lama layanan kini mencakup waktu pengunjung berjalan ke loket setelah dipanggil. Panggilan terakhir dipakai (bukan yang pertama) karena saat itulah pengunjung datang.
 
 ## Dependency
 

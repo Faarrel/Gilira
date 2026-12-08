@@ -60,9 +60,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(pengunjung.locator('#loket')).toHaveText('Silakan menuju Loket 1', REALTIME);
   await expect(pengunjung).toHaveTitle(/^Dipanggil! A001/, REALTIME);
 
-  // Serve and finish.
-  await operator.getByRole('button', { name: /Mulai layani/ }).click();
-  await expect(pengunjung.locator('#status')).toHaveText('Sedang dilayani', REALTIME);
+  // Finish straight from the call.
   await operator.getByRole('button', { name: /^Selesai/ }).click();
   await expect(pengunjung.locator('#status')).toHaveText('Selesai', REALTIME);
   await expect(operator.getByText('Belum ada tiket yang dipanggil.')).toBeVisible();

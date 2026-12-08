@@ -281,7 +281,7 @@ Memakai kerangka staf.
 - Kepala: nama loket sebagai judul, subjudul daftar layanan yang dilayani, tombol utama **Panggil berikutnya** di kanan.
 - Baris statistik: Menunggu (kartu sorotan), Ditahan, Dilewati hari ini, dan satu angka lain yang sudah tersedia di halaman.
 - Baris tengah:
-  - Kartu tiket aktif (pola kartu pengingat): label "Tiket aktif", kode tiket besar `primary-700`, layanan dan waktu panggil di bawahnya, lalu tombol pil gelap memanjang untuk aksi berikutnya yang sah (Mulai layani atau Selesai).
+  - Kartu tiket aktif (pola kartu pengingat): label "Tiket aktif", kode tiket besar `primary-700`, layanan dan waktu panggil di bawahnya, lalu tombol pil gelap memanjang untuk aksi berikutnya yang sah (Panggil berikutnya atau Selesai).
   - Kartu gelap pewaktu: "Lama layanan", pewaktu besar, dan tombol bulat untuk aksi lain (Panggil ulang, Tahan, Lewati, Transfer) dengan label teks di bawah atau tooltip.
 - Baris bawah: kartu daftar menunggu per layanan (dengan chip prioritas), kartu ditahan, dan kartu dilewati hari ini.
 - Tombol bantuan pintasan keyboard tetap di bilah atas.
