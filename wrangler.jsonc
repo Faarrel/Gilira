@@ -1,6 +1,0 @@
-// Cloudflare Workers: serves the static demo (npm run demo:build) as plain files, no server code.
-{
-  "name": "gilira",
-  "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist-demo" },
-}

@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <a href="https://gilira.pages.dev/"><strong>Coba demo online</strong></a> · <a href="https://gilira.pages.dev/coba/">Simulator</a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/monitor.png" alt="Monitor TV Gilira menampilkan nomor yang sedang dipanggil" width="880" />
 </p>
 
@@ -62,9 +66,9 @@ Semua tangkapan layar diambil dari database demo (`npm run db:demo`) pada ukuran
 
 ## Coba demo
 
-**Demo online:** versi statis yang berjalan sepenuhnya di browser, tanpa server. Ambil nomor di ponsel, panggil dari loket, dan lihat monitor menampilkan serta membacakan nomornya. Login, admin, laporan, dan kiosk hanya ada di aplikasi lengkap.
+**Demo online: [gilira.pages.dev](https://gilira.pages.dev/)**. Versi statis yang berjalan sepenuhnya di browser, tanpa server. Ambil nomor di ponsel, panggil dari loket, dan lihat monitor menampilkan serta membacakan nomornya. Login, admin, laporan, dan kiosk hanya ada di aplikasi lengkap.
 
-Untuk memasang demo ini di Cloudflare (gratis): buat Worker yang terhubung ke repositori ini, isi build command `npm run demo:build`, biarkan deploy command `npx wrangler deploy` (membaca `wrangler.jsonc`), dan tambahkan variabel `NODE_VERSION` = `24`. Jalankan secara lokal dengan `npm run demo:dev`.
+Demo ini dihosting gratis di Cloudflare Pages: proyek Pages yang terhubung ke repositori ini, framework preset `None`, build command `npm run demo:build`, output `dist-demo`, dan variabel `NODE_VERSION` = `24`. Setiap push ke `main` membangunnya ulang. Jalankan secara lokal dengan `npm run demo:dev`.
 
 **Aplikasi lengkap di komputer sendiri:** butuh [Node.js 24](https://nodejs.org) atau lebih baru dan Git.
 
