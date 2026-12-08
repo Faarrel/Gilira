@@ -1,5 +1,5 @@
 ---
-// Visitor pages (design.md §7.3): no sidebar, one column, header with the Gilira logo and the
+// Visitor pages (design.md §7.3): grey panel, one column of white cards, a header card with the Gilira logo and the
 // instansi name. The instansi's own logo is for the monitor only.
 import type { Instansi } from '../lib/db/skema.ts';
 import Dasar from './Dasar.astro';
@@ -13,13 +13,13 @@ const { judul, instansi, kiosk = false } = Astro.props;
 ---
 
 <Dasar judul={judul} kiosk={kiosk}>
-  <header class="border-b border-line bg-surface print:hidden">
-    <div class="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
+  <header class="mx-auto max-w-xl px-4 pt-4 print:hidden">
+    <div class="kartu flex items-center gap-3 px-4 py-3">
       <img src="/logo/gilira.webp" alt="Gilira" class="size-10 object-contain" />
-      <p class="text-base font-semibold">{instansi.nama}</p>
+      <p class="text-[1.0625rem] font-semibold">{instansi.nama}</p>
     </div>
   </header>
-  <main class="mx-auto max-w-xl px-4 py-6 print:p-0">
+  <main class="mx-auto max-w-xl px-4 py-4 print:p-0">
     <slot />
   </main>
 </Dasar>

@@ -647,7 +647,7 @@
   color: #fff;
 }
 .panggilan-baru {
-  background: var(--primary-50);
+  box-shadow: 0 0 0 0.8vh var(--accent-400);
 }
 @media (prefers-reduced-motion: no-preference) {
   .berjalan {

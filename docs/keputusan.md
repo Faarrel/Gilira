@@ -295,6 +295,10 @@
   - Operator: judul halaman adalah nama loket. Empat kartu statistik (menunggu sebagai sorotan, sedang dipanggil, selesai, dilewati), kartu tiket aktif dengan satu tombol langkah berikutnya, kartu gelap berisi pewaktu dan tombol bulat Panggil ulang, Lewati, Tahan, lalu daftar ditahan, tabel menunggu, dan daftar dilewati. Di ponsel tiket aktif dan pewaktu tampil paling atas, statistik menjadi baris ringkas.
   - Layanan, loket, dan pengguna menjadi daftar dalam kartu (lingkaran awalan, nomor, atau inisial; chip status; tombol ikon bulat Ubah, Reset password, Hapus dengan label untuk pembaca layar dan tooltip).
   - Laporan: empat kartu statistik (jumlah tiket sebagai sorotan), grafik batang pil per jam (minimal tujuh jam, jam kosong bergaris miring, jam tersibuk paling gelap), gauge setengah lingkaran persentase selesai dengan legenda empat kelompok dan rincian tujuh status, lalu tabel per loket. Grafik digambar dengan atribut SVG karena CSP melarang atribut `style`.
+- Tahap 3 desain baru: halaman pengunjung, monitor, layar QR, kiosk, login, dan 404.
+  - Pengunjung: kepala berupa kartu putih di panel abu. Halaman daftar membuka dengan kartu sorotan (awalan, nama layanan, jumlah menunggu), lalu dua kartu kecil (estimasi, sedang dipanggil) dan kartu formulir. Halaman tiket memakai kartu sorotan dengan nomor 80 px; saat dipanggil kartu menjadi hijau gelap dengan cincin dan teks loket amber.
+  - Monitor dan layar QR: bilah atas dan bilah bawah menjadi kartu putih membulat di atas panel abu. Kartu panggilan utama di monitor menjadi kartu sorotan dengan nomor putih dan nama loket dalam pil putih. Panggilan baru ditandai cincin amber, bukan perubahan latar. Warna per loket tetap.
+  - Kiosk: kartu layanan dengan awalan dalam lingkaran sorotan dan tombol panah.
 
 ## Dependency
 

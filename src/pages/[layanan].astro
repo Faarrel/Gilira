@@ -95,40 +95,38 @@ const terkunci = perluQr && !l?.tiketSaya;
           {t.pilihLayananLain}
         </a>
       )}
-      <section class="kartu overflow-hidden">
-        <div class="flex items-center gap-4 p-5">
+      {/* The highlighted card: which layanan, and how many are waiting (design.md §7.3). */}
+      <section class="sorotan p-5">
+        <div class="flex items-center gap-4">
           <span
             aria-hidden="true"
-            class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-2xl font-bold text-on-primary"
+            class="flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-2xl font-bold text-primary-900"
           >
             {l.awalan}
           </span>
           <div class="min-w-0">
-            <p class="text-xs text-ink-muted">{t.layanan}</p>
-            <h1 class="text-xl font-semibold">{l.nama}</h1>
-            <p class="text-ink-muted">{t.awalan(l.awalan)}</p>
+            <p class="text-sm text-white/80">{t.layanan}</p>
+            <h1 class="text-2xl font-semibold tracking-tight">{l.nama}</h1>
+            <p class="text-sm text-white/80">{t.awalan(l.awalan)}</p>
           </div>
         </div>
-        <dl
-          hidden={terkunci}
-          class="grid grid-cols-3 divide-x divide-line border-t border-line text-center"
-        >
-          <div class="p-3">
-            <dt class="text-xs text-ink-muted">{t.labelMenunggu}</dt>
-            <dd class="text-xl font-bold tabular-nums">{l.menunggu}</dd>
-          </div>
-          <div class="p-3">
-            <dt class="text-xs text-ink-muted">{t.estimasi}</dt>
-            <dd class="font-semibold">{formatEstimasi(l.estimasiDetik)}</dd>
-          </div>
-          <div class="p-3">
-            <dt class="text-xs text-ink-muted">{t.sedangDipanggil}</dt>
-            <dd class="text-xl font-bold tabular-nums">
-              {l.sedangDipanggil ?? teks.tiket.tidakAda}
-            </dd>
-          </div>
+        <dl hidden={terkunci} class="mt-6">
+          <dt class="text-sm text-white/80">{t.labelMenunggu}</dt>
+          <dd class="text-5xl font-semibold tracking-tight tabular-nums">{l.menunggu}</dd>
         </dl>
       </section>
+      <dl hidden={terkunci} class="grid grid-cols-2 gap-4">
+        <div class="kartu p-4">
+          <dt class="text-sm text-ink-muted">{t.estimasi}</dt>
+          <dd class="text-lg font-semibold">{formatEstimasi(l.estimasiDetik)}</dd>
+        </div>
+        <div class="kartu p-4">
+          <dt class="text-sm text-ink-muted">{t.sedangDipanggil}</dt>
+          <dd class="text-2xl font-semibold tabular-nums">
+            {l.sedangDipanggil ?? teks.tiket.tidakAda}
+          </dd>
+        </div>
+      </dl>
 
       {l.tiketSaya ? (
         <div class="kartu space-y-4 p-5">
@@ -155,10 +153,10 @@ const terkunci = perluQr && !l?.tiketSaya;
         </p>
       ) : perluQr ? (
         <section class="kartu flex flex-col items-center gap-3 p-6 text-center">
-          <span class="flex size-14 items-center justify-center rounded-full bg-primary-100 text-primary-700">
-            <Ikon nama="qr" class="size-7" />
+          <span class="flex size-16 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+            <Ikon nama="qr" class="size-8" />
           </span>
-          <h2 class="text-lg font-semibold">{qrBasi ? t.qrBasiJudul : t.pindaiLayarJudul}</h2>
+          <h2 class="text-xl font-semibold">{qrBasi ? t.qrBasiJudul : t.pindaiLayarJudul}</h2>
           <p class="text-ink-muted">{qrBasi ? t.qrBasi : t.pindaiLayar}</p>
         </section>
       ) : null}
@@ -176,7 +174,7 @@ const terkunci = perluQr && !l?.tiketSaya;
           data-mencari={teks.ambil.mencariLokasi}
         >
           {adaIsian ? (
-            <h2 class="text-base font-semibold">{t.dataAnda}</h2>
+            <h2 class="text-[1.0625rem] font-semibold">{t.dataAnda}</h2>
           ) : (
             <p class="text-ink-muted">{t.siap}</p>
           )}
