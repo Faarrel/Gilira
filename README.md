@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/monitor.png" alt="Monitor TV Gilira menampilkan nomor yang sedang dipanggil" width="900" />
+  <img src="docs/screenshots/monitor.png" alt="Monitor TV Gilira menampilkan nomor yang sedang dipanggil" width="880" />
 </p>
 
 ## Fitur utama
@@ -26,29 +26,19 @@
 
 ## Tampilan
 
-### Pengunjung
+Semua tangkapan layar diambil dari database demo (`npm run db:demo`) pada ukuran 1440×900.
 
-|                                   Ambil nomor (ponsel)                                    |                                  Status tiket                                   |                                         Kiosk layar sentuh                                          |
-| :---------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/daftar.png" alt="Halaman ambil nomor di ponsel" width="240" /> | <img src="docs/screenshots/tiket.png" alt="Halaman status tiket" width="240" /> | <img src="docs/screenshots/kiosk.png" alt="Kiosk layar sentuh untuk memilih layanan" width="360" /> |
-
-### Layar di lokasi
-
-|                                                   Monitor panggilan                                                   |                                        Layar QR pendaftaran                                        |
-| :-------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/monitor.png" alt="Monitor panggilan dengan nomor besar dan kartu per loket" width="440" /> | <img src="docs/screenshots/layar-qr.png" alt="Layar QR yang berganti tiap 30 detik" width="440" /> |
-
-### Petugas loket
-
-<img src="docs/screenshots/operator.png" alt="Halaman operator: statistik, tiket aktif, pewaktu, dan daftar menunggu" width="900" />
-
-### Admin
-
-|                                                                      Laporan                                                                       |                                                            Layanan & loket                                                            |
-| :------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/admin-laporan.png" alt="Laporan: jumlah tiket, waktu tunggu, grafik per jam, status, dan performa loket" width="440" /> |                    <img src="docs/screenshots/admin-layanan.png" alt="Pengaturan layanan dan loket" width="440" />                    |
-|                                                                    **Pengguna**                                                                    |                                                            **Pendaftaran**                                                            |
-|                         <img src="docs/screenshots/admin-pengguna.png" alt="Kelola akun operator dan admin" width="440" />                         | <img src="docs/screenshots/admin-pendaftaran.png" alt="Buka atau tutup pendaftaran, wajib pindai QR, dan batas lokasi" width="440" /> |
+|                                              **Ambil nomor dan status tiket di ponsel**                                               |                                                               **Kiosk layar sentuh**                                                               |
+| :-----------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------: |
+|            <img src="docs/screenshots/pengunjung.png" alt="Halaman ambil nomor dan status tiket di ponsel" width="440" />             |                        <img src="docs/screenshots/kiosk.png" alt="Kiosk layar sentuh untuk memilih layanan" width="440" />                         |
+|                                                         **Monitor panggilan**                                                         |                                                              **Layar QR pendaftaran**                                                              |
+|         <img src="docs/screenshots/monitor.png" alt="Monitor panggilan dengan nomor besar dan kartu per loket" width="440" />         |                         <img src="docs/screenshots/layar-qr.png" alt="Layar QR yang berganti tiap 30 detik" width="440" />                         |
+|                                                         **Halaman operator**                                                          |                                                                    **Laporan**                                                                     |
+| <img src="docs/screenshots/operator.png" alt="Halaman operator: statistik, tiket aktif, pewaktu, dan daftar menunggu" width="440" />  | <img src="docs/screenshots/admin-laporan.png" alt="Laporan: jumlah tiket, waktu tunggu, grafik per jam, status, dan performa loket" width="440" /> |
+|                                                          **Layanan & loket**                                                          |                                                                    **Pengguna**                                                                    |
+|                    <img src="docs/screenshots/admin-layanan.png" alt="Pengaturan layanan dan loket" width="440" />                    |                         <img src="docs/screenshots/admin-pengguna.png" alt="Kelola akun operator dan admin" width="440" />                         |
+|                                                            **Pendaftaran**                                                            |                                                              **Pengaturan instansi**                                                               |
+| <img src="docs/screenshots/admin-pendaftaran.png" alt="Buka atau tutup pendaftaran, wajib pindai QR, dan batas lokasi" width="440" /> |                    <img src="docs/screenshots/admin-pengaturan.png" alt="Identitas instansi dan jam operasional" width="440" />                    |
 
 ## Teknologi
 
