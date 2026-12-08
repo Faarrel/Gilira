@@ -326,6 +326,9 @@
   - Warna status tetap (selesai hijau, batal merah, menunggu amber), karena artinya umum dan berbeda jelas dari ungu.
   - Warna loket ketiga di monitor diganti dari ungu ke teal (#0F766E, 5,5:1 dengan putih), agar tidak tertukar dengan kartu panggilan utama yang kini ungu.
   - Logo, logo terang, dan favicon diwarnai ulang dari versi hijau karena `public/logo/Gilira.png` tidak ada di disk. `scripts/warna-logo.ts` sudah memakai warna baru untuk dijalankan lagi bila sumbernya ada. PDF laporan memakai warna yang sama.
+- `npm run db:demo` (`scripts/demo.ts`) membuat database demo: data contoh ditambah layanan dan loket ketiga, akun admin dan operator per loket (password acak di `data/akun-demo.txt`, tidak di-commit), layar QR, kiosk, riwayat enam hari, dan antrian hari ini. Data dibuat lewat `ambilTiket` dan `jalankanAksi`, jadi angkanya mengikuti aturan yang sama dengan aplikasi. Acaknya memakai benih tetap agar hasilnya selalu sama. Tanpa `--ganti`, skrip menolak menimpa database yang ada.
+  - Screenshot di `docs/screenshots/` diambil dari database demo ini untuk README.
+- Tombol Panggil di kartu "Dilewati hari ini" di halaman operator kini hanya ikon (label tetap ada untuk pembaca layar dan sebagai tooltip). Di lebar 1280–1440 px, kartu itu terlalu sempit untuk nama layanan, chip status, dan tombol berlabel, sehingga ketiganya saling menimpa.
 
 ## Dependency
 

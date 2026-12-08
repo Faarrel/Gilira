@@ -1,38 +1,85 @@
-# Gilira
+<p align="center">
+  <img src="public/logo/gilira.webp" alt="Logo Gilira" width="96" />
+</p>
 
-Sistem antrian berbasis web untuk klinik, bank, kantor pelayanan, bengkel, restoran, dan sejenisnya.
+<h1 align="center">Gilira</h1>
 
-- **Daftar**: pengunjung mengambil nomor dari ponsel atau layar kiosk, tanpa login dan tanpa aplikasi.
-- **Monitor**: layar TV yang menampilkan dan membacakan nomor yang dipanggil.
-- **Operator**: halaman petugas loket untuk memanggil dan melayani antrian.
-- **Admin**: layanan, loket, pengguna, monitor, pengaturan, alamat & QR, laporan (unduh PDF), dan log audit.
+<p align="center">
+  Sistem antrian berbasis web untuk klinik, bank, kantor pelayanan, bengkel, restoran, dan sejenisnya.<br />
+  Pengunjung ambil nomor dari ponsel atau kiosk, monitor TV memanggil dengan suara, petugas melayani dari browser.
+</p>
 
-Gilira berjalan sebagai **satu proses Node.js** dengan database **SQLite**. Server yang cocok: VPS kecil atau mini PC di kantor.
+<p align="center">
+  <img src="docs/screenshots/monitor.png" alt="Monitor TV Gilira menampilkan nomor yang sedang dipanggil" width="900" />
+</p>
 
-## Kebutuhan
+## Fitur utama
 
-- Linux 64-bit (x64 atau arm64). Windows dan macOS juga bisa untuk mencoba.
-- **Node.js 24** atau yang lebih baru. Cek dengan `node -v`.
-- Git.
-- RAM sekitar 256 MB dan ruang disk 500 MB untuk aplikasi beserta dependency-nya.
-- Untuk akses dari internet: nama domain dan reverse proxy dengan HTTPS (Caddy atau nginx).
+- **Ambil nomor tanpa aplikasi.** Pengunjung memindai QR atau membuka tautan, lalu mendapat nomor dan halaman status yang diperbarui langsung (jumlah di depan, perkiraan waktu tunggu, getar saat dipanggil).
+- **Monitor TV dengan suara.** Nomor dibacakan dari klip suara lokal ("nomor antrian A, nol, satu, dua, silakan menuju loket tiga"), tetap bersuara saat internet putus, dan pulih sendiri saat koneksi tersambung lagi.
+- **Halaman operator real-time.** Panggil berikutnya, panggil ulang, selesai, lewati, dan panggil nomor tertentu. Dua operator yang memanggil bersamaan tidak akan mendapat tiket yang sama.
+- **Kiosk layar sentuh dan cetak tiket** untuk printer thermal 58 mm atau 80 mm.
+- **Layar QR berganti** tiap 30 detik, opsional wajib dipindai, agar nomor tidak bisa diambil dari rumah lewat tautan yang dibagikan. Ada juga batas lokasi pendaftaran.
+- **Admin lengkap.** Layanan dan loket, pengguna, perangkat (monitor, layar QR, kiosk), jam operasional, buka/tutup pendaftaran, laporan dengan unduhan PDF, dan log audit.
+- **Aman secara bawaan.** Password di-hash dengan argon2, sesi di database, perlindungan CSRF, pembatasan laju, validasi semua masukan, dan nomor HP disamarkan di log.
+- **Ringan.** Satu proses Node.js dan satu file SQLite. Cukup VPS kecil atau mini PC di kantor.
 
-Tidak perlu compiler. SQLite dan argon2 memakai binary siap pakai.
+## Tampilan
 
-## Mencoba di komputer sendiri
+### Pengunjung
+
+|                                   Ambil nomor (ponsel)                                    |                                  Status tiket                                   |                                         Kiosk layar sentuh                                          |
+| :---------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/daftar.png" alt="Halaman ambil nomor di ponsel" width="240" /> | <img src="docs/screenshots/tiket.png" alt="Halaman status tiket" width="240" /> | <img src="docs/screenshots/kiosk.png" alt="Kiosk layar sentuh untuk memilih layanan" width="360" /> |
+
+### Layar di lokasi
+
+|                                                   Monitor panggilan                                                   |                                        Layar QR pendaftaran                                        |
+| :-------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/monitor.png" alt="Monitor panggilan dengan nomor besar dan kartu per loket" width="440" /> | <img src="docs/screenshots/layar-qr.png" alt="Layar QR yang berganti tiap 30 detik" width="440" /> |
+
+### Petugas loket
+
+<img src="docs/screenshots/operator.png" alt="Halaman operator: statistik, tiket aktif, pewaktu, dan daftar menunggu" width="900" />
+
+### Admin
+
+|                                                                      Laporan                                                                       |                                                            Layanan & loket                                                            |
+| :------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/admin-laporan.png" alt="Laporan: jumlah tiket, waktu tunggu, grafik per jam, status, dan performa loket" width="440" /> |                    <img src="docs/screenshots/admin-layanan.png" alt="Pengaturan layanan dan loket" width="440" />                    |
+|                                                                    **Pengguna**                                                                    |                                                            **Pendaftaran**                                                            |
+|                         <img src="docs/screenshots/admin-pengguna.png" alt="Kelola akun operator dan admin" width="440" />                         | <img src="docs/screenshots/admin-pendaftaran.png" alt="Buka atau tutup pendaftaran, wajib pindai QR, dan batas lokasi" width="440" /> |
+
+## Teknologi
+
+[Astro](https://astro.build) (on-demand rendering, adapter Node) · TypeScript strict · [Svelte](https://svelte.dev) untuk halaman operator · Tailwind CSS · SQLite dengan [Drizzle ORM](https://orm.drizzle.team) · Zod · Server-Sent Events · Web Audio API · Vitest dan Playwright.
+
+## Coba demo di komputer sendiri
+
+Butuh **Node.js 24** atau lebih baru.
 
 ```sh
-git clone <url-repo> gilira
+git clone https://github.com/Faarrel/Gilira.git gilira
 cd gilira
 npm ci
-cp .env.example .env
-npm run db:migrate
-npm run db:seed          # data contoh: "Klinik Contoh", dua layanan, dua loket, satu monitor
-npm run buat-admin -- --instansi contoh --username admin --nama "Admin Contoh"
+npm run db:demo
 npm run dev
 ```
 
-Buka http://localhost:4321. Skrip `db:seed` mencetak alamat monitor contoh. Login staf ada di http://localhost:4321/login.
+`db:demo` membuat database berisi "Klinik Contoh" dengan tiga layanan, tiga loket, akun admin dan operator, monitor, layar QR, kiosk, riwayat tiket seminggu, dan antrian yang sedang berjalan hari ini. Pendaftaran dibuka manual, jadi demo bisa dicoba kapan saja. Skrip mencetak alamat monitor, layar QR, dan kiosk. Password akun demo (dibuat acak) tersimpan di `data/akun-demo.txt`.
+
+Buka http://localhost:4321/login untuk masuk sebagai `admin` atau `operator1` sampai `operator3`. Halaman ambil nomor ada di http://localhost:4321/pendaftaran, `/farmasi`, dan `/poli-umum`.
+
+Untuk membuat ulang database demo dari awal: `npm run db:demo -- --ganti`. Perintah ini menghapus database yang ada.
+
+Untuk mulai dari database kosong tanpa data demo:
+
+```sh
+cp .env.example .env
+npm run db:migrate
+npm run buat-admin -- --instansi contoh --nama-instansi "Klinik Contoh" --username admin --nama "Admin"
+npm run dev
+```
 
 ## Pemasangan di server Linux (systemd)
 
@@ -51,7 +98,7 @@ which node # /usr/bin/node; kalau berbeda, sesuaikan path di deploy/*.service
 
 ```sh
 useradd --system --home /opt/gilira --shell /usr/sbin/nologin gilira
-git clone <url-repo> /opt/gilira
+git clone https://github.com/Faarrel/Gilira.git /opt/gilira
 chown -R gilira:gilira /opt/gilira
 cd /opt/gilira
 sudo -u gilira npm ci
@@ -88,7 +135,7 @@ sudo -u gilira npm run buat-admin -- --instansi klinik-sehat --nama-instansi "Kl
 
 Password diminta tanpa ditampilkan. Untuk pemasangan otomatis tanpa terminal, isi password lewat variabel `GILIRA_PASSWORD`, jangan sebagai argumen. Slug instansi (`klinik-sehat`) menjadi bagian alamat dan tidak bisa diubah dari halaman admin.
 
-Jangan menjalankan `db:seed` di server produksi.
+Jangan menjalankan `db:seed` atau `db:demo` di server produksi.
 
 ### 5. Coba jalankan
 
@@ -127,7 +174,7 @@ Untuk kedua proxy:
 ## Pemasangan dengan Docker
 
 ```sh
-git clone <url-repo> gilira && cd gilira
+git clone https://github.com/Faarrel/Gilira.git gilira && cd gilira
 nano docker-compose.yml      # ALAMAT_PUBLIK, port, TRUST_PROXY
 docker compose up -d --build
 docker compose exec gilira node scripts/buat-admin.ts --instansi klinik-sehat \

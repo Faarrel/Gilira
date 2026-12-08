@@ -164,17 +164,18 @@
   </button>
 {/snippet}
 
-{#snippet tombolPanggil(id: number, kode: string)}
+<!-- `ringkas`: icon only, for the narrow skipped-ticket card. -->
+{#snippet tombolPanggil(id: number, kode: string, ringkas = false)}
   <button
     type="button"
-    class="tombol tombol-sekunder"
+    class={['tombol tombol-sekunder', ringkas && 'tombol-ikon']}
     disabled={!bisa('panggil')}
-    title={aktif ? t.selesaikanDulu : undefined}
+    title={aktif ? t.selesaikanDulu : ringkas ? t.aksi.panggil : undefined}
     aria-label={`${t.aksi.panggil} ${kode}`}
     onclick={() => jalankan('panggil', id)}
   >
     <Ikon nama="panggil" />
-    {t.aksi.panggil}
+    {#if !ringkas}{t.aksi.panggil}{/if}
   </button>
 {/snippet}
 
@@ -210,7 +211,7 @@
                 {teks.status[tiket.status]}
               </span>
             </span>
-            {@render tombolPanggil(tiket.id, tiket.kodeTampil)}
+            {@render tombolPanggil(tiket.id, tiket.kodeTampil, true)}
           </li>
         {/each}
       </ul>
