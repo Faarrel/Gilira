@@ -11,3 +11,4 @@ playwright-report
 CLAUDE.md
 design.md
 .claude
+.wrangler/
