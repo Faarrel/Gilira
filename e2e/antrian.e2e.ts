@@ -132,5 +132,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   expect(tidakAda?.status()).toBe(404);
   const judul = pengunjung.getByRole('heading', { name: 'Halaman tidak ditemukan' });
   await expect(judul).toBeVisible();
-  expect(await judul.evaluate((h) => getComputedStyle(h).fontFamily)).toContain('Poppins');
+  expect(await judul.evaluate((h) => getComputedStyle(h).fontFamily)).toContain(
+    'Plus Jakarta Sans',
+  );
 });

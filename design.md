@@ -201,7 +201,7 @@ Definisikan di `src/styles/global.css`, lalu petakan ke Tailwind (`@theme inline
 - Sidebar dan bilah atas menempel (sticky). Area konten bergulir.
 - Lebar konten maksimal 1440 px.
 - Grid kartu: 4 kolom di ≥ 1280 px, 2 kolom di 640 sampai 1279 px, 1 kolom di bawahnya.
-- Di bawah 1024 px: sidebar menyempit menjadi 72 px (ikon saja, dengan tooltip). Di bawah 640 px: sidebar menjadi laci yang dibuka tombol menu di bilah atas, dan padding kanvas 8 px.
+- Di bawah 1024 px: sidebar menyempit menjadi 72 px (ikon saja, dengan tooltip). Di ponsel sidebar tetap 72 px, dan padding kanvas 8 px.
 - Breakpoint: 640, 1024, 1280, 1440. Halaman pengunjung dirancang mulai dari lebar 360 px.
 
 ## 6. Komponen
@@ -223,7 +223,7 @@ Definisikan di `src/styles/global.css`, lalu petakan ke Tailwind (`@theme inline
 - Aksi di kanan: tombol utama berbentuk pil dengan ikon tambah, lalu tombol sekunder bergaris. Di ponsel aksi turun ke bawah judul dan memanjang penuh.
 
 **Tombol**
-- Utama: pil, latar `primary-600`, teks putih 600, tinggi 48 px (staf) atau 56 px (pengunjung dan kiosk). Hover `primary-700`.
+- Utama: pil, latar `primary-600`, teks putih 600, tinggi 44 px (staf) atau 56 px (pengunjung dan kiosk). Hover `primary-700`.
 - Sekunder: pil putih, garis 1,5 px `ink`, teks `ink`. Hover latar `panel`.
 - Kecil: pil putih, garis 1 px `ink`, tinggi 36 px dengan area sentuh 44 px, ikon tambah ("+ Tambah").
 - Bahaya: pil `danger`, teks putih.
