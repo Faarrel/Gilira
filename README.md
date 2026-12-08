@@ -149,7 +149,7 @@ Contoh compose memakai port `127.0.0.1:4321`, jadi hanya bisa dibuka lewat rever
    - **Wajib pindai QR berganti**: saklar yang langsung tersimpan. Saat menyala, nomor hanya bisa diambil setelah memindai layar QR (lihat Perangkat); tautan yang dibagikan dan QR cetak tidak berlaku. Halaman layanan yang sedang terbuka ikut terkunci seketika.
    - **Batas lokasi pendaftaran**: klik tempat pendaftaran di peta (atau tekan "Pakai lokasi perangkat ini"), atur radius (minimal 50 m), lalu simpan. Butuh HTTPS.
    - QR cetak per layanan dan alamat untuk petugas.
-6. **Perangkat**: monitor panggilan, layar QR pendaftaran, dan kiosk, masing-masing dengan token rahasia. Buka alamat monitor di browser TV, lalu tekan **Mulai** sekali untuk suara dan layar penuh. Layar QR menampilkan 1–4 layanan dan berganti tiap 30 detik. Kalau token bocor, cabut lalu buat yang baru.
+6. **Perangkat**: monitor panggilan, layar QR pendaftaran, dan kiosk, masing-masing dengan token rahasia. Buka alamat monitor di browser TV. Tidak ada tombol Mulai: dalam mode kiosk Chrome (lihat di bawah) layar penuh dan suara langsung aktif; di browser biasa, ketuk layar sekali. Layar QR menampilkan 1–4 layanan dan berganti tiap 30 detik. Kalau token bocor, cabut lalu buat yang baru.
 
 Di semua halaman admin, tombol **Simpan** baru aktif setelah ada yang diubah, dan hasil simpan muncul sebagai notifikasi kecil di kanan atas.
 
@@ -167,6 +167,15 @@ Di semua halaman admin, tombol **Simpan** baru aktif setelah ada yang diubah, da
 | `/admin`           | Halaman admin                                                 |
 
 Alamat layanan (`bpjs`) dibuat dari nama layanan dan bisa diubah di Layanan & loket. Mengganti nama layanan tidak mengubah alamatnya, jadi QR yang sudah dicetak tetap berlaku.
+
+**Monitor dan layar QR tanpa ketukan**: browser memblokir layar penuh dan suara sampai layar disentuh, kecuali dijalankan dalam mode kiosk. Jalankan Chrome atau Chromium seperti ini agar halaman langsung tampil penuh dan monitor langsung bersuara:
+
+```sh
+chromium --kiosk --autoplay-policy=no-user-gesture-required "https://antrian.contoh.id/monitor/<token>"
+chromium --kiosk "https://antrian.contoh.id/qr/<token>"
+```
+
+Di browser biasa, monitor menampilkan pesan kecil "Suara belum aktif" sampai layar diketuk sekali.
 
 **Suara**: klip di `public/audio/id/` masih placeholder senyap. Rekam suara asli dengan panduan di [public/audio/id/README.md](public/audio/id/README.md). Selama klip asli belum ada, monitor memakai suara bahasa Indonesia bawaan browser, kalau tersedia.
 
@@ -208,14 +217,14 @@ Dengan Docker: `git pull && docker compose up -d --build`.
 
 ## Masalah umum
 
-| Gejala                                                      | Penyebab dan solusi                                                                                                          |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Login berhasil tetapi kembali ke halaman masuk              | Dibuka lewat HTTP tanpa HTTPS. Pasang HTTPS, atau isi `COOKIE_SECURE=0` untuk jaringan lokal.                                |
-| "Permintaan ditolak: asal tidak dikenal"                    | Reverse proxy tidak meneruskan header `Host` asli. Pakai konfigurasi di `deploy/`.                                           |
-| Monitor atau tiket terlambat berubah, atau "Terputus" terus | Buffering proxy untuk `/api/stream` belum mati, atau timeout proxy terlalu pendek.                                           |
-| QR berisi alamat `localhost` atau `http://`                 | Isi `ALAMAT_PUBLIK` lalu restart.                                                                                            |
-| Monitor tidak bersuara                                      | Tombol Mulai belum ditekan, klip masih placeholder, dan browser TV tidak punya suara bahasa Indonesia. Lihat konsol browser. |
-| Pengunjung tidak bisa mengambil nomor                       | Di luar jam operasional, kuota habis, atau layanan nonaktif. Periksa halaman Pengaturan dan Layanan.                         |
+| Gejala                                                      | Penyebab dan solusi                                                                                                                                                     |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login berhasil tetapi kembali ke halaman masuk              | Dibuka lewat HTTP tanpa HTTPS. Pasang HTTPS, atau isi `COOKIE_SECURE=0` untuk jaringan lokal.                                                                           |
+| "Permintaan ditolak: asal tidak dikenal"                    | Reverse proxy tidak meneruskan header `Host` asli. Pakai konfigurasi di `deploy/`.                                                                                      |
+| Monitor atau tiket terlambat berubah, atau "Terputus" terus | Buffering proxy untuk `/api/stream` belum mati, atau timeout proxy terlalu pendek.                                                                                      |
+| QR berisi alamat `localhost` atau `http://`                 | Isi `ALAMAT_PUBLIK` lalu restart.                                                                                                                                       |
+| Monitor tidak bersuara                                      | Pesan "Suara belum aktif" tampil (ketuk layar atau pakai mode kiosk), klip masih placeholder, atau browser TV tidak punya suara bahasa Indonesia. Lihat konsol browser. |
+| Pengunjung tidak bisa mengambil nomor                       | Di luar jam operasional, kuota habis, atau layanan nonaktif. Periksa halaman Pengaturan dan Layanan.                                                                    |
 
 ## Pengembangan
 

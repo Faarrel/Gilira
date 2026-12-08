@@ -138,7 +138,7 @@ Tulis tes konkurensi: dua operator memanggil bersamaan tidak boleh mendapat tike
 - Bagian utama: nomor yang sedang dipanggil dalam ukuran sangat besar, dengan nama loket. Saat ada panggilan baru, beri animasi singkat dan bunyi.
 - Bagian samping: riwayat panggilan terakhir (default 5), jumlah menunggu per layanan, jam, dan area media (gambar atau video bergilir dari pengaturan).
 - Teks berjalan di bagian bawah.
-- Tombol "Mulai" di awal untuk membuka izin audio browser (kebijakan autoplay). Setelah diklik, tombol hilang dan layar penuh aktif.
+- Tanpa tombol "Mulai": halaman langsung mencoba layar penuh dan suara. Bila browser memblokirnya (kebijakan autoplay), ketukan atau tombol apa pun yang pertama membukanya, dan pesan kecil "Suara belum aktif" tampil sampai itu terjadi. Mode kiosk Chrome dengan `--autoplay-policy=no-user-gesture-required` membuatnya langsung aktif.
 - Pulihkan status otomatis saat sambungan SSE putus dan tersambung kembali. Tampilkan indikator kecil bila sedang offline.
 - Gunakan kontras tinggi dan font besar yang terbaca dari jarak jauh.
 
@@ -190,7 +190,7 @@ Aturan implementasi:
 - Buat modul `audio-caller` dengan fungsi `panggil({ kode, loket })`.
 - Gunakan **Web Audio API** (`AudioContext` dan `decodeAudioData`) agar jeda antar klip rapat dan tepat waktu. Muat semua klip di awal dan simpan buffer-nya.
 - Panggilan masuk ke antrian putar. Jika suara masih berjalan, panggilan baru menunggu giliran.
-- Buka izin audio lewat klik pada tombol "Mulai" di monitor.
+- Buka izin audio saat halaman dimuat (berhasil di mode kiosk dengan autoplay diizinkan) atau pada ketukan pertama di monitor.
 - Jika ada klip yang hilang, jatuh kembali ke `speechSynthesis` bahasa Indonesia. Jika itu juga tidak tersedia, tampilkan visual saja dan catat peringatan di konsol.
 - Cache semua klip dengan service worker agar monitor tetap bersuara saat internet putus.
 - Untuk loket di atas 9, baca angka demi angka juga ("satu nol").

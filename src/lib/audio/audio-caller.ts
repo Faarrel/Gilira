@@ -47,13 +47,13 @@ export function antrianPutar() {
 /**
  * Plays the intro chime, then "nomor antrian A, nol, satu, dua, silakan menuju loket tiga"
  * from local clips.
- * Create it on page load (clips start loading), call `buka()` from a click, then `panggil`.
+ * Create it on page load (clips start loading), call `buka()`, then `panggil`. Calls are skipped
+ * while the browser keeps the sound locked (no tap yet and no autoplay permission).
  */
 export function buatAudioCaller() {
   const ctx = new AudioContext();
   const buffer = new Map<string, AudioBuffer>();
   const antri = antrianPutar();
-  let terbuka = false;
   let intro: AudioBuffer | undefined;
 
   /** Decoded clip, or undefined if missing, unreadable, or a silent placeholder. */
@@ -112,14 +112,19 @@ export function buatAudioCaller() {
   }
 
   return {
-    /** Must run inside a user gesture: browsers block audio until then. */
+    /** Unlocks sound. Browsers allow it only after a tap, unless autoplay is permitted. */
     buka() {
-      terbuka = true;
-      return ctx.resume();
+      void ctx.resume().catch(() => {});
+    },
+    /** Runs `fn(on)` now and whenever the sound gets unlocked or locked. */
+    pantau(fn: (on: boolean) => void) {
+      const lapor = () => fn(ctx.state === 'running');
+      ctx.addEventListener('statechange', lapor);
+      lapor();
     },
     /** Queues one announcement; resolves when it has finished playing. */
     panggil({ kode, loket }: { kode: string; loket: number | string }) {
-      if (!terbuka) return Promise.resolve();
+      if (ctx.state !== 'running') return Promise.resolve();
       return antri(async () => {
         await muat;
         const klip = urutanKlip(kode, loket);

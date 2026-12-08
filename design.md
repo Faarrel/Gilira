@@ -314,7 +314,7 @@ Semua halaman admin memakai kerangka staf dan kepala halaman dengan aksi "+ Tamb
 - Kiri (sekitar 65%): kartu sorotan besar berisi label "Sedang dipanggil", nomor 240 px putih, dan nama loket. Panggilan baru: kartu berkedip lembut 3 kali bersama suara.
 - Kanan (sekitar 35%): kartu per loket dengan warna loketnya masing-masing (keputusan yang sudah ada tetap: pengunjung mencari loket lewat warna), riwayat panggilan, jumlah menunggu per layanan, dan media.
 - Bilah atas: logo, nama instansi, tanggal, dan jam. Bilah bawah: teks berjalan di panel.
-- Tombol "Mulai" berupa pil utama besar di tengah layar. Indikator offline berupa pil `danger` kecil di pojok.
+- Tidak ada tombol "Mulai". Bila suara masih diblokir browser, pil gelap kecil "Suara belum aktif" tampil di atas teks berjalan. Indikator offline berupa pil `danger` kecil di pojok.
 
 ### 7.6 Layar QR
 - Kanvas putih, kartu putih per layanan di panel abu. Susunan kartu tetap: label, awalan dan nama, QR di tengah, ajakan dan hitung mundur.

@@ -110,8 +110,7 @@ export const teks = {
     antreLagi: '{n} panggilan lagi',
     info: 'Info',
     offline: 'Terputus. Menyambung ulang…',
-    mulai: 'Mulai',
-    petunjukMulai: 'Tekan untuk mengaktifkan suara dan layar penuh.',
+    suaraMati: 'Suara belum aktif. Ketuk layar sekali untuk menyalakan.',
   },
   layarQr: {
     judul: 'QR pendaftaran',
@@ -339,7 +338,7 @@ export const teks = {
         judul: 'Monitor panggilan',
         baru: 'Tambah monitor',
         bantu:
-          'TV di ruang tunggu yang menampilkan dan menyuarakan nomor yang dipanggil. Tekan "Mulai" sekali di TV untuk menyalakan suara.',
+          'TV di ruang tunggu yang menampilkan dan menyuarakan nomor yang dipanggil. Layar penuh dan suara langsung aktif bila browser TV dijalankan dalam mode kiosk Chrome; selain itu ketuk layar sekali.',
         kosong: 'Belum ada monitor panggilan.',
         contohNama: 'Misalnya: TV ruang tunggu',
         alamat: 'Buka alamat ini di browser TV, atau pindai QR-nya dengan TV atau tablet.',

@@ -29,7 +29,6 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   // TV monitor, unlocked with its start button.
   const monitor = await halamanBaru(browser);
   await monitor.goto(`/monitor/${E2E.tokenMonitor}`);
-  await monitor.getByRole('button', { name: 'Mulai' }).click();
   await expect(monitor.locator('#kode')).toHaveText('–');
   // One card per counter, idle for now.
   await expect(monitor.locator('#daftar-loket li')).toHaveCount(2);

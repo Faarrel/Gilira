@@ -205,8 +205,11 @@ const t = teks.layarQr;
   render(awal);
   setInterval(detik, 1000);
   setTimeout(muat, awal.sisaMs + 300);
-  // Tap anywhere for full screen (browsers only allow it after a user gesture).
-  document.addEventListener('click', () =>
-    document.documentElement.requestFullscreen?.().catch(() => {}),
-  );
+  // Full screen right away where the browser allows it (Chrome kiosk mode), else on the first tap.
+  const layarPenuh = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  layarPenuh();
+  document.addEventListener('pointerdown', layarPenuh);
+  document.addEventListener('keydown', layarPenuh);
 </script>

@@ -67,7 +67,7 @@
 - Klien (`src/lib/sse-klien.ts`) menutup `EventSource` pada error apa pun, lalu membukanya lagi dengan backoff 1 sampai 30 detik. Penyambungan ulang bawaan browser tidak dipakai, karena tidak punya backoff dan berhenti total pada respons HTTP error.
 - Halaman tiket dan operator melakukan polling tiap 10 detik hanya selama SSE terputus. Pada halaman operator, polling ini juga mendeteksi sesi atau loket yang hilang (401/404), yang tidak bisa dilaporkan `EventSource`.
 - Monitor menampilkan panggilan terakhir per tiket hari ini: nomor terbaru besar di tengah, sisanya sebagai riwayat. Panggil ulang memindahkan nomor itu ke atas lagi, bukan menggandakannya.
-- Tombol "Mulai" di monitor sekarang membuka layar penuh. Tahap 5 menambahkan izin audio di tombol yang sama.
+- Tombol "Mulai" di monitor sekarang membuka layar penuh. Tahap 5 menambahkan izin audio di tombol yang sama. (Diganti) Tombol dihapus, lihat entri "Monitor tanpa tombol Mulai".
 - Seed membuat satu perangkat monitor (token acak 256 bit) beserta pengaturan monitornya, dan `npm run db:seed` mencetak URL-nya. Database yang di-seed sebelum Tahap 4 belum punya monitor sampai halaman admin di Tahap 6 tersedia.
 
 ### Tes end-to-end
@@ -312,6 +312,10 @@
   - Nomor HP (opsional, bisa diwajibkan): hanya angka, nomor seluler Indonesia diawali 08, 10–13 digit. Awalan 62 diubah menjadi 0, tanda + ditolak di server. Ini mengandaikan pengunjung memakai nomor Indonesia; nomor luar negeri tidak bisa dipakai.
   - Form menyaring karakter yang tidak boleh saat diketik atau ditempel (+62 812-… menjadi 0812…), memotong panjang setelah disaring, dan memakai `minlength`, `maxlength`, `pattern`, `inputmode="numeric"`. Server tetap memeriksa ulang.
   - `POST /api/tiket` menolak body lebih dari 2 KB (413) sebelum diurai. Pembatasan laju per IP (3 per menit, 10 per jam) tetap berlaku.
+- Monitor tanpa tombol Mulai, atas permintaan pengguna. Monitor dan layar QR langsung mencoba layar penuh, dan monitor juga langsung mencoba menyalakan suara, saat halaman dibuka.
+  - Browser hanya mengizinkan layar penuh dan suara setelah ada ketukan, kecuali Chrome dijalankan dengan `--kiosk` (layar penuh) dan `--autoplay-policy=no-user-gesture-required` (suara). README memuat perintahnya. Di browser biasa, ketukan atau tombol apa pun yang pertama di layar membukanya.
+  - Selama suara masih diblokir, monitor menampilkan pil kecil "Suara belum aktif", agar monitor tidak bisu tanpa ketahuan. Panggilan yang datang selama itu hanya tampil di layar, tidak diputar belakangan.
+  - Kiosk tidak diberi layar penuh lewat JavaScript. Kiosk berpindah halaman di setiap langkah, dan setiap perpindahan halaman keluar dari layar penuh, sehingga layar akan berkedip. Mode kiosk Chrome (sudah dianjurkan di README) yang menanganinya.
 
 ## Dependency
 

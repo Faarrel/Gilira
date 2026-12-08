@@ -107,15 +107,14 @@ const t = teks.monitor;
     {t.offline}
   </p>
 
-  <div
-    id="tirai"
-    class="fixed inset-0 flex flex-col items-center justify-center gap-[3vh] bg-bg/95 backdrop-blur-sm"
+  <p
+    id="suara-mati"
+    role="status"
+    hidden
+    class="fixed bottom-[9vh] left-1/2 flex -translate-x-1/2 items-center gap-[0.8vh] rounded-full bg-ink px-[2vh] py-[0.8vh] text-[2vh] font-medium text-white"
   >
-    <button id="mulai" type="button" class="tombol tombol-utama px-[5vw] py-[3vh] text-[5vh]">
-      {t.mulai}
-    </button>
-    <p class="text-[2.6vh] text-ink-muted">{t.petunjukMulai}</p>
-  </div>
+    {t.suaraMati}
+  </p>
 </Dasar>
 
 <script>
@@ -302,9 +301,14 @@ const t = teks.monitor;
     (terhubung) => (el('offline').hidden = terhubung),
   );
 
-  el('mulai').addEventListener('click', () => {
-    void suara.buka();
-    el('tirai').remove();
-    document.documentElement.requestFullscreen?.().catch(() => {});
-  });
+  // No start button: try sound and full screen right away. Without a tap browsers allow them
+  // only in Chrome kiosk mode with autoplay permitted (README); otherwise the first tap or key does.
+  const nyalakan = () => {
+    suara.buka();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  nyalakan();
+  document.addEventListener('pointerdown', nyalakan);
+  document.addEventListener('keydown', nyalakan);
+  suara.pantau((on) => (el('suara-mati').hidden = on));
 </script>
