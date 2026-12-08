@@ -46,7 +46,7 @@
 
 - "Operator masih punya tiket aktif" diperiksa per loket: tiket hari ini berstatus `dipanggil` atau `dilayani` dengan `loket_id` loket itu. Tiket tidak menyimpan operator, dan satu loket dipakai satu operator. Tiket kemarin yang tertinggal tidak mengunci loket.
 - Panggil berikutnya mengambil dari semua layanan yang dilayani loket, dengan urutan prioritas lalu urutan dibuat.
-- Transisi yang sah ada di satu tabel, `src/lib/antrian/aturan.ts`. Server memakainya untuk menolak aksi, dan halaman operator memakainya untuk menonaktifkan tombol. `selesai` hanya dari `dilayani`, agar durasi layanan selalu tercatat untuk estimasi.
+- Transisi yang sah ada di satu tabel, `src/lib/antrian/aturan.ts`. Server memakainya untuk menolak aksi, dan halaman operator memakainya untuk menonaktifkan tombol. (Diganti) `selesai` dulu hanya dari `dilayani`; sekarang juga dari `dipanggil`, lihat entri penghapusan "Mulai layani".
 - Peringatan panggil ulang muncul bila jumlah panggilan ulang (panggilan setelah yang pertama) melewati `maks_panggil_ulang`. Aksi tidak diblokir.
 - `loket_id` tetap tersimpan setelah tiket dilewati, ditahan, atau selesai, sebagai riwayat. Memanggil kembali tiket ditahan atau dilewati menggantinya dengan loket yang memanggil.
 - Panggil nomor tertentu untuk tiket ditahan atau dilewati dicatat sebagai panggilan `baru`. Hanya tombol "Panggil ulang" yang dicatat `ulang`.
@@ -67,7 +67,7 @@
 - Klien (`src/lib/sse-klien.ts`) menutup `EventSource` pada error apa pun, lalu membukanya lagi dengan backoff 1 sampai 30 detik. Penyambungan ulang bawaan browser tidak dipakai, karena tidak punya backoff dan berhenti total pada respons HTTP error.
 - Halaman tiket dan operator melakukan polling tiap 10 detik hanya selama SSE terputus. Pada halaman operator, polling ini juga mendeteksi sesi atau loket yang hilang (401/404), yang tidak bisa dilaporkan `EventSource`.
 - Monitor menampilkan panggilan terakhir per tiket hari ini: nomor terbaru besar di tengah, sisanya sebagai riwayat. Panggil ulang memindahkan nomor itu ke atas lagi, bukan menggandakannya.
-- Tombol "Mulai" di monitor sekarang membuka layar penuh. Tahap 5 menambahkan izin audio di tombol yang sama.
+- Tombol "Mulai" di monitor sekarang membuka layar penuh. Tahap 5 menambahkan izin audio di tombol yang sama. (Diganti) Tombol dihapus, lihat entri "Monitor tanpa tombol Mulai".
 - Seed membuat satu perangkat monitor (token acak 256 bit) beserta pengaturan monitornya, dan `npm run db:seed` mencetak URL-nya. Database yang di-seed sebelum Tahap 4 belum punya monitor sampai halaman admin di Tahap 6 tersedia.
 
 ### Tes end-to-end
@@ -111,7 +111,7 @@
 
 - Definisi di laporan, yang juga tertulis di halamannya:
   - Waktu tunggu dihitung dari tiket diambil sampai panggilan pertama. Dipakai panggilan pertama di tabel `panggilan`, bukan `tiket.dipanggil_pada`, karena kolom itu tertimpa setiap kali tiket dipanggil ulang.
-  - Lama layanan dihitung dari "Mulai layani" sampai "Selesai".
+  - Lama layanan dihitung dari panggilan terakhir sampai "Selesai" (dulu dari "Mulai layani").
   - Tidak hadir = dilewati ÷ (selesai + dilewati).
   - Jam tersibuk dihitung dari jam tiket diambil, menurut zona waktu instansi.
   - Semua status yang dihitung adalah status tiket saat laporan dibuka.
@@ -245,7 +245,7 @@
   - Server mengambil loket dari akun, bukan dari permintaan: `/api/operator/aksi`, `/api/operator/data`, dan aliran SSE operator mengabaikan loket yang dikirim klien.
   - Akun tanpa loket aktif melihat pesan untuk menghubungi admin. Aliran SSE ditutup saat admin mengganti loket akun, lalu halaman memuat ulang.
   - Satu loket boleh dipakai beberapa akun (misalnya shift pagi dan sore).
-- Halaman operator tanpa pintasan keyboard, karena tombol bisa tertekan tanpa sengaja. Kartu tiket aktif punya satu tombol besar yang berganti sesuai langkah: Panggil berikutnya, lalu Mulai layani, lalu Selesai. Panggil ulang, Lewati, dan Tahan hanya muncul saat ada tiket aktif.
+- Halaman operator tanpa pintasan keyboard, karena tombol bisa tertekan tanpa sengaja. Kartu tiket aktif punya satu tombol besar yang berganti sesuai langkah: Panggil berikutnya, lalu Selesai. Panggil ulang, Lewati, dan Tahan hanya muncul saat ada tiket aktif.
 - Logo Gilira (`public/logo/gilira.webp`, 256 px, dari `public/logo/Gilira.png`) dipakai di header situs, login, menu staf, dan favicon. Logo yang diunggah admin hanya tampil di monitor.
   - Warna logo disamakan dengan palet situs oleh `scripts/warna-logo.ts`: biru tua menjadi `primary-900`, biru menjadi `primary-500`. Varian `gilira-terang.webp` (putih dan teal muda) dipakai di sidebar staf yang gelap, tanpa kotak putih. Skrip memakai `sharp` yang sudah terpasang bersama Astro, jadi tidak ada dependency baru. Jalankan ulang bila `Gilira.png` diganti.
 - Font tetap Poppins, tetapi teks dasar 16 px dengan ketebalan 500 (sebelumnya 14 px, 400), tombol dan label 600, dan `text-xs`/`text-sm` naik satu langkah (13 dan 15 px). Tidak ada file font baru: berat 500 sudah ada.
@@ -288,6 +288,47 @@
 - Peran supervisor dihapus atas permintaan pengguna. Peran tinggal `admin` (mengatur sistem dan melihat laporan) dan `operator` (memanggil antrian dari satu loket).
   - Migrasi 0009 membuat ulang tabel `pengguna` dengan CHECK `peran in ('admin', 'operator')`, dan mengubah supervisor yang sudah ada menjadi operator lebih dulu, supaya mereka tetap bisa memanggil dari loketnya.
   - Drizzle menjalankan migrasi di dalam transaksi, sedangkan `PRAGMA foreign_keys=OFF` diabaikan di dalam transaksi, jadi membuat ulang tabel yang dirujuk tabel lain gagal. `migrasi()` kini mematikan foreign key di koneksi sebelum migrasi, menjalankan `foreign_key_check` setelahnya, lalu menyalakannya lagi, sesuai prosedur perubahan skema di dokumentasi SQLite.
+- `design.md` diganti dengan desain baru dari gambar referensi pengguna (branch `desain-baru`): palet Hijau Hutan, bingkai putih dengan panel abu dan kartu putih bersudut besar, sidebar berlabel, tombol pil, kartu sorotan bergradien, dan grafik batang pil dengan pola garis miring. Fitur tidak berubah. Keputusan lama yang tetap berlaku: monitor bertema terang dengan warna per loket, dan tanpa warna per instansi. Font diusulkan pindah dari Poppins ke Plus Jakarta Sans, disalin dari `@fontsource` seperti Poppins, saat desain diterapkan.
+- Tahap 1 desain baru: token warna Hijau Hutan, font Plus Jakarta Sans 400–700 subset latin (disalin dari `@fontsource/plus-jakarta-sans` 5.3.1 bersama lisensi OFL, tanpa dependency baru; file Poppins dihapus), komponen dasar (kartu tanpa garis, tombol pil, chip status), dan kerangka staf (sidebar berlabel dengan grup Menu dan Umum, bilah atas, panel konten, kartu status pendaftaran untuk admin). Di bawah 1024 px, termasuk ponsel, sidebar tetap ikon saja seperti sebelumnya. Tombol staf tetap 44 px.
+  - `public/logo/Gilira.png` tidak ada lagi di folder, jadi logo hijau dibuat sekali dari `gilira.webp` teal. `scripts/warna-logo.ts` sudah memakai warna baru dan bisa dijalankan ulang bila `Gilira.png` dikembalikan.
+- Tahap 2 desain baru: halaman operator dan admin ditata ulang tanpa mengubah fitur.
+  - Operator: judul halaman adalah nama loket. Empat kartu statistik (menunggu sebagai sorotan, sedang dipanggil, selesai, dilewati), kartu tiket aktif dengan satu tombol langkah berikutnya, kartu gelap berisi pewaktu dan tombol bulat Panggil ulang, Lewati, Tahan, lalu daftar ditahan, tabel menunggu, dan daftar dilewati. Di ponsel tiket aktif dan pewaktu tampil paling atas, statistik menjadi baris ringkas.
+  - Layanan, loket, dan pengguna menjadi daftar dalam kartu (lingkaran awalan, nomor, atau inisial; chip status; tombol ikon bulat Ubah, Reset password, Hapus dengan label untuk pembaca layar dan tooltip).
+  - Laporan: empat kartu statistik (jumlah tiket sebagai sorotan), grafik batang pil per jam (minimal tujuh jam, jam kosong bergaris miring, jam tersibuk paling gelap), gauge setengah lingkaran persentase selesai dengan legenda empat kelompok dan rincian tujuh status, lalu tabel per loket. Grafik digambar dengan atribut SVG karena CSP melarang atribut `style`.
+- Tahap 3 desain baru: halaman pengunjung, monitor, layar QR, kiosk, login, dan 404.
+  - Pengunjung: kepala berupa kartu putih di panel abu. Halaman daftar membuka dengan kartu sorotan (awalan, nama layanan, jumlah menunggu), lalu dua kartu kecil (estimasi, sedang dipanggil) dan kartu formulir. Halaman tiket memakai kartu sorotan dengan nomor 80 px; saat dipanggil kartu menjadi hijau gelap dengan cincin dan teks loket amber.
+  - Monitor dan layar QR: bilah atas dan bilah bawah menjadi kartu putih membulat di atas panel abu. Kartu panggilan utama di monitor menjadi kartu sorotan dengan nomor putih dan nama loket dalam pil putih. Panggilan baru ditandai cincin amber, bukan perubahan latar. Warna per loket tetap.
+  - Kiosk: kartu layanan dengan awalan dalam lingkaran sorotan dan tombol panah.
+- Langkah "Mulai layani" dihapus atas permintaan pengguna, karena kurang berguna di loket. Operator menekan Selesai langsung setelah memanggil.
+  - Aksi `mulai` dihapus dari `aturan.ts`, API operator, dan halaman operator. `selesai` diterima dari `dipanggil` (dan dari `dilayani` untuk tiket lama).
+  - Status `dilayani` dan kolom `mulai_dilayani_pada` tetap ada, jadi tidak perlu migrasi dan langkahnya mudah dikembalikan. Saat Selesai, `mulai_dilayani_pada` diisi waktu panggilan terakhir, sehingga estimasi waktu tunggu dan laporan lama layanan tetap jalan tanpa diubah.
+  - Lama layanan kini mencakup waktu pengunjung berjalan ke loket setelah dipanggil. Panggilan terakhir dipakai (bukan yang pertama) karena saat itulah pengunjung datang.
+- Aksi "Tahan" dihapus atas permintaan pengguna: "Lewati" sudah cukup untuk pengunjung yang tidak datang maupun yang masih ada urusan lain, dan keduanya bisa dipanggil lagi dari daftar dilewati.
+  - Aksi `tahan` dihapus dari `aturan.ts`, API operator, dan halaman operator. Kartu pewaktu tinggal dua tombol (Panggil ulang, Lewati), dan kartu daftar ditahan diganti kartu dilewati.
+  - Status `ditahan` tetap ada untuk tiket lama, tanpa migrasi. Tiket lama yang ditahan tampil di daftar dilewati dan tetap bisa dipanggil.
+  - Akibatnya "Tidak hadir" di laporan (dilewati ÷ (selesai + dilewati)) kini juga mencakup pengunjung yang dilewati karena masih ada urusan, jadi angkanya bukan lagi murni tidak hadir.
+- Form pendaftaran diperketat atas permintaan pengguna. Batas ada di satu tempat (`BATAS_NAMA`, `BATAS_HP` di `src/lib/antrian/ambil.ts`) dan dipakai form maupun server.
+  - Nama (opsional): 2–50 karakter setelah spasi dirapikan, hanya huruf (semua aksara), spasi, titik, tanda petik, dan tanda hubung, diawali huruf. Angka, simbol, emoji, markup, karakter kontrol, dan karakter tak terlihat ditolak. Ini juga mencegah rumus spreadsheet di ekspor.
+  - Nomor HP (opsional, bisa diwajibkan): hanya angka, nomor seluler Indonesia diawali 08, 10–13 digit. Awalan 62 diubah menjadi 0, tanda + ditolak di server. Ini mengandaikan pengunjung memakai nomor Indonesia; nomor luar negeri tidak bisa dipakai.
+  - Form menyaring karakter yang tidak boleh saat diketik atau ditempel (+62 812-… menjadi 0812…), memotong panjang setelah disaring, dan memakai `minlength`, `maxlength`, `pattern`, `inputmode="numeric"`. Server tetap memeriksa ulang.
+  - `POST /api/tiket` menolak body lebih dari 2 KB (413) sebelum diurai. Pembatasan laju per IP (3 per menit, 10 per jam) tetap berlaku.
+- Monitor tanpa tombol Mulai, atas permintaan pengguna. Monitor dan layar QR langsung mencoba layar penuh, dan monitor juga langsung mencoba menyalakan suara, saat halaman dibuka.
+  - Browser hanya mengizinkan layar penuh dan suara setelah ada ketukan, kecuali Chrome dijalankan dengan `--kiosk` (layar penuh) dan `--autoplay-policy=no-user-gesture-required` (suara). README memuat perintahnya. Di browser biasa, ketukan atau tombol apa pun yang pertama di layar membukanya.
+  - Selama suara masih diblokir, monitor menampilkan pil kecil "Suara belum aktif", agar monitor tidak bisu tanpa ketahuan. Panggilan yang datang selama itu hanya tampil di layar, tidak diputar belakangan.
+  - Kiosk tidak diberi layar penuh lewat JavaScript. Kiosk berpindah halaman di setiap langkah, dan setiap perpindahan halaman keluar dari layar penuh, sehingga layar akan berkedip. Mode kiosk Chrome (sudah dianjurkan di README) yang menanganinya.
+- Identitas instansi (nama dan logo dari Pengaturan) hanya tampil di layar perangkat: monitor panggilan, layar QR, kiosk, dan tiket cetak kiosk. Atas permintaan pengguna.
+  - Sidebar staf selalu menampilkan logo dan tulisan "Gilira" yang lebih besar (28 px) dan berada di tengah. Bilah atas tidak lagi menampilkan nama instansi.
+  - Halaman pengunjung lewat ponsel (ambil nomor, status tiket), halaman login, dan judul tab memakai "Gilira". Pengunjung sudah berada di lokasi saat memindai QR, jadi nama tempat tidak diperlukan di sana.
+  - Poster QR cetak di menu Pendaftaran menampilkan nama layanan saja.
+- Warna utama diganti dari Hijau Hutan ke **Ungu Terong** (aubergine, `primary-600` #8A3068), atas permintaan pengguna: bukan hijau atau biru, punya ciri sendiri, dan teks tetap jelas.
+  - Hanya token di `src/styles/global.css` yang berubah; komponen memakai nama token, jadi tidak ada halaman yang diubah. Netral (panel, garis, teks) diberi sedikit rona ungu agar menyatu.
+  - Kontras: teks putih di tombol utama 7,8:1, teks `primary-700` di panel 9,1:1, `ink-muted` di panel 6,3:1, amber di kartu gelap 8,8:1. Semua di atas WCAG AA.
+  - Warna status tetap (selesai hijau, batal merah, menunggu amber), karena artinya umum dan berbeda jelas dari ungu.
+  - Warna loket ketiga di monitor diganti dari ungu ke teal (#0F766E, 5,5:1 dengan putih), agar tidak tertukar dengan kartu panggilan utama yang kini ungu.
+  - Logo, logo terang, dan favicon diwarnai ulang dari versi hijau karena `public/logo/Gilira.png` tidak ada di disk. `scripts/warna-logo.ts` sudah memakai warna baru untuk dijalankan lagi bila sumbernya ada. PDF laporan memakai warna yang sama.
+- `npm run db:demo` (`scripts/demo.ts`) membuat database demo: data contoh ditambah layanan dan loket ketiga, akun admin dan operator per loket (password acak di `data/akun-demo.txt`, tidak di-commit), layar QR, kiosk, riwayat enam hari, dan antrian hari ini. Data dibuat lewat `ambilTiket` dan `jalankanAksi`, jadi angkanya mengikuti aturan yang sama dengan aplikasi. Acaknya memakai benih tetap agar hasilnya selalu sama. Tanpa `--ganti`, skrip menolak menimpa database yang ada.
+  - Screenshot di `docs/screenshots/` diambil dari database demo ini untuk README.
+- Tombol Panggil di kartu "Dilewati hari ini" di halaman operator kini hanya ikon (label tetap ada untuk pembaca layar dan sebagai tooltip). Di lebar 1280–1440 px, kartu itu terlalu sempit untuk nama layanan, chip status, dan tombol berlabel, sehingga ketiganya saling menimpa.
 
 ## Dependency
 

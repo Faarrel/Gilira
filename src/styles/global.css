@@ -2,38 +2,41 @@
 
 /* Design tokens (design.md §3). Components use these through Tailwind names, never hex. */
 @font-face {
-  font-family: Poppins;
+  font-family: 'Plus Jakarta Sans';
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/poppins-400.woff2') format('woff2');
+  src: url('/fonts/jakarta-400.woff2') format('woff2');
 }
 @font-face {
-  font-family: Poppins;
+  font-family: 'Plus Jakarta Sans';
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/poppins-500.woff2') format('woff2');
+  src: url('/fonts/jakarta-500.woff2') format('woff2');
 }
 @font-face {
-  font-family: Poppins;
+  font-family: 'Plus Jakarta Sans';
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/poppins-600.woff2') format('woff2');
+  src: url('/fonts/jakarta-600.woff2') format('woff2');
 }
 @font-face {
-  font-family: Poppins;
+  font-family: 'Plus Jakarta Sans';
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/poppins-700.woff2') format('woff2');
+  src: url('/fonts/jakarta-700.woff2') format('woff2');
 }
 
 :root {
-  /* The instansi colour replaces primary-* and on-primary per page (Dasar.astro). */
-  --primary-50: #f0fdfa;
-  --primary-100: #ccfbf1;
-  --primary-500: #14b8a6;
-  --primary-600: #0f766e;
-  --primary-700: #115e59;
-  --primary-900: #134e4a;
+  /* Palette "Ungu Terong" (design.md §3): aubergine, neither green nor blue. */
+  --primary-50: #f9f0f6;
+  --primary-100: #f1dbea;
+  --primary-300: #d99cc6;
+  --primary-500: #a8437f;
+  --primary-600: #8a3068;
+  --primary-700: #712655;
+  --primary-800: #5a1e44;
+  --primary-900: #461735;
+  --primary-950: #2d0e22;
   --on-primary: #ffffff;
 
   --accent-100: #fef3c7;
@@ -41,13 +44,15 @@
   --accent-500: #f59e0b;
   --accent-ink: #451a03;
 
-  --bg: #fafaf9;
+  /* Three layers, outside in: white canvas, grey panel (bg), white card (surface). */
+  --kanvas: #ffffff;
+  --bg: #f5f4f5;
   --surface: #ffffff;
-  --border: #e7e5e4;
-  --border-strong: #78716c;
-  --text: #1c1917;
-  --text-muted: #57534e;
-  --text-faint: #78716c;
+  --border: #e8e4e7;
+  --border-strong: #7f777d;
+  --text: #171316;
+  --text-muted: #5f585d;
+  --text-faint: #878086;
 
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
@@ -55,12 +60,13 @@
   --success-bg: #dcfce7;
   --warning: #b45309;
   --warning-bg: #fef3c7;
-  --info: #115e59;
-  --info-bg: #f0fdfa;
+  --info: #712655;
+  --info-bg: #f9f0f6;
 
   --st-dilayani: #6d28d9;
   --st-dilayani-bg: #ede9fe;
-  --st-dilewati: #44403c;
+  --st-dilewati: #514a4f;
+  --st-dilewati-bg: #eeecee;
   --st-ditahan: #c2410c;
   --st-ditahan-bg: #ffedd5;
 }
@@ -70,27 +76,31 @@
   --color-white: #ffffff;
   --color-black: #000000;
   --color-transparent: transparent;
-  --font-sans: Poppins, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
   /* Small text one step larger than Tailwind's 12 and 14 px. */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
-  --shadow-kartu: 0 1px 2px rgb(28 25 23 / 0.06);
-  --shadow-modal: 0 12px 32px rgb(28 25 23 / 0.18);
+  --shadow-kartu: 0 0 #0000;
+  --shadow-modal: 0 16px 40px rgb(23 19 22 / 0.16);
 }
 
 @theme inline {
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);
+  --color-primary-300: var(--primary-300);
   --color-primary-500: var(--primary-500);
   --color-primary-600: var(--primary-600);
   --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
   --color-primary-900: var(--primary-900);
+  --color-primary-950: var(--primary-950);
   --color-on-primary: var(--on-primary);
   --color-accent-100: var(--accent-100);
   --color-accent-400: var(--accent-400);
   --color-accent-500: var(--accent-500);
   --color-accent-ink: var(--accent-ink);
+  --color-kanvas: var(--kanvas);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-line: var(--border);
@@ -129,11 +139,35 @@
 }
 
 @layer components {
+  /* White on the grey panel: no border or shadow needed (design.md §6). */
   .kartu {
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 20px;
     background: var(--surface);
-    box-shadow: var(--shadow-kartu);
+  }
+  /* The one highlighted card of a group: aubergine gradient, white text (design.md §3.6). */
+  .sorotan {
+    border-radius: 20px;
+    background:
+      radial-gradient(120% 90% at 0% 100%, rgb(217 156 198 / 0.28), transparent 60%),
+      linear-gradient(160deg, var(--primary-600), var(--primary-800));
+    color: #fff;
+  }
+  /* Dark card with a faint swirl texture, drawn in CSS (no image file). */
+  .kartu-gelap {
+    border-radius: 20px;
+    background:
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%235a1e44' stroke-width='1.2'><path d='M-20 160c60-80 120-10 240-90M-20 175c60-80 120-10 240-90M-20 190c60-80 120-10 240-90M-20 205c60-80 120-10 240-90M-20 220c60-80 120-10 240-90M-20 145c60-80 120-10 240-90M-20 130c60-80 120-10 240-90'/></svg>")
+        center / cover no-repeat,
+      radial-gradient(90% 70% at 100% 0%, rgb(138 48 104 / 0.55), transparent 70%),
+      var(--primary-950);
+    color: #fff;
+  }
+  .kartu-gelap :focus-visible {
+    outline-color: var(--accent-400);
+  }
+  /* "Not yet" / "empty" in charts: stripes, so it never relies on colour (design.md §3.5). */
+  .pola-miring {
+    background: repeating-linear-gradient(135deg, var(--border-strong) 0 2px, transparent 2px 8px);
   }
 
   /* Buttons: 44 px high for touch (CLAUDE.md §11), 56 px for visitors and kiosk. */
@@ -144,8 +178,8 @@
     justify-content: center;
     gap: 0.5rem;
     border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 0 1rem;
+    border-radius: 999px;
+    padding: 0 1.25rem;
     font-weight: 600;
     /* Long labels wrap on narrow screens; a nowrap parent (table actions) still keeps one line. */
     text-align: center;
@@ -172,12 +206,12 @@
     background: var(--primary-700);
   }
   .tombol-sekunder {
-    border-color: var(--primary-600);
+    border-color: var(--text);
     background: var(--surface);
-    color: var(--primary-700);
+    color: var(--text);
   }
   .tombol-sekunder:hover {
-    background: var(--primary-50);
+    background: var(--bg);
   }
   .tombol-bahaya {
     background: var(--danger);
@@ -201,6 +235,51 @@
     width: 2.75rem;
     padding: 0;
   }
+  /* Round outlined icon button for row actions and card corners. */
+  .tombol-garis {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .tombol-garis:hover {
+    background: var(--bg);
+  }
+  /* A list inside a card: rows with a round badge, text, then status and actions. */
+  .daftar-baris {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0 0.75rem 0.75rem;
+  }
+  .daftar-baris > li {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    border-radius: 12px;
+    padding: 0.625rem 0.5rem;
+  }
+  /* Phones: status and actions drop below the name. */
+  @media (max-width: 639.98px) {
+    .daftar-baris > li {
+      flex-wrap: wrap;
+    }
+  }
+  .daftar-baris > li:hover {
+    background: var(--primary-50);
+  }
+  .bulat {
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--primary-100);
+    color: var(--primary-700);
+    font-weight: 700;
+  }
 
   .label {
     display: block;
@@ -217,9 +296,9 @@
   .kolom {
     display: block;
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 3rem;
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--surface);
     padding: 0 0.75rem;
   }
@@ -285,13 +364,14 @@
     height: 1.5rem;
     align-items: center;
     gap: 0.25rem;
-    border-radius: 999px;
-    padding: 0 0.625rem;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 6px;
+    padding: 0 0.5rem;
     font-size: 0.8125rem;
     font-weight: 600;
     white-space: nowrap;
     color: var(--st-dilewati);
-    background: var(--border);
+    background: var(--st-dilewati-bg);
   }
   .lencana::before {
     content: '';
@@ -308,9 +388,11 @@
     background: var(--warning-bg);
     --ikon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>");
   }
+  /* The status that most needs seeing is the only solid chip. */
   .lencana[data-status='dipanggil'] {
-    color: var(--info);
-    background: var(--primary-100);
+    border-color: transparent;
+    color: var(--on-primary);
+    background: var(--primary-600);
     --ikon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M11 5 6 9H3v6h3l5 4z'/><path d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/></svg>");
   }
   .lencana[data-status='dilayani'] {
@@ -349,7 +431,7 @@
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 0.75rem 1rem;
   }
   .umpan svg {
@@ -405,8 +487,10 @@
     border-bottom: 1px solid var(--border);
     padding: 0.625rem 0.75rem;
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     text-align: left;
     white-space: nowrap;
   }
@@ -426,8 +510,8 @@
   .tabel :is(th, td):last-child {
     padding-right: 1.25rem;
   }
-  .tabel tbody tr:nth-child(even) {
-    background: var(--bg);
+  .tabel tbody tr:hover {
+    background: var(--primary-50);
   }
   .tabel tbody tr:last-child > * {
     border-bottom: 0;
@@ -443,13 +527,13 @@
     max-height: calc(100dvh - 2rem);
     margin: auto;
     border: 0;
-    border-radius: 12px;
+    border-radius: 24px;
     background: var(--surface);
     padding: 0;
     box-shadow: var(--shadow-modal);
   }
   .modal::backdrop {
-    background: rgb(28 25 23 / 0.45);
+    background: rgb(23 19 22 / 0.45);
   }
   .modal[open] {
     display: flex;
@@ -474,25 +558,27 @@
     border-top: 1px solid var(--border);
     padding: 1rem 1.5rem;
   }
-  /* Icon-only sidebar items get a tooltip on hover and keyboard focus. */
+  /* Icon-only sidebar items (below 1024 px) get a tooltip on hover and keyboard focus. */
   [data-tip] {
     position: relative;
   }
-  [data-tip]:hover::after,
-  [data-tip]:focus-visible::after {
-    content: attr(data-tip);
-    position: absolute;
-    top: 50%;
-    left: calc(100% + 0.5rem);
-    z-index: 10;
-    transform: translateY(-50%);
-    border-radius: 6px;
-    background: var(--text);
-    padding: 0.25rem 0.5rem;
-    color: #fff;
-    font-size: 0.8125rem;
-    white-space: nowrap;
-    pointer-events: none;
+  @media (max-width: 1023.98px) {
+    [data-tip]:hover::after,
+    [data-tip]:focus-visible::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: 50%;
+      left: calc(100% + 0.5rem);
+      z-index: 10;
+      transform: translateY(-50%);
+      border-radius: 6px;
+      background: var(--text);
+      padding: 0.25rem 0.5rem;
+      color: #fff;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      pointer-events: none;
+    }
   }
 }
 
@@ -537,9 +623,9 @@
   --w-tua: #be123c;
 }
 [data-warna='2'] {
-  --w-tipis: #f5f3ff;
-  --w-garis: #c4b5fd;
-  --w-tua: #6d28d9;
+  --w-tipis: #f0fdfa;
+  --w-garis: #5eead4;
+  --w-tua: #0f766e;
 }
 [data-warna='3'] {
   --w-tipis: #fff7ed;
@@ -561,7 +647,7 @@
   color: #fff;
 }
 .panggilan-baru {
-  background: var(--primary-50);
+  box-shadow: 0 0 0 0.8vh var(--accent-400);
 }
 @media (prefers-reduced-motion: no-preference) {
   .berjalan {

@@ -18,13 +18,13 @@ const dialog = `hapus-${aksi.split('.')[0]}-${id}`;
 <button
   type="button"
   data-buka={dialog}
-  class="tombol tombol-hantu text-danger"
+  class="tombol tombol-ikon tombol-garis text-danger"
   aria-label={`${t.hapus} ${nama}`}
+  title={t.hapus}
 >
   <Ikon nama="hapus" />
-  {t.hapus}
 </button>
-<!-- The dialog sits in a table cell: undo the cell's right alignment and no-wrap. -->
+<!-- The dialog may sit in a table cell: undo the cell's right alignment and no-wrap. -->
 <div class="contents text-left whitespace-normal">
   <ModalForm id={dialog} judul={`${t.hapus} ${nama}`} aksi={aksi} tombol={t.hapus} bahaya>
     <input type="hidden" name="id" value={id} />

@@ -25,7 +25,7 @@ const t = teks.layarQr;
     data-dicabut={t.dicabut}
     data-berganti={t.berganti(0)}
   >
-    <header class="flex items-center gap-[1.2vw] border-b border-line bg-surface px-[3vw] py-[0.8vh]">
+    <header class="mx-[2vw] mt-[2vh] flex items-center gap-[1.2vw] rounded-[2.5vh] bg-surface px-[2vw] py-[1vh]">
       {awal.instansi.logoUrl ? (
         <img
           src={awal.instansi.logoUrl}
@@ -35,7 +35,7 @@ const t = teks.layarQr;
       ) : (
         <span
           aria-hidden="true"
-          class="flex size-[4.5vh] items-center justify-center rounded-[1vh] bg-primary-600 text-[2.4vh] font-bold text-on-primary"
+          class="flex size-[4.5vh] items-center justify-center rounded-full bg-primary-600 text-[2.4vh] font-bold text-on-primary"
         >
           {awal.instansi.nama.slice(0, 1).toUpperCase()}
         </span>
@@ -47,7 +47,7 @@ const t = teks.layarQr;
       </p>
     </header>
 
-    <main id="kartu" class="grid min-h-0 gap-[2.5vh] px-[3vw] py-[3vh]"></main>
+    <main id="kartu" class="grid min-h-0 gap-[2vh] px-[2vw] py-[2vh]"></main>
   </div>
 
   <p
@@ -75,7 +75,7 @@ const t = teks.layarQr;
   function render(k: KeadaanLayarQr) {
     gantiPada = Date.now() + k.sisaMs;
     const n = k.layanan.length;
-    kotak.className = `grid min-h-0 gap-[2.5vh] px-[3vw] py-[3vh] ${KOLOM[n] ?? ''}`;
+    kotak.className = `grid min-h-0 gap-[2vh] px-[2vw] py-[2vh] ${KOLOM[n] ?? ''}`;
     if (!n) {
       kotak.innerHTML = '';
       const p = document.createElement('p');
@@ -99,7 +99,7 @@ const t = teks.layarQr;
     kotak.replaceChildren(
       ...k.layanan.map((l) => {
         const kartu = document.createElement('article');
-        kartu.className = `kartu flex min-h-0 flex-col items-center justify-center text-center ${
+        kartu.className = `kartu flex min-h-0 rounded-[3vh] flex-col items-center justify-center text-center ${
           n === 4 ? 'gap-[1.2vh] p-[2vh]' : 'gap-[2.5vh] p-[3vh]'
         }`;
 
@@ -115,7 +115,7 @@ const t = teks.layarQr;
         kepala.className = 'flex items-center gap-[1.5vw]';
         const awalan = document.createElement('span');
         awalan.setAttribute('aria-hidden', 'true');
-        awalan.className = `flex shrink-0 items-center justify-center rounded-[2vh] bg-primary-700 font-bold text-on-primary ${AWALAN}`;
+        awalan.className = `flex shrink-0 items-center justify-center rounded-full bg-primary-600 font-bold text-on-primary ${AWALAN}`;
         awalan.textContent = l.awalan;
         const judul = document.createElement('h2');
         judul.className = `${NAMA} min-w-0 text-left leading-tight font-bold break-words`;
@@ -205,8 +205,11 @@ const t = teks.layarQr;
   render(awal);
   setInterval(detik, 1000);
   setTimeout(muat, awal.sisaMs + 300);
-  // Tap anywhere for full screen (browsers only allow it after a user gesture).
-  document.addEventListener('click', () =>
-    document.documentElement.requestFullscreen?.().catch(() => {}),
-  );
+  // Full screen right away where the browser allows it (Chrome kiosk mode), else on the first tap.
+  const layarPenuh = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  layarPenuh();
+  document.addEventListener('pointerdown', layarPenuh);
+  document.addEventListener('keydown', layarPenuh);
 </script>

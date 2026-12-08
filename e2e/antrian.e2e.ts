@@ -29,7 +29,6 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   // TV monitor, unlocked with its start button.
   const monitor = await halamanBaru(browser);
   await monitor.goto(`/monitor/${E2E.tokenMonitor}`);
-  await monitor.getByRole('button', { name: 'Mulai' }).click();
   await expect(monitor.locator('#kode')).toHaveText('–');
   // One card per counter, idle for now.
   await expect(monitor.locator('#daftar-loket li')).toHaveCount(2);
@@ -60,9 +59,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(pengunjung.locator('#loket')).toHaveText('Silakan menuju Loket 1', REALTIME);
   await expect(pengunjung).toHaveTitle(/^Dipanggil! A001/, REALTIME);
 
-  // Serve and finish.
-  await operator.getByRole('button', { name: /Mulai layani/ }).click();
-  await expect(pengunjung.locator('#status')).toHaveText('Sedang dilayani', REALTIME);
+  // Finish straight from the call.
   await operator.getByRole('button', { name: /^Selesai/ }).click();
   await expect(pengunjung.locator('#status')).toHaveText('Selesai', REALTIME);
   await expect(operator.getByText('Belum ada tiket yang dipanggil.')).toBeVisible();
@@ -87,7 +84,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   await expect(monitor.locator('#berjalan')).toHaveText('Pengumuman dari admin', REALTIME);
 
   await admin.goto('/admin/settings');
-  await admin.getByLabel('Nama', { exact: true }).fill('Klinik E2E');
+  await admin.locator('form[data-aksi="instansi.simpan"] input[name="nama"]').fill('Klinik E2E');
   await admin.getByRole('button', { name: 'Simpan' }).first().click(); // the identity form
   await expect(admin.getByRole('status')).toHaveText('Perubahan disimpan.');
   await expect(monitor.locator('#nama')).toHaveText('Klinik E2E', REALTIME);
@@ -132,5 +129,7 @@ test('ambil tiket, operator memanggil, monitor dan tiket berubah seketika', asyn
   expect(tidakAda?.status()).toBe(404);
   const judul = pengunjung.getByRole('heading', { name: 'Halaman tidak ditemukan' });
   await expect(judul).toBeVisible();
-  expect(await judul.evaluate((h) => getComputedStyle(h).fontFamily)).toContain('Poppins');
+  expect(await judul.evaluate((h) => getComputedStyle(h).fontFamily)).toContain(
+    'Plus Jakarta Sans',
+  );
 });

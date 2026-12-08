@@ -3,7 +3,7 @@
 // this layanan only. Visitors arrive from its QR code or link; there is no list of layanan.
 import Ikon from '../components/Ikon.astro';
 import Publik from '../components/Publik.astro';
-import { sedangBuka } from '../lib/antrian/ambil.ts';
+import { BATAS_HP, BATAS_NAMA, sedangBuka } from '../lib/antrian/ambil.ts';
 import { formatEstimasi } from '../lib/antrian/format.ts';
 import { infoLayanan } from '../lib/antrian/info.ts';
 import { akhiranKiosk as akhiran, berandaKiosk, kioskSah } from '../lib/antrian/kiosk.ts';
@@ -71,7 +71,7 @@ const bisaAmbil = l && buka && !l.tiketSaya && l.sisaKuota !== 0 && !perluQr;
 const terkunci = perluQr && !l?.tiketSaya;
 ---
 
-<Publik judul={l?.nama ?? instansi.nama} instansi={instansi} kiosk={kiosk}>
+<Publik judul={l?.nama ?? t.tidakAda} instansi={instansi} kiosk={kiosk}>
   <div
     id="halaman"
     hidden
@@ -95,40 +95,38 @@ const terkunci = perluQr && !l?.tiketSaya;
           {t.pilihLayananLain}
         </a>
       )}
-      <section class="kartu overflow-hidden">
-        <div class="flex items-center gap-4 p-5">
+      {/* The highlighted card: which layanan, and how many are waiting (design.md §7.3). */}
+      <section class="sorotan p-5">
+        <div class="flex items-center gap-4">
           <span
             aria-hidden="true"
-            class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-2xl font-bold text-on-primary"
+            class="flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-2xl font-bold text-primary-900"
           >
             {l.awalan}
           </span>
           <div class="min-w-0">
-            <p class="text-xs text-ink-muted">{t.layanan}</p>
-            <h1 class="text-xl font-semibold">{l.nama}</h1>
-            <p class="text-ink-muted">{t.awalan(l.awalan)}</p>
+            <p class="text-sm text-white/80">{t.layanan}</p>
+            <h1 class="text-2xl font-semibold tracking-tight">{l.nama}</h1>
+            <p class="text-sm text-white/80">{t.awalan(l.awalan)}</p>
           </div>
         </div>
-        <dl
-          hidden={terkunci}
-          class="grid grid-cols-3 divide-x divide-line border-t border-line text-center"
-        >
-          <div class="p-3">
-            <dt class="text-xs text-ink-muted">{t.labelMenunggu}</dt>
-            <dd class="text-xl font-bold tabular-nums">{l.menunggu}</dd>
-          </div>
-          <div class="p-3">
-            <dt class="text-xs text-ink-muted">{t.estimasi}</dt>
-            <dd class="font-semibold">{formatEstimasi(l.estimasiDetik)}</dd>
-          </div>
-          <div class="p-3">
-            <dt class="text-xs text-ink-muted">{t.sedangDipanggil}</dt>
-            <dd class="text-xl font-bold tabular-nums">
-              {l.sedangDipanggil ?? teks.tiket.tidakAda}
-            </dd>
-          </div>
+        <dl hidden={terkunci} class="mt-6">
+          <dt class="text-sm text-white/80">{t.labelMenunggu}</dt>
+          <dd class="text-5xl font-semibold tracking-tight tabular-nums">{l.menunggu}</dd>
         </dl>
       </section>
+      <dl hidden={terkunci} class="grid grid-cols-2 gap-4">
+        <div class="kartu p-4">
+          <dt class="text-sm text-ink-muted">{t.estimasi}</dt>
+          <dd class="text-lg font-semibold">{formatEstimasi(l.estimasiDetik)}</dd>
+        </div>
+        <div class="kartu p-4">
+          <dt class="text-sm text-ink-muted">{t.sedangDipanggil}</dt>
+          <dd class="text-2xl font-semibold tabular-nums">
+            {l.sedangDipanggil ?? teks.tiket.tidakAda}
+          </dd>
+        </div>
+      </dl>
 
       {l.tiketSaya ? (
         <div class="kartu space-y-4 p-5">
@@ -155,10 +153,10 @@ const terkunci = perluQr && !l?.tiketSaya;
         </p>
       ) : perluQr ? (
         <section class="kartu flex flex-col items-center gap-3 p-6 text-center">
-          <span class="flex size-14 items-center justify-center rounded-full bg-primary-100 text-primary-700">
-            <Ikon nama="qr" class="size-7" />
+          <span class="flex size-16 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+            <Ikon nama="qr" class="size-8" />
           </span>
-          <h2 class="text-lg font-semibold">{qrBasi ? t.qrBasiJudul : t.pindaiLayarJudul}</h2>
+          <h2 class="text-xl font-semibold">{qrBasi ? t.qrBasiJudul : t.pindaiLayarJudul}</h2>
           <p class="text-ink-muted">{qrBasi ? t.qrBasi : t.pindaiLayar}</p>
         </section>
       ) : null}
@@ -176,14 +174,22 @@ const terkunci = perluQr && !l?.tiketSaya;
           data-mencari={teks.ambil.mencariLokasi}
         >
           {adaIsian ? (
-            <h2 class="text-base font-semibold">{t.dataAnda}</h2>
+            <h2 class="text-[1.0625rem] font-semibold">{t.dataAnda}</h2>
           ) : (
             <p class="text-ink-muted">{t.siap}</p>
           )}
           {tanyaNama && (
             <label class="block">
               <span class="label">{t.nama}</span>
-              <input name="nama" autocomplete="name" maxlength="100" class="kolom" />
+              <input
+                name="nama"
+                autocomplete="name"
+                minlength={BATAS_NAMA.min}
+                maxlength={BATAS_NAMA.maks}
+                data-saring="nama"
+                class="kolom"
+              />
+              <span class="bantu block">{t.bantuNama}</span>
             </label>
           )}
           {tanyaHp && (
@@ -192,9 +198,14 @@ const terkunci = perluQr && !l?.tiketSaya;
               <input
                 name="noHp"
                 type="tel"
-                inputmode="tel"
-                autocomplete="tel"
+                inputmode="numeric"
+                autocomplete="tel-national"
+                minlength={BATAS_HP.min}
+                pattern={`08[0-9]{${BATAS_HP.min - 2},${BATAS_HP.maks - 2}}`}
+                title={t.bantuHp}
                 required={instansi.wajibNoHp}
+                data-saring="hp"
+                data-maks={BATAS_HP.maks}
                 class="kolom"
               />
               <span class="bantu block">{t.bantuHp}</span>
@@ -218,6 +229,19 @@ const terkunci = perluQr && !l?.tiketSaya;
   pantauPendaftaran(document.getElementById('halaman'));
 
   const form = document.querySelector<HTMLFormElement>('#ambil');
+  // Drop characters the server refuses as they are typed or pasted (the server checks again).
+  // The phone length is cut after filtering, so a pasted "+62 812-…" keeps all its digits.
+  const SARING: Record<string, (v: string) => string> = {
+    nama: (v) => v.replace(/[^\p{L}\p{M} .'’-]/gu, '').replace(/\s{2,}/g, ' '),
+    hp: (v) => v.replace(/\D/g, '').replace(/^62(?=8)/, '0'), // +62 812… becomes 0812…
+  };
+  for (const kolom of form?.querySelectorAll<HTMLInputElement>('[data-saring]') ?? []) {
+    kolom.addEventListener('input', () => {
+      const maks = Number(kolom.dataset.maks) || Infinity;
+      const bersih = SARING[kolom.dataset.saring!]!(kolom.value).slice(0, maks);
+      if (bersih !== kolom.value) kolom.value = bersih;
+    });
+  }
   if (form) {
     const pesan = form.querySelector<HTMLElement>('#pesan')!;
     const tombol = form.querySelector('button')!;

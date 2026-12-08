@@ -11,7 +11,11 @@ const instansi = instansiUtama(db)!;
 const loket = pengguna.loketId ? cariLoket(db, instansi.id, pengguna.loketId) : undefined;
 ---
 
-<Staf judul={teks.operator.judul} instansi={instansi}>
+<Staf
+  judul={loket?.aktif ? loket.nama : teks.operator.judul}
+  subjudul={teks.operator.subjudul(pengguna.nama)}
+  instansi={instansi}
+>
   <Operator
     client:load
     nama={pengguna.nama}

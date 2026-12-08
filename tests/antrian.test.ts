@@ -170,13 +170,52 @@ describe('satu tiket aktif per pengunjung per layanan', () => {
 
   it('menolak nomor HP yang sama dalam bentuk lain tanpa membocorkan tiketnya', () => {
     const hp = (v: string) => skemaAmbil.parse({ instansi: 'contoh', layananId: 1, noHp: v }).noHp;
-    expect(hp('+62 812-3456-7890')).toBe('081234567890');
+    expect(hp('6281234567890')).toBe('081234567890');
     expect(hp('')).toBeNull();
-    expect(() => hp('12ab')).toThrow();
 
-    ambil({ noHp: hp('0812 3456 7890') });
-    const e = ditolak(() => ambil({ noHp: hp('+6281234567890') }));
+    ambil({ noHp: hp('081234567890') });
+    const e = ditolak(() => ambil({ noHp: hp('6281234567890') }));
     expect([e.status, e.kodeTiket]).toEqual([409, undefined]);
+  });
+
+  it('nomor HP hanya angka, diawali 08, 10 sampai 13 digit', () => {
+    const sah = (v: string) =>
+      skemaAmbil.safeParse({ instansi: 'contoh', layananId: 1, noHp: v }).success;
+    for (const v of ['0812345678', '0812345678901', '6281234567890']) expect(sah(v)).toBe(true);
+    for (const v of [
+      '+6281234567890', // plus sign
+      '0812 3456 7890', // spaces
+      '0812-3456-7890',
+      '12ab',
+      '081234567', // 9 digits
+      '08123456789012', // 14 digits
+      '0212345678', // landline, not 08
+      '0812345678٣', // non-ASCII digit
+    ]) {
+      expect(sah(v), v).toBe(false);
+    }
+  });
+
+  it('nama hanya huruf dan tanda baca nama, 2 sampai 50 karakter, spasi dirapikan', () => {
+    const nama = (v: string) => skemaAmbil.safeParse({ instansi: 'contoh', layananId: 1, nama: v });
+    expect(nama("  Siti   Nur'aini ").data?.nama).toBe("Siti Nur'aini");
+    for (const v of ['M. Rizki', 'Anne-Marie', 'Ni Made Ayu', 'Zoë', 'Budi']) {
+      expect(nama(v).success, v).toBe(true);
+    }
+    expect(nama('').data?.nama).toBeNull();
+    for (const v of [
+      'B', // too short
+      'a'.repeat(51),
+      'Budi123',
+      '<script>alert(1)</script>',
+      'Budi 😀',
+      '=HYPERLINK("x")', // spreadsheet formula when exported
+      'Budi ',
+      'Budi​', // zero-width space
+      '-Budi', // must start with a letter
+    ]) {
+      expect(nama(v).success, v).toBe(false);
+    }
   });
 
   it('boleh lagi setelah tiket selesai, dan tiket kemarin tidak menghalangi', () => {

@@ -61,7 +61,7 @@ export const instansi = sqliteTable('instansi', {
   slug: text('slug').notNull().unique(),
   nama: text('nama').notNull(),
   logoUrl: text('logo_url'),
-  // Unused: the theme is fixed to the design.md teal. Kept to avoid rebuilding the table.
+  // Unused: the theme is fixed to the design.md palette. Kept to avoid rebuilding the table.
   warnaUtama: text('warna_utama').notNull().default('#1d4ed8'),
   zonaWaktu: text('zona_waktu').notNull().default('Asia/Jakarta'),
   waktuLayananDefaultDetik: integer('waktu_layanan_default_detik').notNull().default(300),

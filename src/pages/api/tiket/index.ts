@@ -16,11 +16,21 @@ import { teks } from '../../../lib/teks.ts';
 // a kiosk sending the token an admin created for it, and networks listed in IP_KIOSK.
 const perMenit = buatPembatas(3, 60_000);
 const perJam = buatPembatas(10, 3_600_000);
+const BATAS_BODY = 2048;
 
 /** Take a ticket. */
 export const POST: APIRoute = async (context) => {
   const ip = ipKlien(context);
-  const isi = await context.request.json().catch(() => null);
+  // The form sends a few short fields: refuse anything bigger before parsing it.
+  const mentah = await context.request.text().catch(() => '');
+  if (mentah.length > BATAS_BODY) return json({ pesan: teks.galat.masukan }, 413);
+  const isi = (() => {
+    try {
+      return JSON.parse(mentah) as unknown;
+    } catch {
+      return null;
+    }
+  })();
   const masukan = skemaAmbil.safeParse(isi);
   const perangkat = masukan.success
     ? kioskSah(db, (isi as { kiosk?: unknown }).kiosk, masukan.data.layananId)
@@ -38,9 +48,13 @@ export const POST: APIRoute = async (context) => {
   }
 
   if (!masukan.success) {
-    const pesan = masukan.error.issues.find((i) => i.path[0] === 'noHp')
-      ? teks.ambil.hpTidakValid
-      : teks.galat.masukan;
+    const kolom = masukan.error.issues[0]?.path[0];
+    const pesan =
+      kolom === 'noHp'
+        ? teks.ambil.hpTidakValid
+        : kolom === 'nama'
+          ? teks.ambil.namaTidakValid
+          : teks.galat.masukan;
     return json({ pesan }, 400);
   }
   const data = masukan.data;

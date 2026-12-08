@@ -111,7 +111,7 @@ describe('panggil berikutnya', () => {
     const [a] = [ambil(), ambil()];
     aksi({ aksi: 'berikutnya' });
     expect(ditolak(() => aksi({ aksi: 'berikutnya' })).message).toMatch(/Selesaikan/);
-    aksi({ aksi: 'mulai', tiketId: a.id });
+    set(a.id, { status: 'dilayani' }); // left over from before "Mulai layani" was dropped
     expect(ditolak(() => aksi({ aksi: 'berikutnya' })).message).toMatch(/Selesaikan/);
     aksi({ aksi: 'selesai', tiketId: a.id });
     expect(aksi({ aksi: 'berikutnya' }).status).toBe('dipanggil');
@@ -126,10 +126,10 @@ describe('panggil berikutnya', () => {
 });
 
 describe('aksi pada tiket aktif', () => {
-  it('mencatat waktu mulai dan selesai', () => {
+  it('selesai langsung dari dipanggil, lama layanan dihitung dari panggilan terakhir', () => {
     const a = ambil();
-    aksi({ aksi: 'berikutnya' });
-    aksi({ aksi: 'mulai', tiketId: a.id }, 1, senin('09:11'));
+    aksi({ aksi: 'berikutnya' }, 1, senin('09:10'));
+    aksi({ aksi: 'ulang', tiketId: a.id }, 1, senin('09:11'));
     const t = aksi({ aksi: 'selesai', tiketId: a.id }, 1, senin('09:15'));
     expect(t).toMatchObject({ status: 'selesai', mulaiDilayaniPada: senin('09:11') });
     expect(t.selesaiPada).toEqual(senin('09:15'));
@@ -156,7 +156,6 @@ describe('aksi pada tiket aktif', () => {
     ambil({ layananId: 2 }, senin('09:01'));
     ambil({}, senin('09:02'));
     aksi({ aksi: 'berikutnya' });
-    aksi({ aksi: 'mulai', tiketId: a.id });
     aksi({ aksi: 'selesai', tiketId: a.id });
     aksi({ aksi: 'berikutnya' }, 2); // the other counter's call counts as "being served" here too
     const d = dataOperator(db, 1, 1, senin('09:10'))!;
@@ -185,9 +184,12 @@ describe('aksi pada tiket aktif', () => {
   it('panggil nomor tertentu untuk tiket ditahan, dilewati, atau menunggu hari ini', () => {
     const [a, b, c, d] = [ambil(), ambil(), ambil(), ambil({}, senin('09:00'))];
     aksi({ aksi: 'berikutnya' });
-    aksi({ aksi: 'tahan', tiketId: a.id });
+    set(a.id, { status: 'ditahan' }); // left over from before "Tahan" was dropped
     aksi({ aksi: 'berikutnya' });
     aksi({ aksi: 'lewati', tiketId: b.id });
+    // Held tickets show in the skipped list, so they can still be called.
+    const dilewati = dataOperator(db, 1, 1, senin('09:10'))!.dilewati.map((t) => t.id);
+    expect(dilewati.sort()).toEqual([a.id, b.id].sort());
     for (const t of [a, b, c]) {
       expect(aksi({ aksi: 'panggil', tiketId: t.id }).status).toBe('dipanggil');
       aksi({ aksi: 'lewati', tiketId: t.id });
@@ -199,7 +201,7 @@ describe('aksi pada tiket aktif', () => {
 });
 
 describe('transisi status', () => {
-  const AKSI_TIKET = ['panggil', 'ulang', 'mulai', 'selesai', 'lewati', 'tahan'] as const;
+  const AKSI_TIKET = ['panggil', 'ulang', 'selesai', 'lewati'] as const;
 
   for (const jenis of AKSI_TIKET) {
     for (const status of s.STATUS_TIKET) {

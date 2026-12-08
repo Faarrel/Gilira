@@ -1,38 +1,85 @@
-# Gilira
+<p align="center">
+  <img src="public/logo/gilira.webp" alt="Logo Gilira" width="96" />
+</p>
 
-Sistem antrian berbasis web untuk klinik, bank, kantor pelayanan, bengkel, restoran, dan sejenisnya.
+<h1 align="center">Gilira</h1>
 
-- **Daftar**: pengunjung mengambil nomor dari ponsel atau layar kiosk, tanpa login dan tanpa aplikasi.
-- **Monitor**: layar TV yang menampilkan dan membacakan nomor yang dipanggil.
-- **Operator**: halaman petugas loket untuk memanggil dan melayani antrian.
-- **Admin**: layanan, loket, pengguna, monitor, pengaturan, alamat & QR, laporan (unduh PDF), dan log audit.
+<p align="center">
+  Sistem antrian berbasis web untuk klinik, bank, kantor pelayanan, bengkel, restoran, dan sejenisnya.<br />
+  Pengunjung ambil nomor dari ponsel atau kiosk, monitor TV memanggil dengan suara, petugas melayani dari browser.
+</p>
 
-Gilira berjalan sebagai **satu proses Node.js** dengan database **SQLite**. Server yang cocok: VPS kecil atau mini PC di kantor.
+<p align="center">
+  <img src="docs/screenshots/monitor.png" alt="Monitor TV Gilira menampilkan nomor yang sedang dipanggil" width="900" />
+</p>
 
-## Kebutuhan
+## Fitur utama
 
-- Linux 64-bit (x64 atau arm64). Windows dan macOS juga bisa untuk mencoba.
-- **Node.js 24** atau yang lebih baru. Cek dengan `node -v`.
-- Git.
-- RAM sekitar 256 MB dan ruang disk 500 MB untuk aplikasi beserta dependency-nya.
-- Untuk akses dari internet: nama domain dan reverse proxy dengan HTTPS (Caddy atau nginx).
+- **Ambil nomor tanpa aplikasi.** Pengunjung memindai QR atau membuka tautan, lalu mendapat nomor dan halaman status yang diperbarui langsung (jumlah di depan, perkiraan waktu tunggu, getar saat dipanggil).
+- **Monitor TV dengan suara.** Nomor dibacakan dari klip suara lokal ("nomor antrian A, nol, satu, dua, silakan menuju loket tiga"), tetap bersuara saat internet putus, dan pulih sendiri saat koneksi tersambung lagi.
+- **Halaman operator real-time.** Panggil berikutnya, panggil ulang, selesai, lewati, dan panggil nomor tertentu. Dua operator yang memanggil bersamaan tidak akan mendapat tiket yang sama.
+- **Kiosk layar sentuh dan cetak tiket** untuk printer thermal 58 mm atau 80 mm.
+- **Layar QR berganti** tiap 30 detik, opsional wajib dipindai, agar nomor tidak bisa diambil dari rumah lewat tautan yang dibagikan. Ada juga batas lokasi pendaftaran.
+- **Admin lengkap.** Layanan dan loket, pengguna, perangkat (monitor, layar QR, kiosk), jam operasional, buka/tutup pendaftaran, laporan dengan unduhan PDF, dan log audit.
+- **Aman secara bawaan.** Password di-hash dengan argon2, sesi di database, perlindungan CSRF, pembatasan laju, validasi semua masukan, dan nomor HP disamarkan di log.
+- **Ringan.** Satu proses Node.js dan satu file SQLite. Cukup VPS kecil atau mini PC di kantor.
 
-Tidak perlu compiler. SQLite dan argon2 memakai binary siap pakai.
+## Tampilan
 
-## Mencoba di komputer sendiri
+### Pengunjung
+
+|                                   Ambil nomor (ponsel)                                    |                                  Status tiket                                   |                                         Kiosk layar sentuh                                          |
+| :---------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/daftar.png" alt="Halaman ambil nomor di ponsel" width="240" /> | <img src="docs/screenshots/tiket.png" alt="Halaman status tiket" width="240" /> | <img src="docs/screenshots/kiosk.png" alt="Kiosk layar sentuh untuk memilih layanan" width="360" /> |
+
+### Layar di lokasi
+
+|                                                   Monitor panggilan                                                   |                                        Layar QR pendaftaran                                        |
+| :-------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/monitor.png" alt="Monitor panggilan dengan nomor besar dan kartu per loket" width="440" /> | <img src="docs/screenshots/layar-qr.png" alt="Layar QR yang berganti tiap 30 detik" width="440" /> |
+
+### Petugas loket
+
+<img src="docs/screenshots/operator.png" alt="Halaman operator: statistik, tiket aktif, pewaktu, dan daftar menunggu" width="900" />
+
+### Admin
+
+|                                                                      Laporan                                                                       |                                                            Layanan & loket                                                            |
+| :------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/admin-laporan.png" alt="Laporan: jumlah tiket, waktu tunggu, grafik per jam, status, dan performa loket" width="440" /> |                    <img src="docs/screenshots/admin-layanan.png" alt="Pengaturan layanan dan loket" width="440" />                    |
+|                                                                    **Pengguna**                                                                    |                                                            **Pendaftaran**                                                            |
+|                         <img src="docs/screenshots/admin-pengguna.png" alt="Kelola akun operator dan admin" width="440" />                         | <img src="docs/screenshots/admin-pendaftaran.png" alt="Buka atau tutup pendaftaran, wajib pindai QR, dan batas lokasi" width="440" /> |
+
+## Teknologi
+
+[Astro](https://astro.build) (on-demand rendering, adapter Node) · TypeScript strict · [Svelte](https://svelte.dev) untuk halaman operator · Tailwind CSS · SQLite dengan [Drizzle ORM](https://orm.drizzle.team) · Zod · Server-Sent Events · Web Audio API · Vitest dan Playwright.
+
+## Coba demo di komputer sendiri
+
+Butuh **Node.js 24** atau lebih baru.
 
 ```sh
-git clone <url-repo> gilira
+git clone https://github.com/Faarrel/Gilira.git gilira
 cd gilira
 npm ci
-cp .env.example .env
-npm run db:migrate
-npm run db:seed          # data contoh: "Klinik Contoh", dua layanan, dua loket, satu monitor
-npm run buat-admin -- --instansi contoh --username admin --nama "Admin Contoh"
+npm run db:demo
 npm run dev
 ```
 
-Buka http://localhost:4321. Skrip `db:seed` mencetak alamat monitor contoh. Login staf ada di http://localhost:4321/login.
+`db:demo` membuat database berisi "Klinik Contoh" dengan tiga layanan, tiga loket, akun admin dan operator, monitor, layar QR, kiosk, riwayat tiket seminggu, dan antrian yang sedang berjalan hari ini. Pendaftaran dibuka manual, jadi demo bisa dicoba kapan saja. Skrip mencetak alamat monitor, layar QR, dan kiosk. Password akun demo (dibuat acak) tersimpan di `data/akun-demo.txt`.
+
+Buka http://localhost:4321/login untuk masuk sebagai `admin` atau `operator1` sampai `operator3`. Halaman ambil nomor ada di http://localhost:4321/pendaftaran, `/farmasi`, dan `/poli-umum`.
+
+Untuk membuat ulang database demo dari awal: `npm run db:demo -- --ganti`. Perintah ini menghapus database yang ada.
+
+Untuk mulai dari database kosong tanpa data demo:
+
+```sh
+cp .env.example .env
+npm run db:migrate
+npm run buat-admin -- --instansi contoh --nama-instansi "Klinik Contoh" --username admin --nama "Admin"
+npm run dev
+```
 
 ## Pemasangan di server Linux (systemd)
 
@@ -51,7 +98,7 @@ which node # /usr/bin/node; kalau berbeda, sesuaikan path di deploy/*.service
 
 ```sh
 useradd --system --home /opt/gilira --shell /usr/sbin/nologin gilira
-git clone <url-repo> /opt/gilira
+git clone https://github.com/Faarrel/Gilira.git /opt/gilira
 chown -R gilira:gilira /opt/gilira
 cd /opt/gilira
 sudo -u gilira npm ci
@@ -88,7 +135,7 @@ sudo -u gilira npm run buat-admin -- --instansi klinik-sehat --nama-instansi "Kl
 
 Password diminta tanpa ditampilkan. Untuk pemasangan otomatis tanpa terminal, isi password lewat variabel `GILIRA_PASSWORD`, jangan sebagai argumen. Slug instansi (`klinik-sehat`) menjadi bagian alamat dan tidak bisa diubah dari halaman admin.
 
-Jangan menjalankan `db:seed` di server produksi.
+Jangan menjalankan `db:seed` atau `db:demo` di server produksi.
 
 ### 5. Coba jalankan
 
@@ -127,7 +174,7 @@ Untuk kedua proxy:
 ## Pemasangan dengan Docker
 
 ```sh
-git clone <url-repo> gilira && cd gilira
+git clone https://github.com/Faarrel/Gilira.git gilira && cd gilira
 nano docker-compose.yml      # ALAMAT_PUBLIK, port, TRUST_PROXY
 docker compose up -d --build
 docker compose exec gilira node scripts/buat-admin.ts --instansi klinik-sehat \
@@ -143,13 +190,13 @@ Contoh compose memakai port `127.0.0.1:4321`, jadi hanya bisa dibuka lewat rever
 1. Masuk di `https://<domain>/login` dengan akun admin.
 2. **Layanan & loket**: tambah layanan (awalan 1–2 huruf, misalnya A), tambah loket, lalu centang layanan yang dilayani tiap loket.
 3. **Pengguna**: buat akun operator untuk petugas loket dan pilih loketnya. Satu akun hanya memanggil dari satu loket; operator tidak bisa berganti loket sendiri.
-4. **Pengaturan**: nama, logo untuk monitor (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional. Halaman lain selalu memakai logo Gilira.
+4. **Pengaturan**: nama, logo untuk monitor (diunggah, otomatis diubah ke WebP), zona waktu, dan jam operasional. Nama dan logo instansi hanya tampil di layar perangkat (monitor, layar QR, kiosk, dan tiket cetak kiosk); halaman lain memakai brand Gilira.
 5. **Pendaftaran**: semua aturan cara pengunjung mengambil nomor.
    - Buka atau tutup pendaftaran (ikut jam operasional, buka sekarang, atau tutup sekarang).
    - **Wajib pindai QR berganti**: saklar yang langsung tersimpan. Saat menyala, nomor hanya bisa diambil setelah memindai layar QR (lihat Perangkat); tautan yang dibagikan dan QR cetak tidak berlaku. Halaman layanan yang sedang terbuka ikut terkunci seketika.
    - **Batas lokasi pendaftaran**: klik tempat pendaftaran di peta (atau tekan "Pakai lokasi perangkat ini"), atur radius (minimal 50 m), lalu simpan. Butuh HTTPS.
    - QR cetak per layanan dan alamat untuk petugas.
-6. **Perangkat**: monitor panggilan, layar QR pendaftaran, dan kiosk, masing-masing dengan token rahasia. Buka alamat monitor di browser TV, lalu tekan **Mulai** sekali untuk suara dan layar penuh. Layar QR menampilkan 1–4 layanan dan berganti tiap 30 detik. Kalau token bocor, cabut lalu buat yang baru.
+6. **Perangkat**: monitor panggilan, layar QR pendaftaran, dan kiosk, masing-masing dengan token rahasia. Buka alamat monitor di browser TV. Tidak ada tombol Mulai: dalam mode kiosk Chrome (lihat di bawah) layar penuh dan suara langsung aktif; di browser biasa, ketuk layar sekali. Layar QR menampilkan 1–4 layanan dan berganti tiap 30 detik. Kalau token bocor, cabut lalu buat yang baru.
 
 Di semua halaman admin, tombol **Simpan** baru aktif setelah ada yang diubah, dan hasil simpan muncul sebagai notifikasi kecil di kanan atas.
 
@@ -167,6 +214,15 @@ Di semua halaman admin, tombol **Simpan** baru aktif setelah ada yang diubah, da
 | `/admin`           | Halaman admin                                                 |
 
 Alamat layanan (`bpjs`) dibuat dari nama layanan dan bisa diubah di Layanan & loket. Mengganti nama layanan tidak mengubah alamatnya, jadi QR yang sudah dicetak tetap berlaku.
+
+**Monitor dan layar QR tanpa ketukan**: browser memblokir layar penuh dan suara sampai layar disentuh, kecuali dijalankan dalam mode kiosk. Jalankan Chrome atau Chromium seperti ini agar halaman langsung tampil penuh dan monitor langsung bersuara:
+
+```sh
+chromium --kiosk --autoplay-policy=no-user-gesture-required "https://antrian.contoh.id/monitor/<token>"
+chromium --kiosk "https://antrian.contoh.id/qr/<token>"
+```
+
+Di browser biasa, monitor menampilkan pesan kecil "Suara belum aktif" sampai layar diketuk sekali.
 
 **Suara**: klip di `public/audio/id/` masih placeholder senyap. Rekam suara asli dengan panduan di [public/audio/id/README.md](public/audio/id/README.md). Selama klip asli belum ada, monitor memakai suara bahasa Indonesia bawaan browser, kalau tersedia.
 
@@ -208,14 +264,14 @@ Dengan Docker: `git pull && docker compose up -d --build`.
 
 ## Masalah umum
 
-| Gejala                                                      | Penyebab dan solusi                                                                                                          |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Login berhasil tetapi kembali ke halaman masuk              | Dibuka lewat HTTP tanpa HTTPS. Pasang HTTPS, atau isi `COOKIE_SECURE=0` untuk jaringan lokal.                                |
-| "Permintaan ditolak: asal tidak dikenal"                    | Reverse proxy tidak meneruskan header `Host` asli. Pakai konfigurasi di `deploy/`.                                           |
-| Monitor atau tiket terlambat berubah, atau "Terputus" terus | Buffering proxy untuk `/api/stream` belum mati, atau timeout proxy terlalu pendek.                                           |
-| QR berisi alamat `localhost` atau `http://`                 | Isi `ALAMAT_PUBLIK` lalu restart.                                                                                            |
-| Monitor tidak bersuara                                      | Tombol Mulai belum ditekan, klip masih placeholder, dan browser TV tidak punya suara bahasa Indonesia. Lihat konsol browser. |
-| Pengunjung tidak bisa mengambil nomor                       | Di luar jam operasional, kuota habis, atau layanan nonaktif. Periksa halaman Pengaturan dan Layanan.                         |
+| Gejala                                                      | Penyebab dan solusi                                                                                                                                                     |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login berhasil tetapi kembali ke halaman masuk              | Dibuka lewat HTTP tanpa HTTPS. Pasang HTTPS, atau isi `COOKIE_SECURE=0` untuk jaringan lokal.                                                                           |
+| "Permintaan ditolak: asal tidak dikenal"                    | Reverse proxy tidak meneruskan header `Host` asli. Pakai konfigurasi di `deploy/`.                                                                                      |
+| Monitor atau tiket terlambat berubah, atau "Terputus" terus | Buffering proxy untuk `/api/stream` belum mati, atau timeout proxy terlalu pendek.                                                                                      |
+| QR berisi alamat `localhost` atau `http://`                 | Isi `ALAMAT_PUBLIK` lalu restart.                                                                                                                                       |
+| Monitor tidak bersuara                                      | Pesan "Suara belum aktif" tampil (ketuk layar atau pakai mode kiosk), klip masih placeholder, atau browser TV tidak punya suara bahasa Indonesia. Lihat konsol browser. |
+| Pengunjung tidak bisa mengambil nomor                       | Di luar jam operasional, kuota habis, atau layanan nonaktif. Periksa halaman Pengaturan dan Layanan.                                                                    |
 
 ## Pengembangan
 

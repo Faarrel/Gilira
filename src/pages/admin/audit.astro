@@ -30,9 +30,9 @@ const pasangan = (detail: unknown) =>
     : [];
 ---
 
-<Admin judul={ta.judul} instansi={instansi}>
+<Admin judul={ta.judul} subjudul={teks.admin.subjudul.audit} instansi={instansi}>
   <Kartu>
-    <p class="border-b border-line px-5 py-3 text-ink-muted">{ta.batas(BATAS)}</p>
+    <p class="px-5 pt-5 pb-3 text-ink-muted">{ta.batas(BATAS)}</p>
     <div class="overflow-x-auto">
       <table class="tabel">
         <thead>

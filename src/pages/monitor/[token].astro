@@ -30,8 +30,8 @@ const t = teks.monitor;
     })}
     data-antre={t.antreLagi}
   >
-    {/* Top bar like the public pages: identity left, clock right. */}
-    <header class="flex items-center gap-[1.2vw] border-b border-line bg-surface px-[3vw] py-[0.8vh]">
+    {/* Grey panel with white bars and cards (design.md §7.5): identity left, clock right. */}
+    <header class="mx-[2vw] mt-[2vh] flex items-center gap-[1.2vw] rounded-[2.5vh] bg-surface px-[2vw] py-[1vh]">
       <img
         id="logo"
         src={instansi.logoUrl}
@@ -43,7 +43,7 @@ const t = teks.monitor;
         id="inisial"
         aria-hidden="true"
         hidden={!!instansi.logoUrl}
-        class="flex size-[4.5vh] items-center justify-center rounded-[1vh] bg-primary-600 text-[2.4vh] font-bold text-on-primary"
+        class="flex size-[4.5vh] items-center justify-center rounded-full bg-primary-600 text-[2.4vh] font-bold text-on-primary"
       >
         {instansi.nama.slice(0, 1).toUpperCase()}
       </span>
@@ -56,30 +56,30 @@ const t = teks.monitor;
       </p>
     </header>
 
-    <section id="panggung" class="flex min-h-0 flex-col gap-[2.5vh] px-[3vw] py-[3vh]">
+    <section id="panggung" class="flex min-h-0 flex-col gap-[2vh] px-[2vw] py-[2vh]">
       {/* The call being announced now, from any loket. */}
       <div
         id="utama"
         aria-live="assertive"
-        class="kartu relative flex min-h-0 flex-[3] flex-col items-center justify-center text-center transition-colors"
+        class="sorotan relative flex min-h-0 flex-[3] flex-col items-center justify-center rounded-[3vh] text-center transition-shadow"
       >
-        <p class="text-[3vh] font-medium tracking-wide text-ink-muted uppercase">
+        <p class="text-[3vh] font-medium tracking-wide text-white/80 uppercase">
           {t.sedangDipanggil}
         </p>
         <p
           id="kode"
           data-kode
-          class="text-[18vh] leading-none font-bold tracking-wide text-primary-700 tabular-nums"
+          class="text-[18vh] leading-none font-bold tracking-tight text-white tabular-nums"
         ></p>
         <p
           id="loket"
-          class="mt-[2vh] rounded-full bg-primary-600 px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight font-semibold text-on-primary"
+          class="mt-[2vh] rounded-full bg-white px-[3vw] py-[0.8vh] text-[5.5vh] leading-tight font-semibold text-primary-900"
         ></p>
-        <p id="layanan" class="mt-[1vh] text-[3vh] text-ink-muted"></p>
+        <p id="layanan" class="mt-[1vh] text-[3vh] text-white/80"></p>
         <p
           id="antre"
           hidden
-          class="absolute top-[2vh] right-[2vh] rounded-full bg-primary-50 px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-primary-700"
+          class="absolute top-[2vh] right-[2vh] rounded-full bg-white/15 px-[1.4vh] py-[0.5vh] text-[2.2vh] font-medium text-white"
         ></p>
       </div>
 
@@ -87,8 +87,8 @@ const t = teks.monitor;
       <ul id="daftar-loket" class="grid min-h-0 flex-[2] auto-rows-fr gap-[2vh]"></ul>
     </section>
 
-    <footer class="flex items-center gap-[1.5vw] border-t border-line bg-surface px-[3vw]">
-      <span class="shrink-0 rounded-full bg-primary-600 px-[1.4vh] py-[0.4vh] text-[2vh] font-semibold text-on-primary">
+    <footer class="mx-[2vw] mb-[2vh] flex items-center gap-[1.5vw] rounded-[2.5vh] bg-surface px-[1vw]">
+      <span class="shrink-0 rounded-full bg-primary-900 px-[1.4vh] py-[0.4vh] text-[2vh] font-semibold text-on-primary">
         {t.info}
       </span>
       <div class="min-w-0 grow overflow-hidden py-[1.1vh]">
@@ -107,15 +107,14 @@ const t = teks.monitor;
     {t.offline}
   </p>
 
-  <div
-    id="tirai"
-    class="fixed inset-0 flex flex-col items-center justify-center gap-[3vh] bg-bg/95"
+  <p
+    id="suara-mati"
+    role="status"
+    hidden
+    class="fixed bottom-[9vh] left-1/2 flex -translate-x-1/2 items-center gap-[0.8vh] rounded-full bg-ink px-[2vh] py-[0.8vh] text-[2vh] font-medium text-white"
   >
-    <button id="mulai" type="button" class="tombol tombol-utama px-[5vw] py-[3vh] text-[5vh]">
-      {t.mulai}
-    </button>
-    <p class="text-[2.6vh] text-ink-muted">{t.petunjukMulai}</p>
-  </div>
+    {t.suaraMati}
+  </p>
 </Dasar>
 
 <script>
@@ -179,7 +178,7 @@ const t = teks.monitor;
       ...daftar.map((k, i) => {
         const li = document.createElement('li');
         li.className =
-          'kartu kartu-warna flex min-h-0 flex-col justify-center px-[1.5vw] py-[1.2vh] transition-colors';
+          'kartu kartu-warna flex min-h-0 flex-col justify-center rounded-[3vh] px-[1.5vw] py-[1.2vh] transition-colors';
         li.dataset.warna = warna(i);
         li.toggleAttribute('data-sorot', k.id === sorot);
         const nama = document.createElement('p');
@@ -302,9 +301,14 @@ const t = teks.monitor;
     (terhubung) => (el('offline').hidden = terhubung),
   );
 
-  el('mulai').addEventListener('click', () => {
-    void suara.buka();
-    el('tirai').remove();
-    document.documentElement.requestFullscreen?.().catch(() => {});
-  });
+  // No start button: try sound and full screen right away. Without a tap browsers allow them
+  // only in Chrome kiosk mode with autoplay permitted (README); otherwise the first tap or key does.
+  const nyalakan = () => {
+    suara.buka();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  nyalakan();
+  document.addEventListener('pointerdown', nyalakan);
+  document.addEventListener('keydown', nyalakan);
+  suara.pantau((on) => (el('suara-mati').hidden = on));
 </script>

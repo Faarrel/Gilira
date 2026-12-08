@@ -10,12 +10,12 @@ const t = teks.masuk;
 ---
 
 <Dasar judul={t.judul} class="flex items-center justify-center p-4">
-  <main class="kartu w-full max-w-sm p-8">
+  <main class="kartu w-full max-w-sm rounded-3xl p-8">
     <div class="mb-6 flex flex-col items-center gap-3 text-center">
       <img src="/logo/gilira.webp" alt="Gilira" class="size-16 object-contain" />
       <div>
         <h1 class="text-xl font-semibold">{t.judul}</h1>
-        <p class="text-ink-muted">{instansi.nama}</p>
+        <p class="text-ink-muted">Gilira</p>
       </div>
     </div>
     <!-- method="post" keeps the password out of the URL if the script fails to load. -->
@@ -35,7 +35,7 @@ const t = teks.masuk;
         />
       </label>
       <p id="pesan" role="alert" class="galat"></p>
-      <button class="tombol tombol-utama w-full">{t.tombol}</button>
+      <button class="tombol tombol-utama tombol-besar w-full">{t.tombol}</button>
     </form>
   </main>
 </Dasar>

@@ -1,6 +1,7 @@
 ---
 // A kiosk's start screen: big buttons for its layanan, or straight into the only one.
 import Publik from '../../components/Publik.astro';
+import Ikon from '../../components/Ikon.astro';
 import { akhiranKiosk, kioskSah } from '../../lib/antrian/kiosk.ts';
 import { db } from '../../lib/db/app.ts';
 import * as repo from '../../lib/db/repo.ts';
@@ -23,7 +24,7 @@ const t = teks.daftar;
 ---
 
 <Publik judul={instansi.nama} instansi={instansi} kiosk>
-  <h1 class="text-xl font-semibold">{t.pilihLayanan}</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{t.pilihLayanan}</h1>
   <p class="mb-4 text-ink-muted">{t.sentuhLayanan}</p>
   {layanan.length === 0 && <p class="kartu p-5 text-ink-muted">{t.tidakAda}</p>}
   <ul class="space-y-3">
@@ -31,15 +32,18 @@ const t = teks.daftar;
       <li>
         <a
           href={`/${l.slug}${akhiran}`}
-          class="kartu flex items-center gap-4 p-5 transition-colors hover:border-primary-600 focus-visible:ring-2"
+          class="kartu flex items-center gap-4 p-5 transition-colors hover:bg-primary-50 focus-visible:ring-2"
         >
           <span
             aria-hidden="true"
-            class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-2xl font-bold text-on-primary"
+            class="sorotan flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold"
           >
             {l.awalan}
           </span>
-          <span class="text-lg font-semibold">{l.nama}</span>
+          <span class="grow text-lg font-semibold">{l.nama}</span>
+          <span aria-hidden="true" class="tombol tombol-ikon tombol-garis border-ink">
+            <Ikon nama="serong" />
+          </span>
         </a>
       </li>
     ))}

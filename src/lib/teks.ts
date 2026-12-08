@@ -24,7 +24,9 @@ export const teks = {
     pindaiJudul: 'Ambil nomor antrian',
     pindai:
       'Pindai kode QR layanan yang Anda tuju di lokasi, atau buka alamat yang diberikan petugas.',
-    bantuHp: 'Hanya dipakai petugas bila perlu menghubungi Anda.',
+    bantuHp:
+      'Angka saja, diawali 08, 10 sampai 13 digit. Hanya dipakai petugas bila perlu menghubungi Anda.',
+    bantuNama: 'Huruf saja, paling banyak 50 karakter.',
     estimasi: 'Perkiraan tunggu',
     tutup: 'Saat ini di luar jam operasional.',
     ditutup: 'Pendaftaran sedang ditutup oleh petugas.',
@@ -60,7 +62,9 @@ export const teks = {
     kuotaHabis: 'Kuota layanan ini untuk hari ini sudah habis.',
     sudahPunya: 'Anda masih punya nomor aktif di layanan ini.',
     wajibHp: 'Nomor HP wajib diisi.',
-    hpTidakValid: 'Nomor HP tidak valid.',
+    hpTidakValid: 'Nomor HP harus angka saja, diawali 08, dan 10 sampai 13 digit.',
+    namaTidakValid:
+      'Nama hanya boleh huruf, spasi, titik, tanda petik, atau tanda hubung, 2 sampai 50 karakter.',
     terlaluSering: 'Terlalu banyak permintaan. Coba lagi dalam satu menit.',
     batasJam:
       'Terlalu banyak nomor diambil dari jaringan ini. Coba lagi nanti atau minta bantuan petugas.',
@@ -106,8 +110,7 @@ export const teks = {
     antreLagi: '{n} panggilan lagi',
     info: 'Info',
     offline: 'Terputus. Menyambung ulang…',
-    mulai: 'Mulai',
-    petunjukMulai: 'Tekan untuk mengaktifkan suara dan layar penuh.',
+    suaraMati: 'Suara belum aktif. Ketuk layar sekali untuk menyalakan.',
   },
   layarQr: {
     judul: 'QR pendaftaran',
@@ -137,6 +140,8 @@ export const teks = {
   },
   operator: {
     judul: 'Halaman operator',
+    subjudul: (nama: string) =>
+      `Masuk sebagai ${nama}. Panggil, layani, dan selesaikan antrian dari sini.`,
     salam: {
       pagi: 'Selamat pagi',
       siang: 'Selamat siang',
@@ -145,7 +150,7 @@ export const teks = {
     },
     statistik: {
       menunggu: 'Menunggu',
-      dilayani: 'Sedang dipanggil atau dilayani',
+      dilayani: 'Sedang dipanggil',
       selesai: 'Selesai di loket ini hari ini',
     },
     antrianMenunggu: 'Antrian menunggu',
@@ -166,7 +171,7 @@ export const teks = {
     halamanDari: (a: number, b: number) => `Halaman ${a} dari ${b}`,
     sebelumnya: 'Halaman sebelumnya',
     berikutnyaHalaman: 'Halaman berikutnya',
-    selesaikanDulu: 'Selesaikan, lewati, atau tahan tiket aktif dulu.',
+    selesaikanDulu: 'Selesaikan atau lewati tiket aktif dulu.',
     jumlahMenunggu: (n: number) => (n ? `${n} orang menunggu` : 'Belum ada yang menunggu.'),
     dipanggil: 'Dipanggil',
     tanpaLoket:
@@ -181,21 +186,18 @@ export const teks = {
     aksi: {
       berikutnya: 'Panggil berikutnya',
       ulang: 'Panggil ulang',
-      mulai: 'Mulai layani',
       selesai: 'Selesai',
       lewati: 'Lewati',
-      tahan: 'Tahan',
       panggil: 'Panggil',
     },
     menunggu: 'Menunggu',
-    ditahan: 'Ditahan',
     dilewati: 'Dilewati hari ini',
     tidakAda: 'Tidak ada.',
     gagal: 'Gagal terhubung ke server. Mencoba lagi…',
     galat: {
       loketTidakAda: 'Loket tidak ditemukan atau nonaktif.',
       antrianKosong: 'Tidak ada antrian yang menunggu.',
-      masihAktif: 'Selesaikan, lewati, atau tahan tiket aktif dulu.',
+      masihAktif: 'Selesaikan atau lewati tiket aktif dulu.',
       tiketTidakAda: 'Tiket tidak ditemukan.',
       bukanLoketIni: 'Tiket ini tidak sedang di loket Anda.',
       bukanLayananLoket: 'Loket ini tidak melayani layanan tiket tersebut.',
@@ -216,6 +218,19 @@ export const teks = {
       laporan: 'Laporan',
     },
     navigasi: 'Menu staf',
+    subjudul: {
+      layanan: 'Atur layanan yang bisa diambil pengunjung dan loket yang melayaninya.',
+      pengguna: 'Kelola akun operator loket dan admin.',
+      pendaftaran: 'Buka atau tutup pengambilan nomor, dan atur cara pengunjung mendaftar.',
+      perangkat: 'Layar yang dipasang di lokasi: monitor panggilan, layar QR, dan kiosk.',
+      pengaturan: 'Identitas instansi, jam operasional, dan aturan antrian.',
+      laporan: 'Ringkasan antrian per rentang tanggal dan layanan.',
+      audit: 'Catatan aksi penting oleh staf.',
+    },
+    grupMenu: 'Menu',
+    grupUmum: 'Umum',
+    statusPendaftaran: 'Pendaftaran saat ini',
+    aturPendaftaran: 'Atur pendaftaran',
     simpan: 'Simpan',
     batalkan: 'Batalkan',
     tutup: 'Tutup',
@@ -323,7 +338,7 @@ export const teks = {
         judul: 'Monitor panggilan',
         baru: 'Tambah monitor',
         bantu:
-          'TV di ruang tunggu yang menampilkan dan menyuarakan nomor yang dipanggil. Tekan "Mulai" sekali di TV untuk menyalakan suara.',
+          'TV di ruang tunggu yang menampilkan dan menyuarakan nomor yang dipanggil. Layar penuh dan suara langsung aktif bila browser TV dijalankan dalam mode kiosk Chrome; selain itu ketuk layar sekali.',
         kosong: 'Belum ada monitor panggilan.',
         contohNama: 'Misalnya: TV ruang tunggu',
         alamat: 'Buka alamat ini di browser TV, atau pindai QR-nya dengan TV atau tablet.',
@@ -359,6 +374,8 @@ export const teks = {
     pengaturan: {
       judul: 'Pengaturan instansi',
       identitas: 'Identitas',
+      bantuNama:
+        'Tampil di monitor, layar QR, kiosk, dan tiket cetak kiosk. Halaman lain memakai nama Gilira.',
       logo: 'Logo di monitor',
       pilihLogo: 'Pilih gambar',
       gantiLogo: 'Ganti gambar',
@@ -485,6 +502,14 @@ export const teks = {
     tidakHadir: 'Tidak hadir',
     jamTersibuk: 'Jam tersibuk',
     perStatus: 'Tiket per status',
+    rincianStatus: 'Rincian per status',
+    kelompok: {
+      judul: 'Tiket selesai',
+      selesai: 'Selesai',
+      berjalan: 'Sedang berjalan',
+      menunggu: 'Menunggu',
+      batal: 'Dilewati atau batal',
+    },
     perJam: 'Tiket diambil per jam',
     jumlah: 'Jumlah',
     perLoket: 'Performa per loket',
@@ -493,7 +518,7 @@ export const teks = {
     dilewati: 'Dilewati',
     jam: (j: number) => `${String(j).padStart(2, '0')}.00–${String(j).padStart(2, '0')}.59`,
     definisi:
-      'Waktu tunggu dihitung dari nomor diambil sampai panggilan pertama. Lama layanan dihitung dari "Mulai layani" sampai "Selesai". Tidak hadir = dilewati ÷ (selesai + dilewati). Jam memakai zona waktu instansi.',
+      'Waktu tunggu dihitung dari nomor diambil sampai panggilan pertama. Lama layanan dihitung dari panggilan terakhir sampai "Selesai". Tidak hadir = dilewati ÷ (selesai + dilewati). Jam memakai zona waktu instansi.',
   },
   galat: {
     asal: 'Permintaan ditolak: asal tidak dikenal.',

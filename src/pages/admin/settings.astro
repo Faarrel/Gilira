@@ -23,11 +23,11 @@ const zona = Intl.supportedValuesOf('timeZone');
 if (!zona.includes(instansi.zonaWaktu)) zona.unshift(instansi.zonaWaktu);
 ---
 
-<Admin judul={tp.judul} instansi={instansi}>
+<Admin judul={tp.judul} subjudul={teks.admin.subjudul.pengaturan} instansi={instansi}>
   <form data-aksi="instansi.simpan" class="space-y-6">
     <Kartu judul={tp.identitas}>
       <div class="grid gap-4 p-5 sm:grid-cols-2">
-        <Isian label={t.nama}>
+        <Isian label={t.nama} bantu={tp.bantuNama}>
           <input name="nama" required maxlength="100" value={instansi.nama} class="kolom" />
         </Isian>
         {/* Saved on its own (/api/admin/logo): the file input has no name, so the form skips it. */}
