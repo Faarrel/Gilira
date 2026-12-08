@@ -72,7 +72,7 @@ Gunakan nama tabel dan kolom berbahasa Indonesia seperti berikut. Semua tabel pu
 - **loket_layanan**: relasi banyak ke banyak antara loket dan layanan.
 - **tiket**: `instansi_id`, `layanan_id`, `tanggal_antrian` (format `YYYY-MM-DD`, zona waktu instansi), `nomor_urut` (angka), `kode_tampil` (misalnya `A012`), `kode_publik` (token acak 10 karakter untuk URL status), `status`, `prioritas` (0 biasa, 1 prioritas), `nama_pengunjung` (opsional), `no_hp` (opsional), `id_pengunjung` (cookie acak), `loket_id` (kosong sampai dipanggil), `jumlah_dipanggil`, `dipanggil_pada`, `mulai_dilayani_pada`, `selesai_pada`, `catatan`.
   - Batasan unik: (`layanan_id`, `tanggal_antrian`, `nomor_urut`).
-  - Status: `menunggu`, `dipanggil`, `dilayani`, `selesai`, `dilewati`, `ditahan`, `dibatalkan`.
+  - Status: `menunggu`, `dipanggil`, `dilayani`, `selesai`, `dilewati`, `ditahan`, `dibatalkan`. `dilayani` dan `ditahan` tidak lagi dipakai untuk tiket baru (langkah Mulai layani dan Tahan dihapus), tetapi tetap ada untuk tiket lama.
 - **panggilan**: log setiap panggilan (`tiket_id`, `loket_id`, `pengguna_id`, `dipanggil_pada`, `jenis`: `baru` atau `ulang`).
 - **perangkat_monitor**: `instansi_id`, `nama`, `token` (acak, panjang), `layanan_ditampilkan` (daftar layanan, kosong berarti semua), `aktif`.
 - **pengaturan_monitor**: `instansi_id`, `teks_berjalan`, `tampilkan_riwayat` (jumlah, default 5), `tema`, daftar media samping (gambar atau video).
@@ -92,7 +92,7 @@ Nomor urut direset harian **tanpa cron**: nomor dihitung per (`layanan_id`, `tan
 **Urutan panggilan**
 - Dalam satu layanan: prioritas (1) lebih dulu, lalu yang paling awal dibuat.
 - Operator hanya bisa memanggil tiket dari layanan yang terhubung ke loketnya.
-- Operator tidak boleh memanggil tiket baru bila masih punya tiket berstatus `dipanggil` atau `dilayani`. Operator harus menyelesaikan, melewati, atau menahan tiket itu dulu.
+- Operator tidak boleh memanggil tiket baru bila masih punya tiket berstatus `dipanggil` atau `dilayani`. Operator harus menyelesaikan atau melewati tiket itu dulu.
 
 **Panggil berikutnya harus atomik.** Di dalam satu transaksi (`BEGIN IMMEDIATE` pada SQLite):
 1. Pilih tiket `menunggu` yang berhak untuk loket ini.
@@ -106,7 +106,6 @@ Tulis tes konkurensi: dua operator memanggil bersamaan tidak boleh mendapat tike
 - *Panggil ulang*: naikkan `jumlah_dipanggil`. Jika melewati `maks_panggil_ulang`, tampilkan peringatan dan sarankan "Lewati".
 - *Selesai*: langsung dari `dipanggil` (tidak ada langkah "Mulai layani"). Status `selesai`, isi `selesai_pada`, dan isi `mulai_dilayani_pada` dengan `dipanggil_pada` (panggilan terakhir) bila masih kosong. Status `dilayani` hanya tersisa untuk tiket lama.
 - *Lewati*: status `dilewati` (pengunjung tidak hadir).
-- *Tahan*: status `ditahan`. Tiket yang ditahan muncul di daftar khusus dan bisa dipanggil kembali kapan saja.
 - *Transfer*: pindahkan tiket ke layanan lain. Buat nomor baru di layanan tujuan dan tandai tiket lama `selesai` dengan catatan transfer. Pertahankan prioritas.
 - *Panggil nomor tertentu*: boleh untuk tiket `menunggu`, `ditahan`, atau `dilewati`.
 
@@ -145,8 +144,8 @@ Tulis tes konkurensi: dua operator memanggil bersamaan tidak boleh mendapat tike
 
 ### 7.4 Operator (`/[instansi]/operator`)
 - Wajib login. Setelah login, operator memilih loket yang aktif.
-- Panel utama: tiket aktif (nomor, layanan, timer lama layanan), tombol aksi (Panggil berikutnya, Panggil ulang, Selesai, Lewati, Tahan, Transfer).
-- Panel samping: daftar menunggu per layanan (dengan penanda prioritas), daftar ditahan, daftar dilewati hari ini.
+- Panel utama: tiket aktif (nomor, layanan, timer lama layanan), tombol aksi (Panggil berikutnya, Panggil ulang, Selesai, Lewati, Transfer).
+- Panel samping: daftar menunggu per layanan (dengan penanda prioritas) dan daftar dilewati hari ini.
 - Pintasan keyboard yang bisa dilihat lewat tombol bantuan. Contoh: `N` panggil berikutnya, `R` panggil ulang, `S` selesai, `L` lewati.
 - Tombol dinonaktifkan sesuai status agar tidak ada aksi yang salah.
 - Daftar diperbarui real-time lewat SSE.
@@ -266,7 +265,7 @@ Letakkan seluruh logika antrian di `src/lib/antrian/` sebagai fungsi murni atau 
 - Selesai bila: tes unit untuk penomoran harian, kuota, dan batasan tiket aktif lulus.
 
 **Tahap 3: Operator**
-- Semua aksi operator dengan transaksi atomik, daftar menunggu, ditahan, dilewati.
+- Semua aksi operator dengan transaksi atomik, daftar menunggu dan dilewati.
 - Selesai bila: tes konkurensi lulus dan semua transisi status yang tidak sah ditolak.
 
 **Tahap 4: Real-time dan monitor**

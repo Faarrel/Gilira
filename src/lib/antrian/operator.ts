@@ -13,7 +13,7 @@ const t = teks.operator.galat;
 export const skemaAksi = z.discriminatedUnion('aksi', [
   z.object({ aksi: z.literal('berikutnya'), loketId: z.number().int() }),
   z.object({
-    aksi: z.enum(['ulang', 'selesai', 'lewati', 'tahan', 'panggil']),
+    aksi: z.enum(['ulang', 'selesai', 'lewati', 'panggil']),
     loketId: z.number().int(),
     tiketId: z.number().int(),
   }),
@@ -111,8 +111,6 @@ function aksi(tx: Kueri, pelaku: Pelaku, a: Aksi, kini: Date): Tiket {
       });
     case 'lewati':
       return ubah(tiket, 'dilewati');
-    case 'tahan':
-      return ubah(tiket, 'ditahan');
   }
 }
 
@@ -151,8 +149,8 @@ export function dataOperator(q: Kueri, instansiId: number, loketId: number, kini
       ...l,
       tiket: menunggu.filter((m) => m.layananId === l.id),
     })),
-    ditahan: daftar(['ditahan']),
-    dilewati: daftar(['dilewati']),
+    // No hold step any more: tickets held before it was dropped wait with the skipped ones.
+    dilewati: daftar(['dilewati', 'ditahan']),
     statistik: {
       menunggu: menunggu.length,
       dilayani: daftar(['dipanggil', 'dilayani']).length,

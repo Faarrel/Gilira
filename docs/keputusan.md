@@ -303,6 +303,10 @@
   - Aksi `mulai` dihapus dari `aturan.ts`, API operator, dan halaman operator. `selesai` diterima dari `dipanggil` (dan dari `dilayani` untuk tiket lama).
   - Status `dilayani` dan kolom `mulai_dilayani_pada` tetap ada, jadi tidak perlu migrasi dan langkahnya mudah dikembalikan. Saat Selesai, `mulai_dilayani_pada` diisi waktu panggilan terakhir, sehingga estimasi waktu tunggu dan laporan lama layanan tetap jalan tanpa diubah.
   - Lama layanan kini mencakup waktu pengunjung berjalan ke loket setelah dipanggil. Panggilan terakhir dipakai (bukan yang pertama) karena saat itulah pengunjung datang.
+- Aksi "Tahan" dihapus atas permintaan pengguna: "Lewati" sudah cukup untuk pengunjung yang tidak datang maupun yang masih ada urusan lain, dan keduanya bisa dipanggil lagi dari daftar dilewati.
+  - Aksi `tahan` dihapus dari `aturan.ts`, API operator, dan halaman operator. Kartu pewaktu tinggal dua tombol (Panggil ulang, Lewati), dan kartu daftar ditahan diganti kartu dilewati.
+  - Status `ditahan` tetap ada untuk tiket lama, tanpa migrasi. Tiket lama yang ditahan tampil di daftar dilewati dan tetap bisa dipanggil.
+  - Akibatnya "Tidak hadir" di laporan (dilewati ÷ (selesai + dilewati)) kini juga mencakup pengunjung yang dilewati karena masih ada urusan, jadi angkanya bukan lagi murni tidak hadir.
 
 ## Dependency
 

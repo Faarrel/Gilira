@@ -184,9 +184,12 @@ describe('aksi pada tiket aktif', () => {
   it('panggil nomor tertentu untuk tiket ditahan, dilewati, atau menunggu hari ini', () => {
     const [a, b, c, d] = [ambil(), ambil(), ambil(), ambil({}, senin('09:00'))];
     aksi({ aksi: 'berikutnya' });
-    aksi({ aksi: 'tahan', tiketId: a.id });
+    set(a.id, { status: 'ditahan' }); // left over from before "Tahan" was dropped
     aksi({ aksi: 'berikutnya' });
     aksi({ aksi: 'lewati', tiketId: b.id });
+    // Held tickets show in the skipped list, so they can still be called.
+    const dilewati = dataOperator(db, 1, 1, senin('09:10'))!.dilewati.map((t) => t.id);
+    expect(dilewati.sort()).toEqual([a.id, b.id].sort());
     for (const t of [a, b, c]) {
       expect(aksi({ aksi: 'panggil', tiketId: t.id }).status).toBe('dipanggil');
       aksi({ aksi: 'lewati', tiketId: t.id });
@@ -198,7 +201,7 @@ describe('aksi pada tiket aktif', () => {
 });
 
 describe('transisi status', () => {
-  const AKSI_TIKET = ['panggil', 'ulang', 'selesai', 'lewati', 'tahan'] as const;
+  const AKSI_TIKET = ['panggil', 'ulang', 'selesai', 'lewati'] as const;
 
   for (const jenis of AKSI_TIKET) {
     for (const status of s.STATUS_TIKET) {

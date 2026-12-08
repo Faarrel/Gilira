@@ -23,7 +23,6 @@
     ulang: 'ulang',
     selesai: 'selesai',
     lewati: 'lewati',
-    tahan: 'tahan',
   };
 
   let data = $state<DataOperator | null>(null);
@@ -193,15 +192,10 @@
   </button>
 {/snippet}
 
-{#snippet daftarRingkas(
-  judul: string,
-  status: 'ditahan' | 'dilewati',
-  daftar: DataOperator['ditahan'],
-  kelas: string,
-)}
-  <section class={['kartu min-w-0', kelas]} aria-labelledby={`judul-${status}`}>
-    <h2 id={`judul-${status}`} class="px-5 pt-5 pb-3 text-[1.0625rem] font-semibold">
-      {judul} ({daftar.length})
+{#snippet daftarDilewati(daftar: DataOperator['dilewati'])}
+  <section class="kartu min-w-0" aria-labelledby="judul-dilewati">
+    <h2 id="judul-dilewati" class="px-5 pt-5 pb-3 text-[1.0625rem] font-semibold">
+      {t.dilewati} ({daftar.length})
     </h2>
     {#if daftar.length === 0}
       <p class="px-5 pb-5 text-ink-muted">{t.tidakAda}</p>
@@ -212,7 +206,9 @@
             <span class="bulat text-sm tabular-nums">{tiket.kodeTampil}</span>
             <span class="min-w-0 grow">
               <span class="block truncate font-semibold">{tiket.layanan}</span>
-              <span class="lencana mt-0.5" data-status={status}>{teks.status[status]}</span>
+              <span class="lencana mt-0.5" data-status={tiket.status}>
+                {teks.status[tiket.status]}
+              </span>
             </span>
             {@render tombolPanggil(tiket.id, tiket.kodeTampil)}
           </li>
@@ -308,16 +304,15 @@
           <p class="mt-1 text-sm text-primary-300">{t.dipanggil} {aktif.jumlahDipanggil}×</p>
         {/if}
       </div>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 gap-2">
         {@render tombolBulat('ulang')}
         {@render tombolBulat('lewati')}
-        {@render tombolBulat('tahan')}
       </div>
     </section>
 
-    {@render daftarRingkas(t.ditahan, 'ditahan', data?.ditahan ?? [], '')}
+    {@render daftarDilewati(data?.dilewati ?? [])}
 
-    <section class="kartu min-w-0 sm:col-span-2 xl:col-span-3" aria-labelledby="judul-menunggu">
+    <section class="kartu min-w-0 sm:col-span-2 xl:col-span-4" aria-labelledby="judul-menunggu">
       <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
         <h2 id="judul-menunggu" class="text-[1.0625rem] font-semibold">
           {t.antrianMenunggu} ({semuaMenunggu.length})
@@ -406,12 +401,5 @@
         {/if}
       {/if}
     </section>
-
-    {@render daftarRingkas(
-      t.dilewati,
-      'dilewati',
-      data?.dilewati ?? [],
-      'sm:col-span-2 xl:col-span-1',
-    )}
   </div>
 {/if}
