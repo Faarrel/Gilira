@@ -1,0 +1,11 @@
+---
+import Dasar from '../../src/components/Dasar.astro';
+import { teks } from '../../src/lib/teks.ts';
+import MonitorDemo from '../components/MonitorDemo.svelte';
+---
+
+<Dasar judul={teks.monitor.judul} class="h-screen overflow-hidden">
+  <div class="h-screen w-screen">
+    <MonitorDemo client:only="svelte" penuh />
+  </div>
+</Dasar>

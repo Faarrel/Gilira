@@ -1,0 +1,27 @@
+---
+// Header of the demo site: the Gilira brand, section links, and the way to the simulator.
+import { teks } from '../../src/lib/teks.ts';
+
+const n = teks.demo.nav;
+---
+
+<header class="mx-auto max-w-6xl px-4 pt-4">
+  <nav class="kartu flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
+    <a href="/" class="mr-auto flex items-center gap-3">
+      <img src="/logo/gilira.webp" alt="" class="size-10 object-contain" />
+      <span class="text-xl font-bold tracking-tight">Gilira</span>
+    </a>
+    <a href="/#fitur" class="font-medium text-ink-muted hover:text-ink">
+      {n.fitur}
+    </a>
+    <a href="/#tampilan" class="font-medium text-ink-muted hover:text-ink">
+      {n.tampilan}
+    </a>
+    <a href={teks.demo.github} class="font-medium text-ink-muted hover:text-ink">
+      {n.github}
+    </a>
+    <a href="/coba" class="tombol tombol-utama">
+      {n.coba}
+    </a>
+  </nav>
+</header>

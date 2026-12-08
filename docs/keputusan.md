@@ -331,6 +331,12 @@
 - Tombol Panggil di kartu "Dilewati hari ini" di halaman operator kini hanya ikon (label tetap ada untuk pembaca layar dan sebagai tooltip). Di lebar 1280–1440 px, kartu itu terlalu sempit untuk nama layanan, chip status, dan tombol berlabel, sehingga ketiganya saling menimpa.
 - README diringkas atas permintaan pengguna: deskripsi, fitur, keunggulan, screenshot, demo, dan pemasangan di Linux, Windows, dan Docker. Bagian panjang (tabel masalah umum, pemulihan backup langkah demi langkah) dihapus.
   - Windows memakai Task Scheduler bawaan (tugas saat startup sebagai SYSTEM, menjalankan migrasi lalu `npm start`, dan tugas backup harian), bukan NSSM atau pm2, agar tidak perlu mengunduh alat tambahan. Perintah tugas itu diuji dengan build produksi di Windows 11.
+- **Demo statis** di `demo/` (`npm run demo:build`, hasil di `dist-demo/`), agar calon pengguna bisa mencoba Gilira kapan saja tanpa server yang menyala 24 jam. Bisa dihosting gratis di Cloudflare Pages.
+  - Isinya beranda (fitur, cara kerja, screenshot) dan simulator tiga panel: ponsel pengunjung, operator, dan monitor TV. Monitor juga bisa dibuka di tab sendiri (`/monitor`) dan ikut berubah lewat `BroadcastChannel`.
+  - Antrian berjalan di browser (`demo/lib/simulasi.ts`) dan disimpan di `localStorage`. Aturannya memakai modul yang sama dengan server: tabel transisi (`aturan.ts`), format kode dan estimasi (`format.ts`), dan validasi form (`masukan.ts`, dipisah dari `ambil.ts` agar bisa dipakai di browser tanpa impor database). Logika simulasi punya tes sendiri.
+  - Tidak ada di demo: login, admin, laporan, kiosk, cetak, dan sinkron antarperangkat. Semua itu butuh server. Aplikasi utama tidak berubah.
+  - Konfigurasi terpisah (`astro.demo.config.mjs`, `output: 'static'`, tanpa adapter Node) memakai folder `public/` yang sama, jadi font, logo, dan klip suara ikut.
+  - Teks demo ada di `teks.demo`, sesuai aturan satu tempat untuk teks antarmuka.
 
 ## Dependency
 

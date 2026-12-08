@@ -526,4 +526,120 @@ export const teks = {
     dilarang: 'Anda tidak punya akses ke halaman ini.',
     masukan: 'Data yang dikirim tidak valid.',
   },
+  // Static demo site (demo/): everything runs in the visitor's browser.
+  demo: {
+    instansi: 'Klinik Contoh',
+    github: 'https://github.com/Faarrel/Gilira',
+    nav: { fitur: 'Fitur', tampilan: 'Tampilan', coba: 'Coba demo', github: 'GitHub' },
+    hero: {
+      judul: 'Antrian rapi, tanpa mesin tiket',
+      isi: 'Gilira adalah sistem antrian berbasis web untuk klinik, bank, kantor pelayanan, bengkel, dan restoran. Pengunjung mengambil nomor dari ponsel, petugas memanggil dari browser, dan monitor TV membacakan nomornya.',
+      coba: 'Coba simulator',
+      kode: 'Lihat kode di GitHub',
+    },
+    caraKerja: {
+      judul: 'Cara kerjanya',
+      langkah: [
+        [
+          'Ambil nomor',
+          'Pengunjung memindai QR atau memakai kiosk, lalu mendapat nomor dan halaman status di ponselnya.',
+        ],
+        ['Panggil', 'Petugas loket menekan "Panggil berikutnya". Tiket prioritas didahulukan.'],
+        [
+          'Umumkan',
+          'Monitor TV menampilkan dan membacakan nomor itu dalam waktu kurang dari satu detik.',
+        ],
+        ['Pantau', 'Ponsel pengunjung ikut berubah, dan admin melihat laporan antrian.'],
+      ],
+    },
+    fitur: {
+      judul: 'Fitur utama',
+      daftar: [
+        [
+          'antrian',
+          'Ambil nomor tanpa aplikasi',
+          'Lewat QR atau tautan, tanpa login. Status tiket, jumlah antrian di depan, dan perkiraan waktu tunggu tampil langsung.',
+        ],
+        [
+          'monitor',
+          'Monitor TV bersuara',
+          'Nomor besar yang terbaca dari jauh, warna per loket, dan suara panggilan yang tetap jalan saat internet putus.',
+        ],
+        [
+          'operator',
+          'Halaman operator',
+          'Panggil berikutnya, panggil ulang, selesai, lewati, dan panggil nomor tertentu, semua real-time.',
+        ],
+        [
+          'qr',
+          'Kiosk dan layar QR',
+          'Kiosk layar sentuh dengan cetak tiket thermal, dan QR yang berganti tiap 30 detik agar nomor tidak dititip dari rumah.',
+        ],
+        [
+          'laporan',
+          'Laporan',
+          'Jumlah tiket, waktu tunggu, lama layanan, jam tersibuk, tingkat tidak hadir, dan performa per loket, dengan unduhan PDF.',
+        ],
+        [
+          'kunci',
+          'Aman dan ringan',
+          'Password argon2, perlindungan CSRF, pembatasan laju, validasi semua masukan. Satu proses Node.js dan satu file SQLite.',
+        ],
+      ],
+    },
+    tampilan: {
+      judul: 'Tampilan aplikasi lengkap',
+      isi: 'Tangkapan layar dari aplikasi lengkap dengan data demo.',
+      galeri: {
+        pengunjung: 'Ambil nomor dan status tiket di ponsel',
+        monitor: 'Monitor TV',
+        operator: 'Halaman operator',
+        kiosk: 'Kiosk layar sentuh',
+        'layar-qr': 'Layar QR pendaftaran',
+        'admin-laporan': 'Laporan',
+        'admin-layanan': 'Layanan dan loket',
+        'admin-pengguna': 'Pengguna',
+        'admin-pendaftaran': 'Pengaturan pendaftaran',
+        'admin-pengaturan': 'Pengaturan instansi',
+      },
+    },
+    batasan: {
+      judul: 'Tentang demo ini',
+      isi: 'Demo ini berjalan sepenuhnya di browser Anda, tanpa server. Data hanya tersimpan di perangkat ini. Login, pengaturan admin, laporan, kiosk, dan cetak tiket hanya ada di aplikasi lengkap, yang bisa dipasang gratis di server Linux atau Windows.',
+    },
+    sim: {
+      judul: 'Simulator antrian',
+      isi: 'Ambil nomor di ponsel, panggil dari loket, lalu lihat monitor menampilkan dan membacakan nomornya.',
+      petunjuk: [
+        'Ambil nomor di ponsel.',
+        'Pilih loket, lalu tekan "Panggil berikutnya" sampai nomor Anda dipanggil.',
+        'Lihat monitor dan status di ponsel berubah. Nyalakan suara untuk mendengar panggilannya.',
+      ],
+      ponsel: 'Ponsel pengunjung',
+      operator: 'Halaman operator',
+      monitor: 'Monitor TV',
+      bukaMonitor: 'Buka monitor di tab baru',
+      nyalakanSuara: 'Nyalakan suara',
+      suaraNyala: 'Suara menyala',
+      pengunjungLain: 'Tambah pengunjung lain',
+      reset: 'Mulai ulang demo',
+      konfirmasiReset: 'Hapus semua nomor dan mulai demo dari awal?',
+      prioritas: 'Saya pengunjung prioritas (lansia, ibu hamil, atau disabilitas)',
+      ambilLagi: 'Ambil nomor lain',
+      kembali: 'Kembali',
+      akhir: {
+        selesai: 'Layanan Anda sudah selesai. Terima kasih.',
+        dilewati: 'Nomor Anda dilewati karena tidak datang saat dipanggil.',
+        dibatalkan: 'Nomor ini sudah dibatalkan.',
+      },
+      nomorSaya: 'Nomor Anda',
+      catatan:
+        'Berjalan di browser Anda saja. Buka monitor di tab baru untuk melihatnya berubah bersamaan.',
+      teksBerjalan:
+        'Selamat datang di Klinik Contoh. Ini monitor demo Gilira: panggil nomor dari panel operator untuk melihatnya tampil di sini.',
+      sejak: 'Sejak dipanggil',
+      lainnya: (n: number) => `dan ${n} lainnya`,
+      kembaliBeranda: 'Kembali ke beranda demo',
+    },
+  },
 } as const;

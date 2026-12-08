@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist/', '.astro/', 'drizzle/']),
+  globalIgnores(['dist/', 'dist-demo/', '.astro/', 'drizzle/']),
   js.configs.recommended,
   ts.configs.recommended,
   astro.configs.recommended,

@@ -62,7 +62,11 @@ Semua tangkapan layar diambil dari database demo (`npm run db:demo`) pada ukuran
 
 ## Coba demo
 
-Butuh [Node.js 24](https://nodejs.org) atau lebih baru dan Git.
+**Demo online:** versi statis yang berjalan sepenuhnya di browser, tanpa server. Ambil nomor di ponsel, panggil dari loket, dan lihat monitor menampilkan serta membacakan nomornya. Login, admin, laporan, dan kiosk hanya ada di aplikasi lengkap.
+
+Untuk memasang demo ini di Cloudflare Pages (gratis): buat proyek Pages yang terhubung ke repositori ini, isi perintah build `npm run demo:build`, folder output `dist-demo`, dan variabel `NODE_VERSION` = `24`. Jalankan secara lokal dengan `npm run demo:dev`.
+
+**Aplikasi lengkap di komputer sendiri:** butuh [Node.js 24](https://nodejs.org) atau lebih baru dan Git.
 
 ```sh
 git clone https://github.com/Faarrel/Gilira.git

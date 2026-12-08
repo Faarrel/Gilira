@@ -1,0 +1,110 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Dasar from '../../src/components/Dasar.astro';
+import Ikon from '../../src/components/Ikon.astro';
+import type { NamaIkon } from '../../src/lib/ikon.ts';
+import { teks } from '../../src/lib/teks.ts';
+import Kepala from '../components/Kepala.astro';
+
+const d = teks.demo;
+const berkas = import.meta.glob<{ default: ImageMetadata }>('../../docs/screenshots/*.png', {
+  eager: true,
+});
+const galeri = Object.entries(d.tampilan.galeri).map(([nama, judul]) => ({
+  judul,
+  gambar: berkas[`../../docs/screenshots/${nama}.png`]!.default,
+}));
+---
+
+<Dasar judul={d.hero.judul}>
+  <Kepala />
+  <main class="mx-auto max-w-6xl space-y-16 px-4 py-10">
+    <section class="sorotan px-6 py-12 text-center sm:px-12">
+      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{d.hero.judul}</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-white/85">{d.hero.isi}</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/coba" class="tombol tombol-besar bg-white text-primary-900 hover:bg-primary-50">
+          {d.hero.coba}
+        </a>
+        <a
+          href={d.github}
+          class="tombol tombol-besar border border-white/40 text-white hover:bg-white/10"
+        >
+          {d.hero.kode}
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="cara">
+      <h2 id="cara" class="text-2xl font-bold tracking-tight">
+        {d.caraKerja.judul}
+      </h2>
+      <ol class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {d.caraKerja.langkah.map(([judul, isi], i) => (
+          <li class="kartu p-5">
+            <span class="flex size-9 items-center justify-center rounded-full bg-primary-100 font-bold text-primary-800">
+              {i + 1}
+            </span>
+            <h3 class="mt-3 font-semibold">{judul}</h3>
+            <p class="mt-1 text-ink-muted">{isi}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="fitur" aria-labelledby="judul-fitur" class="scroll-mt-4">
+      <h2 id="judul-fitur" class="text-2xl font-bold tracking-tight">
+        {d.fitur.judul}
+      </h2>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {d.fitur.daftar.map(([ikon, judul, isi]) => (
+          <li class="kartu p-5">
+            <span class="flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
+              <Ikon nama={ikon as NamaIkon} />
+            </span>
+            <h3 class="mt-3 font-semibold">{judul}</h3>
+            <p class="mt-1 text-ink-muted">{isi}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="tampilan" aria-labelledby="judul-tampilan" class="scroll-mt-4">
+      <h2 id="judul-tampilan" class="text-2xl font-bold tracking-tight">
+        {d.tampilan.judul}
+      </h2>
+      <p class="mt-1 text-ink-muted">{d.tampilan.isi}</p>
+      <ul class="mt-4 grid gap-6 md:grid-cols-2">
+        {galeri.map((g) => (
+          <li>
+            <figure class="kartu overflow-hidden">
+              <Image
+                src={g.gambar}
+                alt={g.judul}
+                widths={[720, 1440]}
+                sizes="(min-width: 768px) 560px, 100vw"
+              />
+              <figcaption class="px-4 py-3 font-medium">{g.judul}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="kartu p-6" aria-labelledby="judul-batasan">
+      <h2 id="judul-batasan" class="text-xl font-bold">
+        {d.batasan.judul}
+      </h2>
+      <p class="mt-2 text-ink-muted">{d.batasan.isi}</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="/coba" class="tombol tombol-utama">
+          {d.hero.coba}
+        </a>
+        <a href={d.github} class="tombol tombol-garis">
+          {d.hero.kode}
+        </a>
+      </div>
+    </section>
+  </main>
+</Dasar>
