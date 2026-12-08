@@ -544,7 +544,10 @@ export const teks = {
           'Ambil nomor',
           'Pengunjung memindai QR atau memakai kiosk, lalu mendapat nomor dan halaman status di ponselnya.',
         ],
-        ['Panggil', 'Petugas loket menekan "Panggil berikutnya". Tiket prioritas didahulukan.'],
+        [
+          'Panggil',
+          'Petugas loket menekan "Panggil berikutnya" untuk memanggil nomor paling awal.',
+        ],
         [
           'Umumkan',
           'Monitor TV menampilkan dan membacakan nomor itu dalam waktu kurang dari satu detik.',
@@ -624,7 +627,6 @@ export const teks = {
       pengunjungLain: 'Tambah pengunjung lain',
       reset: 'Mulai ulang demo',
       konfirmasiReset: 'Hapus semua nomor dan mulai demo dari awal?',
-      prioritas: 'Saya pengunjung prioritas (lansia, ibu hamil, atau disabilitas)',
       ambilLagi: 'Ambil nomor lain',
       kembali: 'Kembali',
       akhir: {

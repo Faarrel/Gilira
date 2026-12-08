@@ -77,9 +77,6 @@
           </p>
           <p class="mt-1 text-sm text-white/80">
             {t.dipanggilKali(aktif.jumlahDipanggil)}
-            {#if aktif.prioritas}<span class="lencana ml-1" data-status="prioritas">
-                {t.prioritas}
-              </span>{/if}
           </p>
         </div>
         <p class="text-right">
@@ -150,9 +147,6 @@
               <tr>
                 <td class="font-semibold tabular-nums">
                   {x.kode}
-                  {#if x.prioritas}<span class="lencana ml-1" data-status="prioritas">
-                      {t.prioritas}
-                    </span>{/if}
                 </td>
                 <td>{namaLayanan(x.layananId)}</td>
                 <td class="text-ink-muted">{x.nama ?? '–'}</td>

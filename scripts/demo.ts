@@ -35,8 +35,8 @@ seed(db);
 const inst0 = repo.instansiUtama(db)!;
 const id = inst0.id;
 
-// Open by hand so the demo works at any hour; priority visitors on.
-db.update(instansi).set({ modePendaftaran: 'buka', prioritasAktif: true }).run();
+// Open by hand so the demo works at any hour.
+db.update(instansi).set({ modePendaftaran: 'buka' }).run();
 db.update(pengaturanMonitor)
   .set({
     teksBerjalan:
@@ -153,7 +153,7 @@ function ambil(kini: Date) {
       layananId: l.id,
       nama: NAMA[Math.floor(acak() * NAMA.length)] ?? null,
       noHp: null,
-      prioritas: acak() < 0.08,
+      prioritas: false,
       idPengunjung: pengunjung,
     },
     kini,
