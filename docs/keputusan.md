@@ -329,6 +329,8 @@
 - `npm run db:demo` (`scripts/demo.ts`) membuat database demo: data contoh ditambah layanan dan loket ketiga, akun admin dan operator per loket (password acak di `data/akun-demo.txt`, tidak di-commit), layar QR, kiosk, riwayat enam hari, dan antrian hari ini. Data dibuat lewat `ambilTiket` dan `jalankanAksi`, jadi angkanya mengikuti aturan yang sama dengan aplikasi. Acaknya memakai benih tetap agar hasilnya selalu sama. Tanpa `--ganti`, skrip menolak menimpa database yang ada.
   - Screenshot di `docs/screenshots/` diambil dari database demo ini untuk README.
 - Tombol Panggil di kartu "Dilewati hari ini" di halaman operator kini hanya ikon (label tetap ada untuk pembaca layar dan sebagai tooltip). Di lebar 1280–1440 px, kartu itu terlalu sempit untuk nama layanan, chip status, dan tombol berlabel, sehingga ketiganya saling menimpa.
+- README diringkas atas permintaan pengguna: deskripsi, fitur, keunggulan, screenshot, demo, dan pemasangan di Linux, Windows, dan Docker. Bagian panjang (tabel masalah umum, pemulihan backup langkah demi langkah) dihapus.
+  - Windows memakai Task Scheduler bawaan (tugas saat startup sebagai SYSTEM, menjalankan migrasi lalu `npm start`, dan tugas backup harian), bukan NSSM atau pm2, agar tidak perlu mengunduh alat tambahan. Perintah tugas itu diuji dengan build produksi di Windows 11.
 
 ## Dependency
 
