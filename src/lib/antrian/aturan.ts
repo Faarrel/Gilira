@@ -1,8 +1,7 @@
 // No server imports: the operator screen uses this table to enable its buttons.
 import type { StatusTiket } from '../db/skema.ts';
 
-export const JENIS_AKSI = ['berikutnya', 'panggil', 'ulang', 'selesai', 'lewati'] as const;
-export type JenisAksi = (typeof JENIS_AKSI)[number];
+export type JenisAksi = 'berikutnya' | 'panggil' | 'ulang' | 'selesai' | 'lewati';
 
 /** Statuses each action may start from. Anything else is an illegal transition. */
 export const BOLEH_DARI = {

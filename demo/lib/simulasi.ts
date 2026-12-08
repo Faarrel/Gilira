@@ -1,14 +1,15 @@
 // The queue of the static demo, kept in the visitor's browser. Same rules as the server
-// (src/lib/antrian): priority first then oldest, one active ticket per visitor and layanan,
+// (src/lib/antrian): oldest first, one active ticket per visitor and layanan,
 // a counter calls nobody new while it still has a called ticket, the same transition table
-// and the same wait estimate. State functions are pure, so they are tested without a browser.
+// and the same wait estimate. No priority visitors: that option is off in the app too.
+// State functions are pure, so they are tested without a browser.
 import { z } from 'zod';
 import { bolehDari, type JenisAksi } from '../../src/lib/antrian/aturan.ts';
 import { formatEstimasi, kodeTampil } from '../../src/lib/antrian/format.ts';
 import { skemaHp, skemaNama } from '../../src/lib/antrian/masukan.ts';
 import { teks } from '../../src/lib/teks.ts';
 
-export type Status = 'menunggu' | 'dipanggil' | 'selesai' | 'dilewati' | 'dibatalkan';
+type Status = 'menunggu' | 'dipanggil' | 'selesai' | 'dilewati' | 'dibatalkan';
 
 export interface Layanan {
   id: number;
@@ -27,7 +28,6 @@ export interface Tiket {
   kode: string;
   nomor: number;
   status: Status;
-  prioritas: boolean;
   nama: string | null;
   dibuatPada: number;
   dipanggilPada: number | null;
@@ -64,12 +64,7 @@ const AKTIF: Status[] = ['menunggu', 'dipanggil'];
 
 export class Ditolak extends Error {}
 
-function tiketBaru(
-  k: Keadaan,
-  layananId: number,
-  kini: number,
-  data: { nama: string | null; prioritas: boolean },
-): Tiket {
+function tiketBaru(k: Keadaan, layananId: number, kini: number, nama: string | null): Tiket {
   const nomor =
     Math.max(0, ...k.tiket.filter((t) => t.layananId === layananId).map((t) => t.nomor)) + 1;
   return {
@@ -78,8 +73,7 @@ function tiketBaru(
     nomor,
     kode: kodeTampil(layanan(layananId).awalan, nomor),
     status: 'menunggu',
-    prioritas: data.prioritas,
-    nama: data.nama,
+    nama,
     dibuatPada: kini,
     dipanggilPada: null,
     selesaiPada: null,
@@ -93,7 +87,7 @@ export function keadaanAwal(kini: number): Keadaan {
   let k: Keadaan = { versi: 1, tiket: [], tiketSaya: null, panggilan: null };
   for (const l of LAYANAN) {
     for (let i = 0; i < 6; i++) {
-      const t = tiketBaru(k, l.id, kini - (90 - i * 12) * MENIT, { nama: null, prioritas: false });
+      const t = tiketBaru(k, l.id, kini - (90 - i * 12) * MENIT, null);
       const panggil = t.dibuatPada + 2 * MENIT;
       const lok = LOKET.find((x) => x.layanan.includes(l.id))!;
       k.tiket.push({
@@ -109,13 +103,7 @@ export function keadaanAwal(kini: number): Keadaan {
   [1, 2, 1, 3, 2, 1, 3].forEach((id, i) => {
     k = {
       ...k,
-      tiket: [
-        ...k.tiket,
-        tiketBaru(k, id, kini - (14 - i * 2) * MENIT, {
-          nama: NAMA[i] ?? null,
-          prioritas: i === 4,
-        }),
-      ],
+      tiket: [...k.tiket, tiketBaru(k, id, kini - (14 - i * 2) * MENIT, NAMA[i] ?? null)],
     };
   });
   return k;
@@ -125,7 +113,6 @@ const skemaAmbil = z.object({
   layananId: z.number().int(),
   nama: skemaNama,
   noHp: skemaHp,
-  prioritas: z.boolean(),
 });
 
 /** The visitor takes a number. Throws Ditolak with the same messages as the real form. */
@@ -140,17 +127,14 @@ export function ambil(k: Keadaan, masukan: z.input<typeof skemaAmbil>, kini: num
   if (saya && saya.layananId === m.layananId && AKTIF.includes(saya.status)) {
     throw new Ditolak(teks.ambil.sudahPunya);
   }
-  const t = tiketBaru(k, m.layananId, kini, { nama: m.nama, prioritas: m.prioritas });
+  const t = tiketBaru(k, m.layananId, kini, m.nama);
   return { ...k, tiket: [...k.tiket, t], tiketSaya: t.id };
 }
 
 /** Another (simulated) visitor joins a random layanan. */
 export function pengunjungLain(k: Keadaan, kini: number, acak = Math.random): Keadaan {
   const l = LAYANAN[Math.floor(acak() * LAYANAN.length)]!;
-  const t = tiketBaru(k, l.id, kini, {
-    nama: NAMA[Math.floor(acak() * NAMA.length)] ?? null,
-    prioritas: acak() < 0.1,
-  });
+  const t = tiketBaru(k, l.id, kini, NAMA[Math.floor(acak() * NAMA.length)] ?? null);
   return { ...k, tiket: [...k.tiket, t] };
 }
 
@@ -170,7 +154,7 @@ const ganti = (k: Keadaan, id: number, data: Partial<Tiket>): Keadaan => ({
 export const antrianLoket = (k: Keadaan, loketId: number) =>
   k.tiket
     .filter((t) => t.status === 'menunggu' && loket(loketId).layanan.includes(t.layananId))
-    .sort((a, b) => Number(b.prioritas) - Number(a.prioritas) || a.dibuatPada - b.dibuatPada);
+    .sort((a, b) => a.dibuatPada - b.dibuatPada);
 
 export const tiketDiLoket = (k: Keadaan, loketId: number) =>
   k.tiket.find((t) => t.loketId === loketId && t.status === 'dipanggil');
@@ -225,8 +209,7 @@ export const diDepan = (k: Keadaan, t: Tiket) =>
       x.layananId === t.layananId &&
       x.status === 'menunggu' &&
       x.id !== t.id &&
-      (Number(x.prioritas) > Number(t.prioritas) ||
-        (x.prioritas === t.prioritas && x.dibuatPada < t.dibuatPada)),
+      x.dibuatPada < t.dibuatPada,
   ).length;
 
 /** Mean service time of the last 20 finished tickets x people ahead / counters (estimasi.ts). */

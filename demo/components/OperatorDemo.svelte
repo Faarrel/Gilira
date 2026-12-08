@@ -61,7 +61,9 @@
         onclick={() => ((loketId = l.id), (galat = ''))}
       >
         {l.nama}
-        <span class="text-xs opacity-80">({l.layanan.map(namaLayanan).join(', ')})</span>
+        <span class="hidden text-xs opacity-80 xl:inline">
+          ({l.layanan.map(namaLayanan).join(', ')})
+        </span>
       </button>
     {/each}
   </div>
@@ -77,9 +79,6 @@
           </p>
           <p class="mt-1 text-sm text-white/80">
             {t.dipanggilKali(aktif.jumlahDipanggil)}
-            {#if aktif.prioritas}<span class="lencana ml-1" data-status="prioritas">
-                {t.prioritas}
-              </span>{/if}
           </p>
         </div>
         <p class="text-right">
@@ -131,76 +130,51 @@
   </div>
   <p role="alert" class="galat">{galat}</p>
 
-  <section class="kartu p-4">
-    <h3 class="font-semibold">{t.antrianMenunggu}</h3>
-    <p class="text-sm text-ink-muted">{t.jumlahMenunggu(antre.length)}</p>
-    {#if antre.length}
-      <div class="mt-2 overflow-x-auto">
-        <table class="tabel w-full">
-          <thead>
-            <tr>
-              <th>{t.kolom.kode}</th>
-              <th>{t.kolom.layanan}</th>
-              <th>{t.kolom.nama}</th>
-              <th><span class="sr-only">{t.kolom.aksi}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each antre.slice(0, TAMPIL) as x (x.id)}
+  {#each [{ judul: t.antrianMenunggu, daftar: antre }, { judul: t.dilewati, daftar: dilewati }] as bagian (bagian.judul)}
+    <section class="kartu p-4">
+      <h3 class="font-semibold">{bagian.judul} ({bagian.daftar.length})</h3>
+      {#if bagian.daftar.length}
+        <div class="mt-2 overflow-x-auto">
+          <table class="tabel w-full">
+            <thead>
               <tr>
-                <td class="font-semibold tabular-nums">
-                  {x.kode}
-                  {#if x.prioritas}<span class="lencana ml-1" data-status="prioritas">
-                      {t.prioritas}
-                    </span>{/if}
-                </td>
-                <td>{namaLayanan(x.layananId)}</td>
-                <td class="text-ink-muted">{x.nama ?? '–'}</td>
-                <td class="text-right">
-                  <button
-                    type="button"
-                    class="tombol tombol-ikon"
-                    aria-label={`${t.aksi.panggil} ${x.kode}`}
-                    title={aktif ? t.selesaikanDulu : t.aksi.panggil}
-                    disabled={!!aktif}
-                    onclick={() => jalankan('panggil', x.id)}
-                  >
-                    <Ikon nama="panggil" />
-                  </button>
-                </td>
+                <th>{t.kolom.kode}</th>
+                <th>{t.kolom.layanan}</th>
+                <th class="max-sm:hidden">{t.kolom.nama}</th>
+                <th><span class="sr-only">{t.kolom.aksi}</span></th>
               </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-      {#if antre.length > TAMPIL}
-        <p class="mt-2 text-sm text-ink-muted">{ts.lainnya(antre.length - TAMPIL)}</p>
+            </thead>
+            <tbody>
+              {#each bagian.daftar.slice(0, TAMPIL) as x (x.id)}
+                <tr>
+                  <td class="font-semibold tabular-nums">{x.kode}</td>
+                  <td>{namaLayanan(x.layananId)}</td>
+                  <td class="text-ink-muted max-sm:hidden">{x.nama ?? '–'}</td>
+                  <td class="text-right">
+                    <button
+                      type="button"
+                      class="tombol tombol-ikon"
+                      aria-label={`${t.aksi.panggil} ${x.kode}`}
+                      title={aktif ? t.selesaikanDulu : t.aksi.panggil}
+                      disabled={!!aktif}
+                      onclick={() => jalankan('panggil', x.id)}
+                    >
+                      <Ikon nama="panggil" />
+                    </button>
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        {#if bagian.daftar.length > TAMPIL}
+          <p class="mt-2 text-sm text-ink-muted">{ts.lainnya(bagian.daftar.length - TAMPIL)}</p>
+        {/if}
+      {:else}
+        <p class="text-sm text-ink-muted">{t.tidakAda}</p>
       {/if}
-    {/if}
-  </section>
-
-  <section class="kartu p-4">
-    <h3 class="font-semibold">{t.dilewati}</h3>
-    {#if dilewati.length}
-      <ul class="mt-2 flex flex-wrap gap-2">
-        {#each dilewati as x (x.id)}
-          <li>
-            <button
-              type="button"
-              class="tombol tombol-garis"
-              disabled={!!aktif}
-              title={aktif ? t.selesaikanDulu : t.aksi.panggil}
-              onclick={() => jalankan('panggil', x.id)}
-            >
-              <Ikon nama="panggil" />{x.kode}
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="text-sm text-ink-muted">{t.tidakAda}</p>
-    {/if}
-  </section>
+    </section>
+  {/each}
 
   <div class="flex flex-wrap gap-2">
     <button

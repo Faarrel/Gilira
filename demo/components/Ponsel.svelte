@@ -28,7 +28,6 @@
   let galat = $state('');
   let nama = $state('');
   let noHp = $state('');
-  let prioritas = $state(false);
 
   const layar = $derived(!saya || mengambil ? (pilihan ? 'form' : 'pilih') : 'tiket');
   const dipanggil = $derived(saya?.status === 'dipanggil');
@@ -56,11 +55,10 @@
   function kirim(e: SubmitEvent) {
     e.preventDefault();
     coba(() => {
-      toko.ubah((s, kini) => ambil(s, { layananId: pilihan!, nama, noHp, prioritas }, kini));
+      toko.ubah((s, kini) => ambil(s, { layananId: pilihan!, nama, noHp }, kini));
       mengambil = false;
       pilihan = null;
       nama = noHp = '';
-      prioritas = false;
     });
   }
 </script>
@@ -135,10 +133,6 @@
             oninput={() => (noHp = noHp.replace(/\D/g, ''))}
             autocomplete="off"
           />
-        </label>
-        <label class="flex items-start gap-2 text-sm">
-          <input type="checkbox" class="mt-0.5 size-5" bind:checked={prioritas} />
-          {ts.prioritas}
         </label>
         <p role="alert" class="galat">{galat}</p>
         <button class="tombol tombol-utama tombol-besar w-full">{td.tombol}</button>

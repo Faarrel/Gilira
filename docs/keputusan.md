@@ -337,6 +337,13 @@
   - Tidak ada di demo: login, admin, laporan, kiosk, cetak, dan sinkron antarperangkat. Semua itu butuh server. Aplikasi utama tidak berubah.
   - Konfigurasi terpisah (`astro.demo.config.mjs`, `output: 'static'`, tanpa adapter Node) memakai folder `public/` yang sama, jadi font, logo, dan klip suara ikut.
   - Teks demo ada di `teks.demo`, sesuai aturan satu tempat untuk teks antarmuka.
+- Halaman operator: kartu kecil "Dilewati hari ini" diganti tabel selebar halaman di bawah "Antrian menunggu", dengan kolom dan penomoran halaman yang sama (10 per halaman). Daftar dilewati yang panjang tidak lagi menumpuk di kartu sempit. Kolom "Jenis" (Biasa/Prioritas) dihapus karena pilihan prioritas sudah tidak ada. Tiket aktif kini selebar tiga kolom di layar lebar.
+- Demo statis dan `scripts/demo.ts` tidak lagi memakai pengunjung prioritas, sama seperti aplikasi. `db:demo -- --ganti` juga menghapus folder `unggahan` milik database lama.
+- Demo responsif: ukuran monitor memakai satu satuan `--u` (tinggi layar pada TV, lebar pada layar tegak), monitor mini di ponsel dibuat tegak (3:4), navigasi atas di ponsel hanya menampilkan "Coba demo", dan kolom Nama di tabel operator demo disembunyikan di layar sempit.
+- Pembersihan kode mati (dicek dengan `knip` dan skrip pencari teks, ikon, dan kelas CSS):
+  - Dihapus: `scripts/warna-logo.ts` (sumbernya, `public/logo/Gilira.png`, sudah tidak ada), `tambahPengaturanMonitor` di repo, ikon `tahan` dan `gerigi`, kelas `.umpan-sukses`, dan delapan teks yang tidak dipakai.
+  - Export yang hanya dipakai di file sendiri dijadikan lokal. `JENIS_AKSI` menjadi tipe `JenisAksi` saja.
+  - `public/sw.js` tetap: `knip` tidak melihatnya karena dipanggil lewat `register('/sw.js')`.
 
 ## Dependency
 

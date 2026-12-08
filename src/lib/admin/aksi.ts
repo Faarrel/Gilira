@@ -147,7 +147,7 @@ interface Pelaku {
 }
 
 /** 256 bits, URL-safe. */
-export const tokenMonitorBaru = () => randomBytes(32).toString('base64url');
+const tokenMonitorBaru = () => randomBytes(32).toString('base64url');
 
 /**
  * Runs one admin change in a transaction and writes it to the audit log (without passwords).

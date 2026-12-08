@@ -32,6 +32,7 @@
   let kini = $state(Date.now());
   let filter = $state<number | null>(null);
   let halaman = $state(0);
+  let halamanLewati = $state(0);
 
   const aktif = $derived(data?.aktif ?? null);
   const bisa = (aksi: JenisAksi) => {
@@ -68,9 +69,11 @@
     filter === null ? semuaMenunggu : semuaMenunggu.filter((m) => m.layananId === filter),
   );
   const jumlahHalaman = $derived(Math.max(1, Math.ceil(tersaring.length / PER_HALAMAN)));
-  const baris = $derived(tersaring.slice(halaman * PER_HALAMAN, (halaman + 1) * PER_HALAMAN));
+  const dilewati = $derived(data?.dilewati ?? []);
+  const halamanLewatiMaks = $derived(Math.max(1, Math.ceil(dilewati.length / PER_HALAMAN)));
   $effect(() => {
     if (halaman >= jumlahHalaman) halaman = jumlahHalaman - 1;
+    if (halamanLewati >= halamanLewatiMaks) halamanLewati = halamanLewatiMaks - 1;
   });
 
   // The first card is the highlighted one.
@@ -164,18 +167,17 @@
   </button>
 {/snippet}
 
-<!-- `ringkas`: icon only, for the narrow skipped-ticket card. -->
-{#snippet tombolPanggil(id: number, kode: string, ringkas = false)}
+{#snippet tombolPanggil(id: number, kode: string)}
   <button
     type="button"
-    class={['tombol tombol-sekunder', ringkas && 'tombol-ikon']}
+    class="tombol tombol-sekunder"
     disabled={!bisa('panggil')}
-    title={aktif ? t.selesaikanDulu : ringkas ? t.aksi.panggil : undefined}
+    title={aktif ? t.selesaikanDulu : undefined}
     aria-label={`${t.aksi.panggil} ${kode}`}
     onclick={() => jalankan('panggil', id)}
   >
     <Ikon nama="panggil" />
-    {#if !ringkas}{t.aksi.panggil}{/if}
+    {t.aksi.panggil}
   </button>
 {/snippet}
 
@@ -193,30 +195,64 @@
   </button>
 {/snippet}
 
-{#snippet daftarDilewati(daftar: DataOperator['dilewati'])}
-  <section class="kartu min-w-0" aria-labelledby="judul-dilewati">
-    <h2 id="judul-dilewati" class="px-5 pt-5 pb-3 text-[1.0625rem] font-semibold">
-      {t.dilewati} ({daftar.length})
-    </h2>
-    {#if daftar.length === 0}
-      <p class="px-5 pb-5 text-ink-muted">{t.tidakAda}</p>
-    {:else}
-      <ul class="daftar-baris max-h-96 overflow-auto">
-        {#each daftar as tiket (tiket.id)}
-          <li>
-            <span class="bulat text-sm tabular-nums">{tiket.kodeTampil}</span>
-            <span class="min-w-0 grow">
-              <span class="block truncate font-semibold">{tiket.layanan}</span>
-              <span class="lencana mt-0.5" data-status={tiket.status}>
-                {teks.status[tiket.status]}
-              </span>
-            </span>
-            {@render tombolPanggil(tiket.id, tiket.kodeTampil, true)}
-          </li>
+<!-- One page of tickets: the waiting queue and the skipped list share this table. -->
+{#snippet tabelTiket(daftar: DataOperator['dilewati'], hal: number)}
+  <div class="overflow-x-auto">
+    <table class="tabel">
+      <thead>
+        <tr>
+          <th class="angka">{t.kolom.no}</th>
+          <th>{t.kolom.kode}</th>
+          <th>{t.kolom.layanan}</th>
+          <th>{t.kolom.nama}</th>
+          <th>{t.kolom.status}</th>
+          <th>{t.kolom.waktu}</th>
+          <th><span class="sr-only">{t.kolom.aksi}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each daftar.slice(hal * PER_HALAMAN, (hal + 1) * PER_HALAMAN) as tiket, i (tiket.id)}
+          <tr>
+            <td class="angka text-ink-muted">{hal * PER_HALAMAN + i + 1}</td>
+            <td class="text-base font-semibold tabular-nums">{tiket.kodeTampil}</td>
+            <td>{tiket.layanan}</td>
+            <td>{tiket.nama ?? '–'}</td>
+            <td>
+              <span class="lencana" data-status={tiket.status}>{teks.status[tiket.status]}</span>
+            </td>
+            <td class="tabular-nums">{fJam.format(tiket.dibuatPada)}</td>
+            <td class="text-right">{@render tombolPanggil(tiket.id, tiket.kodeTampil)}</td>
+          </tr>
         {/each}
-      </ul>
-    {/if}
-  </section>
+      </tbody>
+    </table>
+  </div>
+{/snippet}
+
+{#snippet navHalaman(hal: number, jumlah: number, ke: (n: number) => void)}
+  {#if jumlah > 1}
+    <nav class="flex items-center justify-end gap-2 px-5 py-3" aria-label={t.halaman}>
+      <span class="text-xs text-ink-muted">{t.halamanDari(hal + 1, jumlah)}</span>
+      <button
+        type="button"
+        class="tombol tombol-ikon tombol-garis"
+        aria-label={t.sebelumnya}
+        disabled={hal === 0}
+        onclick={() => ke(hal - 1)}
+      >
+        <Ikon nama="kembali" />
+      </button>
+      <button
+        type="button"
+        class="tombol tombol-ikon tombol-garis"
+        aria-label={t.berikutnyaHalaman}
+        disabled={hal >= jumlah - 1}
+        onclick={() => ke(hal + 1)}
+      >
+        <Ikon nama="kanan" />
+      </button>
+    </nav>
+  {/if}
 {/snippet}
 
 {#if !loket}
@@ -248,7 +284,7 @@
 
     <!-- First on phones: the active ticket and its buttons matter most at the counter. -->
     <section
-      class="kartu flex min-w-0 flex-col gap-4 p-5 max-md:-order-2 sm:col-span-2"
+      class="kartu flex min-w-0 flex-col gap-4 p-5 max-md:-order-2 sm:col-span-2 xl:col-span-3"
       aria-labelledby="judul-aktif"
     >
       <div class="flex items-center justify-between gap-3">
@@ -291,7 +327,7 @@
     </section>
 
     <section
-      class="kartu-gelap flex min-w-0 flex-col justify-between gap-5 p-5 max-md:-order-1"
+      class="kartu-gelap flex min-w-0 flex-col justify-between gap-5 p-5 max-md:-order-1 sm:col-span-2 xl:col-span-1"
       aria-labelledby="judul-lama"
     >
       <div>
@@ -310,8 +346,6 @@
         {@render tombolBulat('lewati')}
       </div>
     </section>
-
-    {@render daftarDilewati(data?.dilewati ?? [])}
 
     <section class="kartu min-w-0 sm:col-span-2 xl:col-span-4" aria-labelledby="judul-menunggu">
       <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
@@ -337,69 +371,20 @@
       {#if tersaring.length === 0}
         <p class="px-5 pt-3 pb-8 text-center text-ink-muted">{t.tidakAda}</p>
       {:else}
-        <div class="overflow-x-auto">
-          <table class="tabel">
-            <thead>
-              <tr>
-                <th class="angka">{t.kolom.no}</th>
-                <th>{t.kolom.kode}</th>
-                <th>{t.kolom.layanan}</th>
-                <th>{t.kolom.nama}</th>
-                <th>{t.kolom.jenis}</th>
-                <th>{t.kolom.status}</th>
-                <th>{t.kolom.waktu}</th>
-                <th><span class="sr-only">{t.kolom.aksi}</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each baris as tiket, i (tiket.id)}
-                <tr>
-                  <td class="angka text-ink-muted">{halaman * PER_HALAMAN + i + 1}</td>
-                  <td class="text-base font-semibold tabular-nums">{tiket.kodeTampil}</td>
-                  <td>{tiket.layanan}</td>
-                  <td>{tiket.nama ?? '–'}</td>
-                  <td>
-                    {#if tiket.prioritas}
-                      <span class="lencana" data-status="prioritas">{t.prioritas}</span>
-                    {:else}
-                      <span class="text-ink-muted">{t.biasa}</span>
-                    {/if}
-                  </td>
-                  <td>
-                    <span class="lencana" data-status="menunggu">{teks.status.menunggu}</span>
-                  </td>
-                  <td class="tabular-nums">{fJam.format(tiket.dibuatPada)}</td>
-                  <td class="text-right">{@render tombolPanggil(tiket.id, tiket.kodeTampil)}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-        {#if jumlahHalaman > 1}
-          <nav class="flex items-center justify-end gap-2 px-5 py-3" aria-label={t.halaman}>
-            <span class="text-xs text-ink-muted">
-              {t.halamanDari(halaman + 1, jumlahHalaman)}
-            </span>
-            <button
-              type="button"
-              class="tombol tombol-ikon tombol-garis"
-              aria-label={t.sebelumnya}
-              disabled={halaman === 0}
-              onclick={() => halaman--}
-            >
-              <Ikon nama="kembali" />
-            </button>
-            <button
-              type="button"
-              class="tombol tombol-ikon tombol-garis"
-              aria-label={t.berikutnyaHalaman}
-              disabled={halaman >= jumlahHalaman - 1}
-              onclick={() => halaman++}
-            >
-              <Ikon nama="kanan" />
-            </button>
-          </nav>
-        {/if}
+        {@render tabelTiket(tersaring, halaman)}
+        {@render navHalaman(halaman, jumlahHalaman, (n) => (halaman = n))}
+      {/if}
+    </section>
+
+    <section class="kartu min-w-0 sm:col-span-2 xl:col-span-4" aria-labelledby="judul-dilewati">
+      <h2 id="judul-dilewati" class="px-5 pt-5 pb-3 text-[1.0625rem] font-semibold">
+        {t.dilewati} ({dilewati.length})
+      </h2>
+      {#if dilewati.length === 0}
+        <p class="px-5 pt-3 pb-8 text-center text-ink-muted">{t.tidakAda}</p>
+      {:else}
+        {@render tabelTiket(dilewati, halamanLewati)}
+        {@render navHalaman(halamanLewati, halamanLewatiMaks, (n) => (halamanLewati = n))}
       {/if}
     </section>
   </div>

@@ -35,7 +35,7 @@ Alurnya sederhana:
 | **Kiosk**      | Layar sentuh untuk mengambil nomor dan mencetak tiket di printer thermal 58 mm atau 80 mm.                                                                                                                                               |
 | **Monitor TV** | Nomor besar yang terbaca dari jauh, kartu berwarna untuk tiap loket, jam, dan teks berjalan. Nomor dibacakan dengan suara: "nomor antrian A, nol, satu, dua, silakan menuju loket tiga".                                                 |
 | **Layar QR**   | QR pendaftaran yang berganti tiap 30 detik di pintu masuk.                                                                                                                                                                               |
-| **Operator**   | Panggil berikutnya, panggil ulang, selesai, lewati dan panggil nomor tertentu. Daftar menunggu dan dilewati diperbarui langsung. Tiket prioritas didahulukan.                                                                            |
+| **Operator**   | Panggil berikutnya, panggil ulang, selesai, lewati dan panggil nomor tertentu. Daftar menunggu dan dilewati diperbarui langsung.                                                                                                         |
 | **Admin**      | Layanan dan loket, akun petugas, perangkat (monitor, layar QR, kiosk), jam operasional, buka atau tutup pendaftaran, logo dan nama instansi, laporan dengan unduhan PDF, dan log audit.                                                  |
 
 ## Keunggulan

@@ -15,7 +15,7 @@ import {
 const KINI = Date.UTC(2026, 11, 8, 3, 0);
 const kosong = (): Keadaan => ({ versi: 1, tiket: [], tiketSaya: null, panggilan: null });
 const ambilA = (k: Keadaan, kini = KINI, data = {}) =>
-  ambil(k, { layananId: 1, nama: '', noHp: '', prioritas: false, ...data }, kini);
+  ambil(k, { layananId: 1, nama: '', noHp: '', ...data }, kini);
 
 describe('simulasi demo', () => {
   it('memberi nomor berurutan dengan format kode yang sama', () => {
@@ -39,13 +39,12 @@ describe('simulasi demo', () => {
     expect(ambilA(selesai, KINI + 4).tiket).toHaveLength(2);
   });
 
-  it('memanggil prioritas dulu, lalu yang paling awal', () => {
+  it('memanggil yang paling awal dulu, hanya dari layanan loket itu', () => {
     let k = kosong();
-    for (const [i, prioritas] of [false, false, true].entries()) {
-      k = { ...ambilA(k, KINI + i, { prioritas }), tiketSaya: null };
-    }
-    expect(antrianLoket(k, 1).map((t) => t.kode)).toEqual(['A003', 'A001', 'A002']);
-    expect(diDepan(k, k.tiket[1]!)).toBe(2);
+    for (const i of [0, 1, 2]) k = { ...ambilA(k, KINI + i), tiketSaya: null };
+    expect(antrianLoket(k, 1).map((t) => t.kode)).toEqual(['A001', 'A002', 'A003']);
+    expect(antrianLoket(k, 3)).toEqual([]);
+    expect(diDepan(k, k.tiket[1]!)).toBe(1);
   });
 
   it('melarang memanggil baru selama loket masih punya tiket dipanggil', () => {
