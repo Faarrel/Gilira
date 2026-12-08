@@ -182,7 +182,7 @@
 {#snippet tombolBulat(aksi: JenisAksi)}
   <button
     type="button"
-    class="flex flex-col items-center gap-2 text-sm font-medium text-white disabled:opacity-40"
+    class="flex min-w-0 flex-col items-center gap-2 text-center text-sm leading-tight font-medium text-white disabled:opacity-40"
     disabled={!bisa(aksi)}
     onclick={() => jalankan(aksi)}
   >
@@ -308,7 +308,7 @@
           <p class="mt-1 text-sm text-primary-300">{t.dipanggil} {aktif.jumlahDipanggil}×</p>
         {/if}
       </div>
-      <div class="flex justify-around gap-2">
+      <div class="grid grid-cols-3 gap-2">
         {@render tombolBulat('ulang')}
         {@render tombolBulat('lewati')}
         {@render tombolBulat('tahan')}
