@@ -284,7 +284,7 @@
 
     <!-- First on phones: the active ticket and its buttons matter most at the counter. -->
     <section
-      class="kartu flex min-w-0 flex-col gap-4 p-5 max-md:-order-2 sm:col-span-2 xl:col-span-3"
+      class="kartu flex min-w-0 flex-col gap-4 p-5 max-md:-order-2 sm:col-span-2"
       aria-labelledby="judul-aktif"
     >
       <div class="flex items-center justify-between gap-3">
@@ -327,21 +327,24 @@
     </section>
 
     <section
-      class="kartu-gelap flex min-w-0 flex-col justify-between gap-5 p-5 max-md:-order-1 sm:col-span-2 xl:col-span-1"
+      class="kartu-gelap flex min-w-0 flex-col justify-between gap-5 p-5 max-md:-order-1 sm:col-span-2 sm:flex-row sm:items-end sm:gap-8"
       aria-labelledby="judul-lama"
     >
-      <div>
+      <!-- Title at the top like the other cards; timer and buttons share the bottom line. -->
+      <div class="flex flex-col justify-between gap-2 sm:self-stretch">
         <h2 id="judul-lama" class="text-[1.0625rem] font-medium text-white/85">
           {aktif?.status === 'dilayani' ? t.lamaLayanan : t.lamaPanggil}
         </h2>
-        <p class="mt-2 text-5xl font-semibold tracking-tight tabular-nums" role="timer">
-          {lama || '0:00'}
-        </p>
-        {#if aktif}
-          <p class="mt-1 text-sm text-primary-300">{t.dipanggil} {aktif.jumlahDipanggil}×</p>
-        {/if}
+        <div>
+          <p class="text-5xl font-semibold tracking-tight tabular-nums" role="timer">
+            {lama || '0:00'}
+          </p>
+          {#if aktif}
+            <p class="mt-1 text-sm text-primary-300">{t.dipanggil} {aktif.jumlahDipanggil}×</p>
+          {/if}
+        </div>
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid shrink-0 grid-cols-2 gap-2 sm:w-64">
         {@render tombolBulat('ulang')}
         {@render tombolBulat('lewati')}
       </div>
