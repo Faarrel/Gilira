@@ -21,6 +21,7 @@ const { judul, kiosk = false, tv = false, class: kelas } = Astro.props;
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preload" href="/fonts/jakarta-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jakarta-600.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
   </head>
   <body class:list={['min-h-screen bg-bg text-ink', kelas]}>
     <slot />

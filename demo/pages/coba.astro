@@ -2,6 +2,7 @@
 import Dasar from '../../src/components/Dasar.astro';
 import { teks } from '../../src/lib/teks.ts';
 import Kepala from '../components/Kepala.astro';
+import Meta from '../components/Meta.astro';
 import MonitorDemo from '../components/MonitorDemo.svelte';
 import OperatorDemo from '../components/OperatorDemo.svelte';
 import Ponsel from '../components/Ponsel.svelte';
@@ -10,6 +11,7 @@ const s = teks.demo.sim;
 ---
 
 <Dasar judul={s.judul}>
+  <Meta slot="head" judul={s.judul} deskripsi={s.isi} />
   <Kepala />
   <main class="mx-auto max-w-6xl space-y-6 px-4 py-6">
     <section>

@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
+  // Absolute URLs for link previews (og:image needs one).
+  site: 'https://gilira.pages.dev',
   output: 'static',
   srcDir: './demo',
   outDir: './dist-demo',

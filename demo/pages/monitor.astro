@@ -1,10 +1,12 @@
 ---
 import Dasar from '../../src/components/Dasar.astro';
 import { teks } from '../../src/lib/teks.ts';
+import Meta from '../components/Meta.astro';
 import MonitorDemo from '../components/MonitorDemo.svelte';
 ---
 
 <Dasar judul={teks.monitor.judul} class="h-screen overflow-hidden">
+  <Meta slot="head" judul={teks.monitor.judul} deskripsi={teks.demo.sim.isi} />
   <div class="h-screen w-screen">
     <MonitorDemo client:only="svelte" penuh />
   </div>
